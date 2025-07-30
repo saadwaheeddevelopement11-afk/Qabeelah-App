@@ -48,6 +48,8 @@ class DiscoverViewController: QabeelaBaseViewController {
         initialization()
         loadCategories()
         noVideosLbl.isHidden = true
+        
+        //set a title as per selection
         self.titleLbl.text = topTitle
     }
     
