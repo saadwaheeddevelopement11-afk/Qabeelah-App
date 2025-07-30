@@ -1,0 +1,447 @@
+//
+//  VideoPlayerView.swift
+//
+//  Created by andrii.golovin on 31.07.17.
+//  Copyright © 2017 Andrey Golovin. All rights reserved.
+//
+
+import UIKit
+import AVKit
+import AVFoundation
+
+protocol AGVideoPlayerViewDelegate: AnyObject {
+    func videoPlayerView(_ videoPlayerView: AGVideoPlayerView, didUpdateProgress progress: Float)
+    func videoPlayerViewDidPause(_ videoPlayerView: AGVideoPlayerView)
+    func videoPlayerViewDidPlay(_ videoPlayerView: AGVideoPlayerView, reel: Reel?)
+    func videoPlayerViewDidResume(_ videoPlayerView: AGVideoPlayerView)
+    func videoPlayerViewIsBuffering(_ videoPlayerView: AGVideoPlayerView, isBuffering: Bool)
+}
+
+extension Notification.Name {
+    static let playerDidChangeFullscreenMode = Notification.Name("playerDidEnterFullscreenMode")
+}
+
+class AGVideoPlayerView: UIView {
+    
+    var reel: Reel?
+    
+    //MARK: Public variables
+    var videoUrl: URL? {
+        didSet {
+            prepareVideoPlayer()
+        }
+    }
+    
+    var previewImageUrl: URL? {
+        didSet {
+            previewImageView.sd_setImage(with: previewImageUrl, placeholderImage: UIImage())
+            previewImageView.isHidden = false
+        }
+    }
+    
+    //Automatically play the video when its view is visible on the screen.
+    var shouldAutoplay: Bool = false {
+        didSet {
+            if shouldAutoplay {
+                runTimer()
+                runProgressTimer()
+            } else {
+                removeTimer()
+                removeProgressTimer()
+            }
+        }
+    }
+    
+    //Automatically replay video after playback is complete.
+    var shouldAutoRepeat: Bool = false {
+        didSet {
+            if oldValue == shouldAutoRepeat { return }
+            if shouldAutoRepeat {
+                NotificationCenter.default.addObserver(self, selector: #selector(itemDidFinishPlaying), name: .AVPlayerItemDidPlayToEndTime, object: nil)
+            } else {
+                NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: nil)
+            }
+        }
+    }
+    
+    //MARK: - Video Play and Pause Stuff
+    var isPaused: Bool = false {
+        didSet {
+            if isPaused {
+                delegate?.videoPlayerViewDidPause(self)
+            } else {
+                delegate?.videoPlayerViewDidPlay(self, reel: self.reel)
+            }
+        }
+    }
+    
+    // Toggle play/pause
+    func togglePlayPause() {
+        guard let player = playerController.player else { return }
+        
+        if player.timeControlStatus == .paused {
+            player.play()
+            isPaused = false
+        } else {
+            player.pause()
+            isPaused = true
+        }
+    }
+    
+    //MARK: - ProgressBar Stuff
+    weak var delegate: AGVideoPlayerViewDelegate?
+    
+    var progressUpdateTimer: Timer?
+    
+    private func runProgressTimer() {
+        progressUpdateTimer = Timer.scheduledTimer(timeInterval: 0.5, target: self, selector: #selector(updateProgress), userInfo: nil, repeats: true)
+    }
+    
+    private func removeProgressTimer() {
+        progressUpdateTimer?.invalidate()
+        progressUpdateTimer = nil
+    }
+    
+    @objc private func updateProgress() {
+        guard let player = playerController.player,
+              let currentItem = player.currentItem else { return }
+        
+        let currentTime = CMTimeGetSeconds(player.currentTime())
+        let totalTime = CMTimeGetSeconds(currentItem.duration)
+        
+        if totalTime > 0 {
+            let progress = Float(currentTime / totalTime)
+            delegate?.videoPlayerView(self, didUpdateProgress: progress)
+        }
+    }
+    
+    //MARK: - Buffering Stuff
+    private var isBuffering: Bool = false {
+        didSet {
+            delegate?.videoPlayerViewIsBuffering(self, isBuffering: isBuffering)
+        }
+    }
+    
+    private func addBufferingObserver() {
+        guard let player = playerController.player else { return }
+        
+        // Observe timeControlStatus for buffering
+        player.addObserver(self, forKeyPath: "timeControlStatus", options: [.new, .old], context: nil)
+        
+        // Observe AVPlayerItem playback buffer
+        player.currentItem?.addObserver(self, forKeyPath: "isPlaybackBufferEmpty", options: [.new, .old], context: nil)
+    }
+    
+    private func removeBufferingObserver() {
+        guard let player = playerController.player else { return }
+        player.removeObserver(self, forKeyPath: "timeControlStatus")
+        player.currentItem?.removeObserver(self, forKeyPath: "isPlaybackBufferEmpty")
+    }
+    
+    //Automatically switch to full-screen mode when device orientation did change to landscape.
+    //    var shouldSwitchToFullscreen: Bool = false {
+    //        didSet {
+    //            if oldValue == shouldSwitchToFullscreen { return }
+    //            if shouldSwitchToFullscreen {
+    //                NotificationCenter.default.addObserver(self, selector: #selector(deviceOrientationDidChange(_:)), name: .playerDidChangeFullscreenMode, object: nil)
+    //            } else {
+    //                NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: nil)
+    //            }
+    //        }
+    //    }
+    
+    //Use AVPlayer's controls or custom. Now custom control view has only "Play" button. Add additional controls if needed.
+    var showsCustomControls: Bool = true {
+        didSet {
+            //playerController.showsPlaybackControls = !showsCustomControls
+            customControlsContentView.isHidden = !showsCustomControls
+        }
+    }
+    
+    //Value from 0.0 to 1.0, which sets the minimum percentage of the video player's view visibility on the screen to start playback.
+    var minimumVisibilityValueForStartAutoPlay: CGFloat = 0.9
+    
+    //Mute the video.
+    var isMuted: Bool = false {
+        didSet {
+            playerController.player?.isMuted = isMuted
+        }
+    }
+    
+    //MARK: Private variables
+    //private var progressBar: UIProgressView!
+    let playerController = AVPlayerViewController()
+    fileprivate var isPlaying: Bool = false
+    fileprivate var videoAsset: AVURLAsset?
+    fileprivate var displayLink: CADisplayLink?
+    
+    fileprivate var previewImageView: UIImageView!
+    fileprivate var customControlsContentView: UIView!
+    fileprivate var isFullscreen = false
+    
+    //MARK: Life cycle
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+        removePlayerObservers()
+        displayLink?.invalidate()
+        removeBufferingObserver()
+    }
+    
+    required override init(frame: CGRect) {
+        super.init(frame: frame)
+        setUpView()
+    }
+    
+    required init?(coder aDecoder: NSCoder) {
+        super.init(coder: aDecoder)
+        setUpView()
+    }
+    
+    override func willMove(toWindow newWindow: UIWindow?) {
+        super.willMove(toWindow: newWindow)
+        if newWindow == nil {
+            pause()
+            removeTimer()
+        } else {
+            if shouldAutoplay {
+                runTimer()
+            }
+        }
+    }
+}
+
+//MARK: View configuration
+extension AGVideoPlayerView {
+    fileprivate func setUpView() {
+        self.backgroundColor = .black
+        addVideoPlayerView()
+        configurateControls()
+    }
+    
+    private func addVideoPlayerView() {
+        playerController.view.frame = self.bounds
+        playerController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        playerController.showsPlaybackControls = false // Ensure controls are hidden
+        playerController.view.isUserInteractionEnabled = false // Prevent interaction with AVPlayer
+        self.insertSubview(playerController.view, at: 0)
+    }
+    
+    fileprivate func configurateControls() {
+        customControlsContentView = UIView(frame: self.bounds)
+        customControlsContentView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        customControlsContentView.backgroundColor = .clear
+        
+        previewImageView = UIImageView(frame: self.bounds)
+        previewImageView.contentMode = .scaleAspectFit
+        previewImageView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        previewImageView.clipsToBounds = true
+        
+        addSubview(previewImageView)
+        addSubview(customControlsContentView)
+        
+        // Add custom tap gesture for play/pause
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(didTapOnView))
+        self.addGestureRecognizer(tapGesture)
+    }
+    
+    // Handle custom tap
+    @objc private func didTapOnView() {
+        
+        if isPlaying {
+            didTapPause()
+        } else {
+            didTapPlay()
+        }
+    }
+}
+
+//MARK: Timer part
+extension AGVideoPlayerView {
+    fileprivate func runTimer() {
+        if displayLink != nil {
+            displayLink?.isPaused = false
+            return
+        }
+        displayLink = CADisplayLink(target: self, selector: #selector(timerAction))
+        if #available(iOS 10.0, *) {
+            displayLink?.preferredFramesPerSecond = 5
+        } else {
+            displayLink?.frameInterval = 5
+        }
+        displayLink?.add(to: .current, forMode: .common)
+    }
+    
+    fileprivate func removeTimer() {
+        displayLink?.invalidate()
+        displayLink = nil
+    }
+    
+    @objc private func timerAction() {
+        guard videoUrl != nil else {
+            return
+        }
+        if isVisible() {
+            play()
+        } else {
+            pause()
+        }
+    }
+}
+
+//MARK: Logic of the view's position search on the app screen.
+extension AGVideoPlayerView {
+    fileprivate func isVisible() -> Bool {
+        if self.window == nil {
+            return false
+        }
+        let displayBounds = UIScreen.main.bounds
+        let selfFrame = self.convert(self.bounds, to: UIApplication.shared.keyWindow)
+        let intersection = displayBounds.intersection(selfFrame)
+        let visibility = (intersection.width * intersection.height) / (frame.width * frame.height)
+        return visibility >= minimumVisibilityValueForStartAutoPlay
+    }
+}
+
+//MARK: Video player part
+extension AGVideoPlayerView {
+    
+    fileprivate func prepareVideoPlayer() {
+        playerController.player?.removeObserver(self, forKeyPath: "rate")
+        guard let url = videoUrl else {
+            videoAsset = nil
+            playerController.player = nil
+            return
+        }
+        videoAsset = AVURLAsset(url: url)
+        let item = AVPlayerItem(asset: videoAsset!)
+        let player = AVPlayer(playerItem: item)
+        playerController.player = player
+        addPlayerObservers()
+//        player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.1, preferredTimescale: 600), queue: .main) { [weak self] _ in
+//            //            self?.updateProgress()
+//        }
+    }
+    
+    @objc fileprivate func didTapPlay() {
+        isPaused = false
+        displayLink?.isPaused = false
+        play()
+    }
+    
+    @objc fileprivate func didTapPause() {
+        isPaused = true
+        displayLink?.isPaused = true
+        pause()
+    }
+    
+    func play() {
+        if isPlaying { return }
+        isPlaying = true
+        
+        videoAsset?.loadValuesAsynchronously(forKeys: ["playable", "tracks", "duration"], completionHandler: {
+            DispatchQueue.main.async {
+                if self.isPlaying == true {
+                    self.previewImageView.isHidden = true
+                    self.playerController.player?.play()
+                    self.delegate?.videoPlayerViewDidResume(self)
+                    self.delegate?.videoPlayerViewDidPlay(self, reel: self.reel)
+                }
+            }
+        })
+    }
+    
+    func pause() {
+        if isPlaying {
+            isPlaying = false
+            playerController.player?.pause()
+        }
+    }
+    
+    @objc fileprivate func itemDidFinishPlaying() {
+        if isPlaying {
+            playerController.player?.seek(to: CMTime.zero, toleranceBefore: CMTime.zero, toleranceAfter: CMTime.zero)
+            playerController.player?.play()
+        }
+    }
+}
+
+//MARK: Player size observing part
+extension AGVideoPlayerView {
+    fileprivate func addPlayerObservers() {
+        playerController.player?.addObserver(self, forKeyPath: "rate", options: .new, context: nil)
+        playerController.contentOverlayView?.addObserver(self, forKeyPath: "bounds", options: .new, context: nil)
+        addBufferingObserver()
+    }
+    
+    fileprivate func removePlayerObservers() {
+        playerController.player?.removeObserver(self, forKeyPath: "rate")
+        playerController.contentOverlayView?.removeObserver(self, forKeyPath: "bounds")
+    }
+    
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey : Any]?, context: UnsafeMutableRawPointer?) {
+        switch keyPath! {
+        case "rate":
+            self.previewImageView.isHidden = true
+        case "bounds":
+            let fullscreen = playerController.contentOverlayView?.bounds == UIScreen.main.bounds
+            if isFullscreen != fullscreen {
+                isFullscreen = fullscreen
+                NotificationCenter.default.post(name: .playerDidChangeFullscreenMode, object: isFullscreen)
+            }
+        case "timeControlStatus":
+            switch playerController.player?.timeControlStatus {
+            case .waitingToPlayAtSpecifiedRate:
+                isBuffering = true
+            case .playing:
+                isBuffering = false
+            default:
+                break
+            }
+        case "isPlaybackBufferEmpty":
+            if let isEmpty = playerController.player?.currentItem?.isPlaybackBufferEmpty, isEmpty {
+                isBuffering = true
+            } else {
+                isBuffering = false
+            }
+            
+        default:
+            break
+        }
+    }
+}
+
+////MARK: Device orientation observing
+extension AGVideoPlayerView {
+    
+    @objc fileprivate func deviceOrientationDidChange(_ notification: Notification) {
+        if isFullscreen || !isVisible() { return }
+        if let orientation = (notification.object as? UIDevice)?.orientation, orientation == .landscapeLeft || orientation == .landscapeRight {
+            playerController.forceFullScreenMode()
+            updateDeviceOrientation(with: orientation)
+        }
+    }
+    
+    private func updateDeviceOrientation(with orientation: UIDeviceOrientation) {
+        UIDevice.current.setValue(UIDeviceOrientation.portrait.rawValue, forKey: "orientation")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: {
+            UIDevice.current.setValue(orientation.rawValue, forKey: "orientation")
+        })
+    }
+}
+
+////MARK: AVPlayerViewController extension for force fullscreen mode
+extension AVPlayerViewController {
+    func forceFullScreenMode() {
+        let selectorName : String = {
+            if #available(iOS 11, *) {
+                return "_transitionToFullScreenAnimated:completionHandler:"
+            } else {
+                return "_transitionToFullScreenViewControllerAnimated:completionHandler:"
+            }
+        }()
+        let selectorToForceFullScreenMode = NSSelectorFromString(selectorName)
+        if self.responds(to: selectorToForceFullScreenMode) {
+            self.perform(selectorToForceFullScreenMode, with: true, with: nil)
+        }
+    }
+}

@@ -1,0 +1,166 @@
+//
+//  DiscoverVCExtension.swift
+//  Qabeela
+//
+//  Created by macbook pro on 16/01/2025.
+//
+
+import UIKit
+
+extension DiscoverViewController {
+    
+    func initialization() {
+        // Initial setup
+        horizontalScrollColv.delegate = self
+        horizontalScrollColv.dataSource = self
+        searchTblView.delegate = self
+        searchTblView.dataSource = self
+        
+        searchTextField.addTarget(self, action: #selector(textFieldDidChange(_:)), for: .editingChanged)
+        searchTextField.addTarget(self, action: #selector(textFieldBeginEditing(_:)), for: .editingDidBegin)
+        
+        horizontalScrollColv.register(UINib(nibName: "SearchHorizontalScrollCell", bundle: .main), forCellWithReuseIdentifier: "SearchHorizontalScrollCell")
+        searchTblView.register(UINib(nibName: "HomeVideosCell", bundle: .main), forCellReuseIdentifier: "HomeVideosCell")
+        searchTblView.register(UINib(nibName: "ProfileTableViewCell", bundle: .main), forCellReuseIdentifier: "ProfileTableViewCell")
+        searchTblView.register(UINib(nibName: "CustomTableViewCellForReels", bundle: .main), forCellReuseIdentifier: "CustomTableViewCellForReels")
+        
+        // Add swipe gestures
+        let swipeLeft = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipe(_:)))
+        swipeLeft.direction = .left
+        searchTblView.addGestureRecognizer(swipeLeft)
+        
+        let swipeRight = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipe(_:)))
+        swipeRight.direction = .right
+        searchTblView.addGestureRecognizer(swipeRight)
+    }
+    
+    @objc func handleSwipe(_ gesture: UISwipeGestureRecognizer) {
+        guard areCategoriesLoaded else { return }
+        guard !isSearching else {return}
+        
+        let currentIndex = selectedIndex
+        
+        if gesture.direction == .left {
+            // Check if we are already at the last index
+            guard selectedIndex < allCategories.count - 1 else { return }
+            selectedIndex += 1
+        } else if gesture.direction == .right {
+            // Check if we are already at the first index
+            guard selectedIndex > 0 else { return }
+            selectedIndex -= 1
+        }
+        
+        if currentIndex != selectedIndex {
+            // Reload the collection view to update the selected category's appearance
+            horizontalScrollColv.reloadData()
+            
+            // Perform animation for the table view
+            let animationDirection: CATransitionSubtype = gesture.direction == .left ? .fromRight : .fromLeft
+            animateTableViewTransition(direction: animationDirection)
+            
+            // Call the API for the selected category
+            let selectedCategoryId = Int(allCategories[selectedIndex].lang_key) ?? 0
+            loadCategoryVideos(categoryId: selectedCategoryId)
+        }
+        
+        // Scroll the collection view to make the selected item visible
+        horizontalScrollColv.scrollToItem(at: IndexPath(item: selectedIndex, section: 0), at: .centeredHorizontally, animated: true)
+    }
+    
+    func animateTableViewTransition(direction: CATransitionSubtype) {
+        let transition = CATransition()
+        transition.type = .push
+        transition.subtype = direction
+        transition.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        transition.duration = 0.3 // Adjust duration as needed
+        searchTblView.layer.add(transition, forKey: kCATransition)
+        
+        // Reload data for the table view to reflect the new category's videos
+        searchTblView.reloadData()
+    }
+    
+    func loadCategories() {
+        getAPIResponse(api: .getCategories, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+            let categoriesResponse = self.parseAPIResponse(data: response)
+            
+            // Combine categories and mood categories into a single array
+            self.allCategories = categoriesResponse.categories + categoriesResponse.categories_mood
+            
+            self.areCategoriesLoaded = true
+            self.horizontalScrollColv.reloadData()
+            
+            // Load videos for the first category
+            if let firstCategory = self.allCategories.first {
+                self.loadCategoryVideos(categoryId: Int(firstCategory.lang_key) ?? 0)
+            }
+        }
+    }
+    
+    func parseAPIResponse(data: Data) -> CategoriesResponse {
+        let decoder = JSONDecoder()
+        do {
+            let response = try decoder.decode(CategoriesResponse.self, from: data)
+            return response
+        } catch {
+            handleDecodingError(error)
+            return CategoriesResponse(categories: [], categories_mood: [])
+        }
+    }
+    
+    func loadCategoryVideos(categoryId: Int) {
+        Loader.shared.showLoader(on: self.view)
+        let urlstring = "\(Constants().kBaseURL1)/api/videos?category_id=\(categoryId)"
+        getApiResponseWithString(api: urlstring, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+            Loader.shared.hideLoader()
+            self.categoryVideos = self.parseJSON(data: response)
+            self.noVideosLbl.isHidden = !self.categoryVideos.isEmpty
+            self.noVideosLbl.text = "No videos found"
+            self.searchTblView.reloadData()
+        }
+    }
+    
+    func search(query: String) {
+        let stringUrl = "https://apis.qabeelah.com/api/search_new?my_query=\(query)"
+        getApiResponseWithString(api: stringUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+            
+            do {
+                let sectionData = try JSONDecoder().decode([SectionData].self, from: response)
+                for section in sectionData {
+                    if let profile = section.profile?.first {
+                        self.profileData = profile
+                    }
+                    if section.isMood {
+                        self.reelsData.append(contentsOf: section.listVid ?? [])
+                    } else {
+                        self.videosData.append(contentsOf: section.listVid ?? [])
+                    }
+                }
+                
+                DispatchQueue.main.async {
+                    if self.videosData.isEmpty && self.reelsData.isEmpty && self.profileData == nil {
+                        self.noVideosLbl.isHidden = false
+                    } else {
+                        self.noVideosLbl.isHidden = true
+                    }
+                    self.noVideosLbl.text = "No search results found"
+                    self.searchTblView.reloadData()
+                }
+            } catch {
+                self.handleDecodingError(error)
+            }
+        }
+    }
+    
+    //Button to go to the Profile
+    @objc func goToProfileBtnTapped(_ sender: UIButton) {
+        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ProfileViewController") as? ProfileViewController {
+            if !isSearching {
+                vc.otherUserID = self.categoryVideos[sender.tag].userID ?? 0
+            } else {
+                vc.otherUserID = self.videosData[sender.tag].userID ?? 0                
+            }
+            vc.isOtherProfile = true
+            self.navigationController?.pushViewController(vc, animated: true)
+        }
+    }
+}

@@ -1,0 +1,1074 @@
+//
+//  VideoPlayerViewController.swift
+//  Qabeela
+//
+//  Created by macbook pro on 03/07/2024.
+//
+
+import UIKit
+import SDWebImage
+import Lottie
+import RealmSwift
+import AVKit
+
+var storedPlayerVC: VideoPlayerViewController?
+
+class VideoPlayerViewController: QabeelaBaseViewController {
+    
+    @IBOutlet weak var headerView: UIView!
+    @IBOutlet weak var videosTblView: UITableView!
+    @IBOutlet weak var profileImgCont: UIView!
+    @IBOutlet weak var profileImg: UIImageView!
+    @IBOutlet weak var commentsProfileImg: UIImageView!
+    @IBOutlet weak var userNameLbl: UILabel!
+    @IBOutlet weak var videoTitle: UILabel!
+    @IBOutlet weak var videoInfo: UILabel!
+    @IBOutlet weak var likesLbl: UILabel!
+    @IBOutlet weak var dislikesLbl: UILabel!
+    @IBOutlet weak var commentsLbl: UILabel!
+    @IBOutlet weak var commentsSectionLbl: UILabel!
+    @IBOutlet weak var subscriberCount: UILabel!
+    @IBOutlet weak var videoThumbnail: UIImageView!
+    @IBOutlet weak var vlcPlayView: UIView!
+    @IBOutlet weak var vlcPlayBtn: UIButton!
+    @IBOutlet weak var controlsContView: UIView!
+    @IBOutlet weak var playerLeftView: UIView!
+    @IBOutlet weak var playerRighttView: UIView!
+    @IBOutlet weak var videoViewHeightConstraint: NSLayoutConstraint!
+    @IBOutlet weak var progressBar: UIProgressView!
+    @IBOutlet weak var currentVideoTime: UILabel!
+    @IBOutlet weak var totalVideoDuration: UILabel!
+    @IBOutlet weak var likeImg: UIImageView!
+    @IBOutlet weak var disLikeImg: UIImageView!
+    @IBOutlet var bufferingAnimation: LottieAnimationView!
+    @IBOutlet weak var playPauseIcon: UIImageView!
+    @IBOutlet weak var videoSlider: UISlider!
+    @IBOutlet weak var fullScreenIconImg: UIImageView!
+    @IBOutlet weak var followContView: UIView!
+    @IBOutlet weak var followLbl: UILabel!
+    @IBOutlet weak var seeMoreArrowDownImg: UIImageView!
+    
+    @IBOutlet weak var tagsLbl: UILabel!
+    @IBOutlet weak var tagscontView: UIView!
+    
+    @IBOutlet weak var watchLaterContView: UIView!
+    @IBOutlet weak var watchLaterLbl: UILabel!
+    @IBOutlet weak var watchLaterImg: UIImageView!
+    
+    @IBOutlet weak var commentsTopView: UIView!
+    @IBOutlet weak var commentsMiddleView: UIView!
+    @IBOutlet weak var commentsBottomView: UIView!
+    @IBOutlet weak var commentsBtnOutlet: UIButton!
+    
+    @IBOutlet weak var vlcPlayViewTopConstraint: NSLayoutConstraint!
+    @IBOutlet weak var vlcPlayViewBottomConstraint: NSLayoutConstraint!
+    @IBOutlet weak var vlcPlayViewLeadingConstraint: NSLayoutConstraint!
+    @IBOutlet weak var vlcPlayViewTrailingConstraint: NSLayoutConstraint!
+    @IBOutlet weak var commentsSectionHeightConstraint: NSLayoutConstraint!
+    
+    @IBOutlet weak var playNextVideoContV: UIView!
+    @IBOutlet weak var nextVideoThumbnail: UIImageView!
+    @IBOutlet weak var nextVideoTitleLabel: UILabel!
+    @IBOutlet weak var nextVideoContHeight: NSLayoutConstraint!
+    @IBOutlet weak var nextVideoCountdownLabel: UILabel!
+        
+    var countdownTimer: Timer?
+    var countdownSeconds = 5
+    
+    @IBOutlet weak var seekFarwardBtn: UIButton!
+    @IBOutlet weak var seekBackwardBtn: UIButton!
+    
+    var player: AVPlayer?
+    var playerLayer: AVPlayerLayer!
+    var pipController: AVPictureInPictureController?
+    var playerItem: AVPlayerItem!
+    var playerViewController: AVPlayerViewController!
+    
+    var relatedVideos: [Video] = []
+    var selectedVideo: Video?
+    
+    var categoryRemainingVideos: [CategoryVideo] = []
+    var categorySelectedVideo: CategoryVideo?
+    
+    var hideControlsTimer: Timer?
+    var bufferingTimer: Timer?
+    var playbackTimer: Timer?
+    
+    var isPlaying = false
+    var isFullScreen = false
+    var originalFrame: CGRect?
+    var originalConstraints: [NSLayoutConstraint] = []
+    
+    // Define these at the class level
+    var fullScreenConstraints: [NSLayoutConstraint] = []
+    
+    var isPlayerReady = false
+    
+    var isFetchingRelatedVideos = false
+    var currentVideoID: Int? // Track currently loaded video
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        
+        videoInfo.textColor = .lightGray
+        
+        videosTblView.delegate = self
+        videosTblView.dataSource = self
+        videosTblView.register(UINib(nibName: "HomeVideosCell", bundle: .main), forCellReuseIdentifier: "HomeVideosCell")
+        videoSlider.setThumbImage(UIImage(named: "Ellipse 19"), for: .normal)
+        setupAudioSession()
+        addGestureRecognizer()
+        
+        pipController?.stopPictureInPicture()
+        
+        //Play Selected Video
+        self.startStreaming()
+        
+        // Set up the tap gesture recognizer
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleTap))
+        vlcPlayView.addGestureRecognizer(tapGesture)
+        vlcPlayView.isUserInteractionEnabled = true
+        
+        // Initially hide the controls
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            self.hideControls()
+        }
+        
+        //Start animation
+        //Set animation loop mode
+        bufferingAnimation!.loopMode = .loop
+        //Animation speed
+        bufferingAnimation!.animationSpeed = 1.5
+        //Play
+        bufferingAnimation?.play()
+        
+        // Add gesture recognizers
+        addGestureRecognizers()
+        
+        self.videosLikedByUser()
+        
+        getRelatedVideos(videoId: selectedVideo?.videoID ?? 0)
+        
+        NotificationCenter.default.addObserver(self, selector: #selector(orientationChanged), name: UIDevice.orientationDidChangeNotification, object: nil)
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        
+        self.tabBarController?.tabBar.isHidden = true
+        
+        // Allow all orientations when this view controller appears
+        let appDelegate = UIApplication.shared.delegate as! AppDelegate
+        appDelegate.restrictRotation = .allButUpsideDown
+        
+        // Enable the interactive pop gesture
+        self.navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+        self.navigationController?.interactivePopGestureRecognizer?.delegate = self
+        
+        if let storedVC = storedPlayerVC {
+            // Stop PiP before restoring
+            if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
+                pipController.stopPictureInPicture()
+            }
+            storedPlayerVC = nil
+        }
+        
+        // Check if coming back from a popped VC
+        if isMovingToParent {
+            print("VideoPlayerViewController was pushed, not returning from pop")
+            return
+        }
+        
+        print("Returning to VideoPlayerViewController after pop")
+        
+        // Check if PiP is active and restore the video
+        if let pipController = pipController, pipController.isPictureInPictureActive {
+            print("Restoring PiP video on return from pop")
+            pipController.stopPictureInPicture()
+            
+            // Ensure the playerLayer is correctly added back
+            vlcPlayView.layer.addSublayer(playerLayer)
+            playerLayer.frame = vlcPlayView.bounds
+        }
+        
+        if isPlaying {
+            playPauseIcon.image = UIImage(named: "playIcon")
+        } else {
+            playPauseIcon.image = UIImage(named: "pauseIcon")
+        }
+    }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        
+        self.tabBarController?.tabBar.isHidden = false
+        
+        // Restrict to portrait when this view controller disappears
+        let appDelegate = UIApplication.shared.delegate as! AppDelegate
+        appDelegate.restrictRotation = .portrait
+        
+        countdownTimer?.invalidate()
+        countdownTimer = nil
+        
+        if self.isMovingFromParent {
+            storedPlayerVC = self  // Store current instance
+        }
+        
+        if isPlayerReady, let pipController = pipController, pipController.isPictureInPicturePossible {
+            pipController.startPictureInPicture()
+        } else {
+            // If PiP is not possible OR player is not ready, pause and reset the player
+            print("Pausing player - either PiP not possible or player not ready.")
+            // Pause the video playback
+            player?.pause()
+            playPauseIcon.image = UIImage(named: "PlayIcon")
+            isPlaying = false
+        }
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        
+        profileImg.layer.cornerRadius = profileImg.bounds.size.height/2
+        commentsProfileImg.layer.cornerRadius = commentsProfileImg.bounds.size.height/2
+        commentsProfileImg.clipsToBounds = true
+        
+        followContView.layer.borderWidth = 1
+        followContView.layer.borderColor = UIColor.white.cgColor
+        followContView.layer.cornerRadius = followContView.bounds.size.height/2
+    }
+    
+    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        
+        coordinator.animate(alongsideTransition: { _ in
+            // Determine if the new orientation is landscape or portrait
+            let isLandscape = UIDevice.current.orientation.isLandscape
+            
+            // Call the method to update the height constraint based on orientation
+            self.updateVideoHeight(isLandscape: isLandscape)
+            
+        }, completion: nil)
+    }
+    
+    func updateVideoHeight(isLandscape: Bool) {
+        // Assuming videoHeightConstraint is your NSLayoutConstraint
+        guard isFullScreen == false else {return}
+        
+        let screenHeight = UIScreen.main.bounds.height
+        
+        if isLandscape {
+            // In landscape, set video height to 80% of the screen height
+            self.videoViewHeightConstraint.constant = screenHeight * 0.8
+        } else {
+            // In portrait, set video height to 24% of the screen height
+            self.videoViewHeightConstraint.constant = screenHeight * 0.01
+        }
+        
+        // If the video is in fullscreen mode, you can add a check
+        if isFullScreen {
+            // Set height to the full screen size if needed
+            self.videoViewHeightConstraint.constant = screenHeight
+        }
+        
+        // Apply the changes with animation if needed
+        UIView.animate(withDuration: 0.3) {
+            self.view.layoutIfNeeded()
+        }
+    }
+    
+    func setupSlider() {
+        // Configure the slider
+        videoSlider.minimumValue = 0
+        videoSlider.addTarget(self, action: #selector(sliderTouchDown(_:)), for: .touchDown)
+        videoSlider.addTarget(self, action: #selector(sliderTouchUp(_:)), for: [.touchUpInside, .touchUpOutside])
+        
+        // Ensure player and item exist
+        guard let currentItem = player?.currentItem else { return }
+        
+        // Get the duration of the video
+        let duration = CMTimeGetSeconds(currentItem.asset.duration)
+        if duration.isFinite {
+            videoSlider.maximumValue = Float(duration)
+            print("Maximum Duration value: \(duration)")
+        }
+    }
+    
+    @objc func sliderTouchDown(_ sender: UISlider) {
+        // Stop updating slider while user interacts
+        player?.pause()
+    }
+    
+    @objc func sliderTouchUp(_ sender: UISlider) {
+        sliderValueChanged(sender) // Seek video position
+        player?.play() // Resume playback
+    }
+    
+    @objc func sliderValueChanged(_ sender: UISlider) {
+        guard let player = player else { return }
+        
+        let targetTime = CMTime(seconds: Double(sender.value), preferredTimescale: 600)
+        player.seek(to: targetTime, toleranceBefore: .zero, toleranceAfter: .zero) { finished in
+            if finished {
+                DispatchQueue.main.async {
+                    player.play() // Resume only after seek completes
+                }
+            }
+        }
+    }
+    
+    @objc func orientationChanged() {
+        if UIDevice.current.orientation.isLandscape {
+            print("Switched to Landscape Mode")
+            // Perform action for landscape
+            seeMoreArrowDownImg.isHidden = true
+        } else if UIDevice.current.orientation.isPortrait {
+            print("Switched to Portrait Mode")
+            // Perform action for portrait
+            seeMoreArrowDownImg.isHidden = false
+        }
+    }
+    
+    @objc func addPeriodicTimeObserverWatchDuration() {
+        playbackTimer = Timer.scheduledTimer(timeInterval: 1.0, target: self, selector: #selector(savePlaybackProgress), userInfo: nil, repeats: true)
+    }
+    
+    @objc func savePlaybackProgress() {
+        guard let videoID = selectedVideo?.videoID else { return }
+        guard let player = player, player.timeControlStatus == .playing else { return }
+        
+        let currentTime = player.currentTime().seconds // Get current playback time in seconds
+        
+        if currentTime >= 5 { // Save progress only after 5 seconds
+            saveWatchedDuration(videoID: videoID, duration: currentTime)
+            saveWatchHistoryDuration(videoID: videoID, duration: currentTime)
+        }
+    }
+    
+    func saveWatchedDuration(videoID: Int, duration: Double) {
+        let realm = try! Realm()
+        try! realm.write {
+            let progress = ContinueWatching()
+            progress.videoID = videoID
+            progress.watchedDuration = duration
+            realm.add(progress, update: .modified)
+        }
+    }
+    
+    func saveWatchHistoryDuration(videoID: Int, duration: Double) {
+        guard let selectedVideo = selectedVideo else { return }
+        
+        let realm = try! Realm()
+        
+        if let existingVideo = realm.object(ofType: VideoHistoryObject.self, forPrimaryKey: videoID) {
+            // Update watched duration if already exists
+            try! realm.write {
+                existingVideo.watchedDuration = duration
+                existingVideo.date = Date()
+            }
+        } else {
+            // Save complete video object
+            let videoObject = VideoHistoryObject(video: selectedVideo, watchedDuration: duration)
+            try! realm.write {
+                realm.add(videoObject)
+            }
+        }
+    }
+    
+    func showControls() {
+        controlsContView.isHidden = false
+        videoThumbnail.isHidden = true
+    }
+    
+    @objc func hideControls() {
+        controlsContView.isHidden = true
+        videoThumbnail.isHidden = true
+    }
+    
+    @objc func handleTap() {
+        // Show the controls
+        showControls()
+        
+        // Invalidate the existing timer
+        hideControlsTimer?.invalidate()
+        
+        // Start a new timer
+        hideControlsTimer = Timer.scheduledTimer(timeInterval: 4.0, target: self, selector: #selector(hideControls), userInfo: nil, repeats: false)
+    }
+    
+    func updateUI(with stats: VideoStats) {
+        likesLbl.text = "\(stats.likes ?? 0)"
+    }
+    
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        self.updatePlayerLayerFrame()
+    }
+    
+    func addGestureRecognizer() {
+        
+        let swipeDownGesture1 = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipeDown(_:)))
+        swipeDownGesture1.direction = .down
+        controlsContView.addGestureRecognizer(swipeDownGesture1)
+        
+        let swipeDownGesture2 = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipeDown(_:)))
+        swipeDownGesture2.direction = .down
+        vlcPlayView.addGestureRecognizer(swipeDownGesture2)
+    }
+    
+    @objc func handleSwipeDown(_ gesture: UISwipeGestureRecognizer) {
+        guard !isFullScreen else {
+            exitFullScreen()
+            return
+        }
+        
+        if let pipController = pipController, pipController.isPictureInPicturePossible {
+            pipController.startPictureInPicture()
+            // Pop the view controller after starting PiP
+            self.navigationController?.popViewController(animated: true)
+        } else {
+            print("PiP is not possible at this time.")
+        }
+    }
+    
+    func setupAudioSession() {
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, options: [])
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            print("Failed to set up audio session: \(error)")
+        }
+    }
+    
+    func startStreaming() {
+        
+        isPlayerReady = false
+        // Stop Picture-in-Picture if it's active
+        if let pipController = pipController, pipController.isPictureInPictureActive {
+            pipController.stopPictureInPicture()
+        }
+        
+        videoThumbnail.isHidden = false
+        
+        //Stop and release the previous player instance
+        if let existingPlayer = player {
+            existingPlayer.pause()
+            existingPlayer.replaceCurrentItem(with: nil)
+        }
+        player = nil
+        
+        //Remove the previous player layer if it exists
+        if let existingPlayerLayer = playerLayer {
+            print("Removing old player layer")
+            existingPlayerLayer.removeFromSuperlayer()
+        }
+        playerLayer = nil
+        
+        guard let urlString = selectedVideo?.videoLocation, let url = URL(string: urlString) else {
+            print("Invalid video URL")
+            return
+        }
+        
+        playerItem = AVPlayerItem(url: url)
+        if player?.currentItem != nil {
+            player?.replaceCurrentItem(with: playerItem)
+        } else {
+            player = AVPlayer(playerItem: playerItem)
+        }
+        
+        setupAVPlayerObservers()
+        
+        // Setup AVPlayerLayer to display video
+        playerLayer = AVPlayerLayer(player: player)
+        playerLayer.frame = vlcPlayView.bounds
+        playerLayer.videoGravity = .resizeAspect
+        playerLayer.backgroundColor = UIColor.black.cgColor
+        vlcPlayView.layer.addSublayer(playerLayer)
+        
+        // Initialize AVPictureInPictureController
+        if AVPictureInPictureController.isPictureInPictureSupported() {
+            pipController = AVPictureInPictureController(playerLayer: playerLayer!)
+            pipController?.delegate = self
+        } else {
+            print("PiP is not supported on this device.")
+        }
+        
+        player?.play()
+        
+        addPeriodicTimeObserverWatchDuration()
+        
+        // Watch Later Logic
+        let videoId = selectedVideo?.videoID ?? 0
+        let watchLaterList = getSavedWatchLaterVideos()
+        
+        if watchLaterList.contains(videoId) {
+            watchLaterContView.backgroundColor = .white
+            watchLaterLbl.textColor = UIColor(named: "grayColorBg")
+            watchLaterImg.image = UIImage(named: "watchLaterIconGrey")
+        } else {
+            watchLaterContView.backgroundColor = UIColor(named: "grayColorBg")
+            watchLaterLbl.textColor = .white
+            watchLaterImg.image = UIImage(named: "watchLaterIcon")
+        }
+        
+        // Update Video Info
+        likeImg.image = UIImage(named: selectedVideo?.islike == 1 ? "likedIcon" : "Unliked")
+        disLikeImg.image = UIImage(named: selectedVideo?.isdislike == 1 ? "dislikeIcon" : "UnDislikeIcon")
+        likesLbl.text = formatNumbers(selectedVideo?.likes ?? 0)
+        dislikesLbl.text = formatNumbers(selectedVideo?.dislikes ?? 0)
+        profileImgCont.layer.cornerRadius = profileImgCont.bounds.height / 2
+        profileImg.layer.cornerRadius = profileImg.frame.height / 2
+        commentsSectionLbl.text = formatNumbers(selectedVideo?.commentsCount ?? 0)
+        videoTitle.text = selectedVideo?.title
+        subscriberCount.text = "\(formatNumbers(selectedVideo?.subscribersCount ?? 0)) Followers"
+        videoInfo.text = "\(selectedVideo?.formattedViews ?? "0") • \(self.timeAgo(from: selectedVideo?.time ?? 0))"
+        
+        // Set Thumbnail & Profile Image
+        if let imageUrl = URL(string: selectedVideo?.thumbnail ?? "") {
+            videoThumbnail.sd_setImage(with: imageUrl, completed: nil)
+        }
+        if let avatarUrl = URL(string: selectedVideo?.avatar ?? "") {
+            profileImg.sd_setImage(with: avatarUrl, placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
+            commentsProfileImg.sd_setImage(with: avatarUrl, placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
+        }
+        
+        userNameLbl.text = selectedVideo?.username ?? ""
+        
+        // Show or Hide Tags
+        if let tags = selectedVideo?.tags, !tags.isEmpty {
+            tagscontView.isHidden = false
+            tagsLbl.text = tags
+        } else {
+            tagscontView.isHidden = true
+            tagsLbl.text = ""
+        }
+        
+        if let videoID = selectedVideo?.videoID {
+            setView(videoId: videoID)
+        }
+        self.updatefollowStatus()
+    }
+    
+    func updatefollowStatus() {
+        // Follow/Unfollow Status
+        if let userID = selectedVideo?.userID {
+            let subscribedProfiles = getSubscriptionList()
+            
+            if subscribedProfiles.contains(userID) {
+                followLbl.text = "Following"
+                followLbl.textColor = .black
+                followContView.backgroundColor = .white
+            } else {
+                followLbl.text = "Follow"
+                followLbl.textColor = .white
+                followContView.backgroundColor = .clear
+            }
+        } else {
+            followLbl.text = "Follow"
+            followLbl.textColor = .white
+            followContView.backgroundColor = .clear
+        }
+        
+        // Comments Section
+        if selectedVideo?.allowedComments == 1 {
+            commentsSectionHeightConstraint.constant = 90
+            commentsBtnOutlet.isUserInteractionEnabled = true
+            commentsTopView.isHidden = false
+            commentsMiddleView.isHidden = true
+            commentsBottomView.isHidden = false
+        } else {
+            commentsSectionHeightConstraint.constant = 60
+            commentsBtnOutlet.isUserInteractionEnabled = false
+            commentsTopView.isHidden = true
+            commentsMiddleView.isHidden = false
+            commentsBottomView.isHidden = true
+        }
+    }
+    
+    func addGestureRecognizers() {
+        
+        self.seekFarwardBtn.addTarget(self, action: #selector(handleRightDoubleTap), for: .touchUpInside)
+        self.seekBackwardBtn.addTarget(self, action: #selector(handleLeftDoubleTap), for: .touchUpInside)
+        
+        let leftTap = UITapGestureRecognizer(target: self, action: #selector(handleLeftDoubleTap))
+        leftTap.numberOfTapsRequired = 2
+        leftTap.numberOfTouchesRequired = 1
+        
+        let rightTap = UITapGestureRecognizer(target: self, action: #selector(handleRightDoubleTap))
+        rightTap.numberOfTapsRequired = 2
+        rightTap.numberOfTouchesRequired = 1
+        playerLeftView.addGestureRecognizer(leftTap)
+        playerRighttView.addGestureRecognizer(rightTap)
+    }
+    
+    @objc func handleLeftDoubleTap() {
+        seekBackward()
+    }
+    
+    @objc func handleRightDoubleTap() {
+        seekForward()
+    }
+    
+    func seekForward() {
+        guard let player = player else { return }
+        let currentTime = player.currentTime() // Get current time
+        let newTime = CMTimeAdd(currentTime, CMTimeMake(value: 10, timescale: 1)) // Add 10 seconds
+        
+        UIView.animate(withDuration: 0.3, animations: {
+            self.vlcPlayView.alpha = 0.5 // Fade out the video player
+        }) { _ in
+            player.seek(to: newTime, toleranceBefore: .zero, toleranceAfter: .zero) { _ in
+                UIView.animate(withDuration: 0.3) {
+                    self.vlcPlayView.alpha = 1.0 // Fade in the video player
+                }
+            }
+        }
+    }
+    
+    func seekBackward() {
+        guard let player = player else { return }
+        let currentTime = player.currentTime()
+        let newTime = CMTimeSubtract(currentTime, CMTimeMake(value: 10, timescale: 1)) // Subtract 10 seconds
+        
+        let clampedTime = CMTimeMaximum(newTime, CMTime.zero) // Ensure time does not go below 0
+        
+        UIView.animate(withDuration: 0.3, animations: {
+            self.vlcPlayView.alpha = 0.5 // Fade out the video player
+        }) { _ in
+            player.seek(to: clampedTime, toleranceBefore: .zero, toleranceAfter: .zero) { _ in
+                UIView.animate(withDuration: 0.3) {
+                    self.vlcPlayView.alpha = 1.0 // Fade in the video player
+                }
+            }
+        }
+    }
+    
+    @IBAction func seeMoreBtn(_ sender: UIButton) {
+        print("See more button tapped.")
+        
+        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "SeeMoreViewController") as? SeeMoreViewController {
+            vc.video = selectedVideo
+            vc.visitProfileDelagate = self
+            self.present(vc, animated: true)
+        }
+    }
+    
+    @IBAction func followBtn(_ sender: UIButton) {
+        print("Follow button clicked")
+        
+        // Check if the user is logged in
+        if !UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
+            // Load the MainTabbar storyboard
+            let storyboard = UIStoryboard(name: "Main", bundle: nil)
+            
+            // Check if the initial view controller can be instantiated
+            if let viewController = storyboard.instantiateViewController(withIdentifier: "LoginSignUpViewController") as? LoginSignUpViewController {
+                // Set the root view controller and make the window key and visible
+                viewController.loginSignUpDelegate = self
+                viewController.comingFrom = .VideoPlayerVC
+                self.navigationController?.pushViewController(viewController, animated: true)
+            } else {
+                print("Could not instantiate initial view controller from MainTabBar storyboard")
+            }
+            return
+        }
+        
+        self.triggerHapticFeedback(type: .medium)
+        
+        if followLbl.text == "Follow" {
+            followLbl.text = "Following"
+            followLbl.textColor = .black
+            followContView.backgroundColor = .white
+        } else {
+            followLbl.text = "Follow"
+            followLbl.textColor = .white
+            followContView.backgroundColor = .clear
+        }
+        
+        // Provide user feedback with animation
+        animateFollowView(label: followLbl)
+        
+        // Disable the button to prevent multiple clicks
+        sender.isUserInteractionEnabled = false
+        
+        //call api for setting follow/unfollow
+        FollowAPI(sender: sender)
+    }
+    
+    @IBAction func likeBtnAction(_ sender: UIButton) {
+        
+        // Check if the user is logged in
+        if !UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
+            // Load the MainTabbar storyboard
+            let storyboard = UIStoryboard(name: "Main", bundle: nil)
+            
+            // Check if the initial view controller can be instantiated
+            if let viewController = storyboard.instantiateViewController(withIdentifier: "LoginSignUpViewController") as? LoginSignUpViewController {
+                // Set the root view controller and make the window key and visible
+                viewController.loginSignUpDelegate = self
+                viewController.comingFrom = .VideoPlayerVC
+                self.navigationController?.pushViewController(viewController, animated: true)
+            } else {
+                print("Could not instantiate initial view controller from MainTabBar storyboard")
+            }
+            return
+        }
+        
+        print("Like button tapped")
+        guard let selectedVideoID = selectedVideo?.videoID else {
+            print("No video selected.")
+            return
+        }
+        
+        sender.isUserInteractionEnabled = false
+        DispatchQueue.main.asyncAfter(deadline: .now()+2) {
+            sender.isUserInteractionEnabled = true
+        }
+        
+        let isLiked = ((selectedVideo?.islike ?? 0) == 0) // Toggle the like status
+        let updatedLikeCount = isLiked ? (selectedVideo?.likes ?? 0) + 1 : (selectedVideo?.likes ?? 0) - 1
+        
+        // Update the model
+        selectedVideo?.islike = isLiked ? 1 : 0
+        selectedVideo?.likes = updatedLikeCount
+        
+        // Update the cell directly
+        let likeImageName = isLiked ? "likedIcon" : "UnLiked"
+        likeImg.image = UIImage(named: likeImageName)
+        likesLbl.text = "\(updatedLikeCount)"
+        
+        // Optionally, send the like/dislike update to the server
+        sendLikeStatusToServer(reelID: selectedVideoID, isLiked: true)
+    }
+    
+    @IBAction func dislikeBtnAct(_ sender: UIButton) {
+        print("Dislike button tapped")
+        
+        // Check if the user is logged in
+        if !UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
+            // Load the MainTabbar storyboard
+            let storyboard = UIStoryboard(name: "Main", bundle: nil)
+            
+            // Check if the initial view controller can be instantiated
+            if let viewController = storyboard.instantiateViewController(withIdentifier: "LoginSignUpViewController") as? LoginSignUpViewController {
+                // Set the root view controller and make the window key and visible
+                viewController.loginSignUpDelegate = self
+                viewController.comingFrom = .VideoPlayerVC
+                self.navigationController?.pushViewController(viewController, animated: true)
+            } else {
+                print("Could not instantiate initial view controller from MainTabBar storyboard")
+            }
+            return
+        }
+        
+        guard let selectedVideoID = selectedVideo?.videoID else {
+            print("No video selected.")
+            return
+        }
+        
+        sender.isUserInteractionEnabled = false
+        DispatchQueue.main.asyncAfter(deadline: .now()+2) {
+            sender.isUserInteractionEnabled = true
+        }
+        
+        let isDisliked = (selectedVideo?.isdislike ?? 0 == 0)// Toggle the like status
+        let updatedDislikeCount = isDisliked ? (selectedVideo?.dislikes ?? 0) + 1 : (selectedVideo?.dislikes ?? 0) - 1
+        
+        // Update the model
+        selectedVideo?.isdislike = isDisliked ? 1 : 0
+        selectedVideo?.dislikes = updatedDislikeCount
+        
+        // Update the cell directly
+        let likeImageName = isDisliked ? "dislikeIcon" : "UnDislikeIcon"
+        disLikeImg.image = UIImage(named: likeImageName)
+        dislikesLbl.text = "\(updatedDislikeCount)"
+        
+        // Optionally, send the like/dislike update to the server
+        sendLikeStatusToServer(reelID: selectedVideoID, isLiked: false)
+    }
+    
+    func updateLikeDislikeState(isLiked: Bool, isLike: Int, dislike: Int) {
+        // Update your UI based on the new like/dislike state
+        // Example: update a model or reload a specific table/collection view cell
+        print("Updated: isLike = \(isLike), dislike = \(dislike)")
+    }
+    
+    func revertLikeState() {
+        
+        // Revert like status in the data model
+        if selectedVideo?.islike == 0 {selectedVideo?.islike = 1} else {selectedVideo?.islike = 0}
+        if selectedVideo?.likes != nil {
+            selectedVideo?.likes! += selectedVideo?.islike != 0 ? 1 : -1
+        }
+        
+        // Update the UI
+        let likeImageName = selectedVideo?.islike == 1 ? "likedIcon" : "UnLiked"
+        likeImg.image = UIImage(named: likeImageName)
+        likesLbl.text = "\(selectedVideo?.likes ?? 0)"
+    }
+    
+    @IBAction func playPauseButtonTapped(_ sender: UIButton) {
+        guard let player = player, let duration = player.currentItem?.duration, duration.isValid, duration.isNumeric else { return }
+        
+        if isPlaying {
+            player.pause()
+            playPauseIcon.image = UIImage(named: "PlayIcon")
+        } else {
+            let currentTime = player.currentTime()
+            if CMTimeCompare(currentTime, duration) >= 0 {
+                // If video has ended, restart from beginning
+                player.seek(to: .zero) { [weak self] _ in
+                    self?.player?.play()
+                }
+            } else {
+                // Resume from where it was paused
+                player.play()
+            }
+            playPauseIcon.image = UIImage(named: "pauseIcon")
+        }
+        isPlaying.toggle()
+    }
+    
+    @IBAction func shareBtnAction(_ sender: UIButton) {
+        // Ensure the video URL is valid
+        let video = selectedVideo
+        let urlString = "https://qabeelah.com/v/\(video?.videoKey ?? "")"
+        guard let videoURL = URL(string: urlString) else { return }
+        let activityViewController = UIActivityViewController(activityItems: [videoURL], applicationActivities: nil)
+        activityViewController.popoverPresentationController?.sourceView = self.view // for iPad support
+        self.present(activityViewController, animated: true, completion: nil)
+    }
+    
+    @IBAction func fullScreenButtonTapped(_ sender: UIButton) {
+        if isFullScreen {
+            exitFullScreen()
+            seeMoreArrowDownImg.isHidden = false
+        } else {
+            enterFullScreen()
+            seeMoreArrowDownImg.isHidden = true
+        }
+    }
+    
+    @IBAction func reportThisVideoBtn(_ sender: UIButton) {
+        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ReportVC") as? ReportVC {
+            //self.navigationController?.pushViewController(vc, animated: true)
+            vc.videoID = selectedVideo?.videoID ?? 0
+            self.present(vc, animated: true)
+        }
+    }
+    
+    @IBAction func AddToWatchList(_ sender: UIButton) {
+        
+        // Check if the user is logged in
+        if !UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
+            // Load the MainTabbar storyboard
+            let storyboard = UIStoryboard(name: "Main", bundle: nil)
+            
+            // Check if the initial view controller can be instantiated
+            if let viewController = storyboard.instantiateViewController(withIdentifier: "LoginSignUpViewController") as? LoginSignUpViewController {
+                // Set the root view controller and make the window key and visible
+                viewController.loginSignUpDelegate = self
+                viewController.comingFrom = .VideoPlayerVC
+                self.navigationController?.pushViewController(viewController, animated: true)
+            } else {
+                print("Could not instantiate initial view controller from MainTabBar storyboard")
+            }
+            return
+        }
+        
+        guard let videoId = self.selectedVideo?.videoID else {return}
+        var watchLaterList = getSavedWatchLaterVideos()
+        
+        self.triggerHapticFeedback(type: .medium)
+        
+        let action: String
+        if watchLaterList.contains(videoId) {
+            watchLaterContView.backgroundColor = .white
+            watchLaterLbl.textColor = UIColor(named: "grayColorBg")
+            watchLaterImg.image = UIImage(named: "watchLaterIconGrey")
+            action = "0"
+            watchLaterList.removeAll { $0 == videoId }
+        } else {
+            watchLaterContView.backgroundColor = UIColor(named: "grayColorBg")
+            watchLaterLbl.textColor = .white
+            watchLaterImg.image = UIImage(named: "watchLaterIcon")
+            action = "1"
+            watchLaterList.append(videoId)
+        }
+        
+        // Update local storage first
+        UserDefaults.standard.set(watchLaterList, forKey: "WatchLaterList")
+        UserDefaults.standard.synchronize()
+        
+        self.setWatchLaterVideo(videoId: videoId, action: action)
+    }
+    
+    func updateWatchLaterUI() {
+        let savedWatchLaterVideos = getSavedWatchLaterVideos()
+        let isWatchLater = savedWatchLaterVideos.contains(self.selectedVideo?.videoID ?? 0)
+        
+        if isWatchLater {
+            watchLaterContView.backgroundColor = .white
+            watchLaterLbl.textColor = UIColor(named: "grayColorBg")
+            watchLaterImg.image = UIImage(named: "watchLaterIconGrey")
+        } else {
+            watchLaterContView.backgroundColor = UIColor(named: "grayColorBg")
+            watchLaterLbl.textColor = .white
+            watchLaterImg.image = UIImage(named: "watchLaterIcon")
+        }
+    }
+    
+    @IBAction func showProfileBtn(_ sender: UIButton) {
+        
+        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ProfileViewController") as? ProfileViewController {
+//            vc.phoneNumber = selectedVideo?.phone ?? 0
+            vc.otherUserID = selectedVideo?.userID ?? 0
+            vc.isOtherProfile = true
+            vc.followDelegate = self
+            self.navigationController?.pushViewController(vc, animated: true)
+        }
+    }
+    
+    @IBAction func playNowTapped(_ sender: UIButton) {
+        countdownTimer?.invalidate()
+        countdownTimer = nil
+        playNextVideo()
+    }
+    
+    @IBAction func closeTapped(_ sender: UIButton) {
+        countdownTimer?.invalidate()
+        countdownTimer = nil
+        playNextVideoContV.isHidden = true
+    }
+    
+    @objc func updateProgressBar() {
+        guard let player = player, let playerItem = player.currentItem else { return }
+        
+        let duration = CMTimeGetSeconds(playerItem.duration)
+        let currentTime = CMTimeGetSeconds(player.currentTime())
+        
+        guard duration.isFinite else { return } // Prevent crash due to NaN
+        
+        let progress = min(Float(currentTime / duration), 1.0)
+        
+        currentVideoTime.text = formatTime(seconds: Int(currentTime))
+        totalVideoDuration.text = formatTime(seconds: Int(duration))
+        
+        progressBar.setProgress(progress, animated: true)
+        videoSlider.value = progress
+        isPlaying = true
+    }
+    
+    deinit {
+        hideControlsTimer?.invalidate()
+        bufferingTimer?.invalidate()
+        playbackTimer?.invalidate()
+        
+        player?.currentItem?.removeObserver(self, forKeyPath: "status")
+        NotificationCenter.default.removeObserver(self)
+    }
+    
+    override var prefersStatusBarHidden: Bool {
+        return isFullScreen
+    }
+    
+    @IBAction func backBtn(_ sender: UIButton) {
+        
+        if isFullScreen {
+            exitFullScreen()
+        } else {
+            self.navigationController?.popViewController(animated: false)
+        }
+    }
+    
+    @IBAction func commentsBtn(_ sender: UIButton) {
+        
+        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "CommentsVC") as? CommentsVC {
+            vc.currentVideoId = selectedVideo?.videoID ?? 0
+            vc.commentsDelegate = self
+            self.present(vc, animated: true)
+        }
+    }
+    
+    @objc func goToProfileBtnTapped(_ sender: UIButton) {
+        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ProfileViewController") as? ProfileViewController {
+//            vc.phoneNumber = self.relatedVideos[sender.tag].phone ?? 0
+            vc.otherUserID = self.relatedVideos[sender.tag].userID ?? 0
+            vc.isOtherProfile = true
+            self.navigationController?.pushViewController(vc, animated: true)
+        }
+    }
+}
+
+extension VideoPlayerViewController: SeeMoreDelegate {
+    
+    func didTapGoTOProfile(video: Video) {
+        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ProfileViewController") as? ProfileViewController {
+//            vc.phoneNumber = video.phone ?? 0
+            vc.otherUserID = video.userID ?? 0
+            vc.isOtherProfile = true
+            self.navigationController?.pushViewController(vc, animated: true)
+        }
+    }
+    
+    func didfollow() {
+        if let userID = selectedVideo?.userID {
+            // Retrieve the subscription list from UserDefaults
+            let subscribedProfiles = getSubscriptionList()
+            
+            // Check if the user is in the subscription list
+            if subscribedProfiles.contains(userID) {
+                followLbl.text = "Following" // User is subscribed
+                followLbl.textColor = .black
+                followContView.backgroundColor = .white
+            } else {
+                followLbl.text = "Follow" // User is not subscribed
+                followLbl.textColor = .white
+                followContView.backgroundColor = .clear
+            }
+        } else {
+            followLbl.text = "Follow" // Default fallback if userID is nil
+            followLbl.textColor = .white
+            followContView.backgroundColor = .clear
+        }
+    }
+}
+
+extension VideoPlayerViewController: UIGestureRecognizerDelegate {
+    
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        // Enable the gesture only if there are view controllers in the navigation stack
+        return self.navigationController?.viewControllers.count ?? 0 > 1
+    }
+}
+
+extension VideoPlayerViewController: LoginSignUpControllerDelegate {
+    func didPopFromLoginVC() {
+        print("Back from LoginSignUpVC")
+    }
+}
+
+extension VideoPlayerViewController: ProfileFollowDelegate {
+    
+    func didUpdateFollowStatus(for userID: Int, isFollowing: Bool) {
+        
+        if isFollowing {
+            if selectedVideo?.userID == userID {
+                followLbl.text = "Following"
+                followLbl.textColor = .black
+                followContView.backgroundColor = .white
+            }
+        } else {
+            followLbl.text = "Follow"
+            followLbl.textColor = .white
+            followContView.backgroundColor = .clear
+        }
+    }
+}
+
+extension VideoPlayerViewController: CommentsVCDelegate {
+    func didSentComment(commentCount: Int, videoID: Int) {
+        self.commentsSectionLbl.text = self.formatNumbers(commentCount)
+    }
+}
+
