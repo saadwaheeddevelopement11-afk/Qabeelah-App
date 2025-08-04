@@ -109,18 +109,62 @@ extension DiscoverViewController {
     
     func loadCategoryVideos(categoryId: Int) {
         Loader.shared.showLoader(on: self.view)
-        let urlstring = "\(Constants().kBaseURL1)/api/videos?category_id=\(categoryId)"
+        let urlstring = Constants().kBaseURL + "/videos_home_thumbnails?category_id=\(categoryId)&community_id=\(communityId)"
+        
         getApiResponseWithString(api: urlstring, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
             Loader.shared.hideLoader()
-            self.categoryVideos = self.parseJSON(data: response)
-            self.noVideosLbl.isHidden = !self.categoryVideos.isEmpty
-            self.noVideosLbl.text = "No videos found"
-            self.searchTblView.reloadData()
+            
+            do {
+                let sectionData = try JSONDecoder().decode([SectionData].self, from: response)
+                
+                // Clear previous data
+                self.profileData = nil
+                self.reelsData.removeAll()
+                self.videosData.removeAll()
+                
+                // Process the section data
+                for section in sectionData {
+                    if section.isMood {
+                        self.reelsData.append(contentsOf: section.listVid ?? [])
+                    } else {
+                        self.videosData.append(contentsOf: section.listVid ?? [])
+                    }
+                }
+                
+                DispatchQueue.main.async {
+                    if self.videosData.isEmpty && self.reelsData.isEmpty {
+                        self.noVideosLbl.isHidden = false
+                        self.noVideosLbl.text = "No videos found"
+                    } else {
+                        self.noVideosLbl.isHidden = true
+                    }
+                    self.searchTblView.reloadData()
+                }
+            } catch {
+                self.handleDecodingError(error)
+                DispatchQueue.main.async {
+                    self.noVideosLbl.isHidden = false
+                    self.noVideosLbl.text = "Error loading videos"
+                }
+            }
         }
     }
     
+//    func loadCategoryVideos(categoryId: Int) {
+//        Loader.shared.showLoader(on: self.view)
+//        let urlstring = "\(Constants().kBaseURL1)/api/videos?category_id=\(categoryId)"
+//        getApiResponseWithString(api: urlstring, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+//            Loader.shared.hideLoader()
+//            self.categoryVideos = self.parseJSON(data: response)
+//            self.noVideosLbl.isHidden = !self.categoryVideos.isEmpty
+//            self.noVideosLbl.text = "No videos found"
+//            self.searchTblView.reloadData()
+//        }
+//    }
+    
     func search(query: String) {
-        let stringUrl = "https://apis.qabeelah.com/api/search_new?my_query=\(query)"
+        
+        let stringUrl = Constants().kBaseURL + "/search_new?my_query=\(query)"
         getApiResponseWithString(api: stringUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
             
             do {

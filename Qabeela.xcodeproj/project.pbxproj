@@ -97,6 +97,7 @@
 		529604AA2E39EA7B00BAD155 /* CommunitiesTblViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 529604A92E39EA7B00BAD155 /* CommunitiesTblViewCell.xib */; };
 		529604AB2E39EA7B00BAD155 /* CommunitiesTblViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529604A82E39EA7B00BAD155 /* CommunitiesTblViewCell.swift */; };
 		529604AD2E39EFE200BAD155 /* CommunitiesResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529604AC2E39EFDE00BAD155 /* CommunitiesResponse.swift */; };
+		529604B32E3A3CFD00BAD155 /* SelectCommunitiesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529604B22E3A3CFD00BAD155 /* SelectCommunitiesViewController.swift */; };
 		529624382D59FC2700901E8F /* VideoTestPlayVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529624372D59FC2700901E8F /* VideoTestPlayVC.swift */; };
 		52A08B272D70773700D95B1A /* WatchHistoryTableViewCellNew.xib in Resources */ = {isa = PBXBuildFile; fileRef = 52A08B262D70773700D95B1A /* WatchHistoryTableViewCellNew.xib */; };
 		52A08B282D70773700D95B1A /* WatchHistoryTableViewCellNew.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52A08B252D70773700D95B1A /* WatchHistoryTableViewCellNew.swift */; };
@@ -286,6 +287,7 @@
 		529604A82E39EA7B00BAD155 /* CommunitiesTblViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitiesTblViewCell.swift; sourceTree = "<group>"; };
 		529604A92E39EA7B00BAD155 /* CommunitiesTblViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CommunitiesTblViewCell.xib; sourceTree = "<group>"; };
 		529604AC2E39EFDE00BAD155 /* CommunitiesResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitiesResponse.swift; sourceTree = "<group>"; };
+		529604B22E3A3CFD00BAD155 /* SelectCommunitiesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectCommunitiesViewController.swift; sourceTree = "<group>"; };
 		529624372D59FC2700901E8F /* VideoTestPlayVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoTestPlayVC.swift; sourceTree = "<group>"; };
 		52A08B252D70773700D95B1A /* WatchHistoryTableViewCellNew.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchHistoryTableViewCellNew.swift; sourceTree = "<group>"; };
 		52A08B262D70773700D95B1A /* WatchHistoryTableViewCellNew.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = WatchHistoryTableViewCellNew.xib; sourceTree = "<group>"; };
@@ -936,6 +938,38 @@
 			path = CommunitiesTblViewCell;
 			sourceTree = "<group>";
 		};
+		529604AE2E3A3CC600BAD155 /* SelectCommunityVC */ = {
+			isa = PBXGroup;
+			children = (
+				529604B12E3A3CD500BAD155 /* Model */,
+				529604AF2E3A3CD100BAD155 /* View */,
+				529604B02E3A3CD500BAD155 /* Extension */,
+			);
+			path = SelectCommunityVC;
+			sourceTree = "<group>";
+		};
+		529604AF2E3A3CD100BAD155 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				529604B22E3A3CFD00BAD155 /* SelectCommunitiesViewController.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		529604B02E3A3CD500BAD155 /* Extension */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Extension;
+			sourceTree = "<group>";
+		};
+		529604B12E3A3CD500BAD155 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
 		52A08B242D70770200D95B1A /* WatchHistoryTableVeiwCellNew */ = {
 			isa = PBXGroup;
 			children = (
@@ -1065,6 +1099,7 @@
 		52B3662A2C10856100789B05 /* Controllers */ = {
 			isa = PBXGroup;
 			children = (
+				529604AE2E3A3CC600BAD155 /* SelectCommunityVC */,
 				529604982E39E6FA00BAD155 /* CommunitiesVC */,
 				52A08B312D89429900D95B1A /* ProfileOptionsVC */,
 				52A08B2B2D719FE000D95B1A /* VideoPlayerComments.swift */,
@@ -1720,6 +1755,7 @@
 				52A08B282D70773700D95B1A /* WatchHistoryTableViewCellNew.swift in Sources */,
 				52044DEA2C3A545C006D869C /* HomeModel.swift in Sources */,
 				5259EA402D194B9A0066B40A /* UploadProgressView.swift in Sources */,
+				529604B32E3A3CFD00BAD155 /* SelectCommunitiesViewController.swift in Sources */,
 				520BF8442C4A712300673AA6 /* CommentsVC.swift in Sources */,
 				529510F42D3E2CD100921444 /* RecentUploadsVC.swift in Sources */,
 				52B0647C2CF704E900C1878E /* VideoPlayerTableViewExtension.swift in Sources */,

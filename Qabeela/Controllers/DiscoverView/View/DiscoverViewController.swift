@@ -31,6 +31,7 @@ class DiscoverViewController: QabeelaBaseViewController {
     var searchWorkItem: DispatchWorkItem?
     
     var topTitle = ""
+    var communityId = 0
     
     var isSearching = false {
         didSet {
@@ -94,11 +95,41 @@ class DiscoverViewController: QabeelaBaseViewController {
         noVideosLbl.isHidden = true
         horizontalColvHeight.constant = 50
         searchTextField.text = ""
-        searchedVideos.removeAll()
+        
+        // Clear search data
+        profileData = nil
+        reelsData.removeAll()
+        videosData.removeAll()
+        
+        // Reload the currently selected category
+        if !allCategories.isEmpty {
+            let selectedCategoryId = Int(allCategories[selectedIndex].lang_key) ?? 0
+            loadCategoryVideos(categoryId: selectedCategoryId)
+        }
+        
         searchTblView.reloadData()
     }
     
+//    @IBAction func dismissSearch(_ sender: UIButton) {
+//        searchTextField.resignFirstResponder()
+//        isSearching = false
+//        noVideosLbl.isHidden = true
+//        horizontalColvHeight.constant = 50
+//        searchTextField.text = ""
+//        searchedVideos.removeAll()
+//        searchTblView.reloadData()
+//    }
+    
     @IBAction func backBtn(_ sender: UIButton) {
         self.navigationController?.popViewController(animated: true)
+    }
+}
+
+extension DiscoverViewController: UIScrollViewDelegate {
+    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        // Dismiss keyboard when user starts scrolling
+        if isSearching {
+            searchTextField.resignFirstResponder()
+        }
     }
 }

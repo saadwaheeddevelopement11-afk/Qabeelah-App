@@ -10,26 +10,47 @@ import UIKit
 extension DiscoverViewController: UITableViewDelegate, UITableViewDataSource {
     
     func numberOfSections(in tableView: UITableView) -> Int {
-        // If searching, return the count of the search response
-        if !isSearching {
-            return categoryVideos.count
+        
+        if isSearching {
+            // Search mode sections (profile + reels + videos)
+            var sections = 0
+            if profileData != nil { sections += 1 }
+            if !reelsData.isEmpty { sections += 1 }
+            if !videosData.isEmpty { sections += 1 }
+            return sections
+        } else {
+            // Category mode sections (reels + videos)
+            var sections = 0
+            if !reelsData.isEmpty { sections += 1 }
+            if !videosData.isEmpty { sections += 1 }
+            return sections
         }
-        var sections = 0
-        if profileData != nil { sections += 1 }
-        if !reelsData.isEmpty { sections += 1 }
-        if !videosData.isEmpty { sections += 1 }
-        return sections
+        
+        // If searching, return the count of the search response
+//        if !isSearching {
+//            return categoryVideos.count
+//        }
+//        var sections = 0
+//        if profileData != nil { sections += 1 }
+//        if !reelsData.isEmpty { sections += 1 }
+//        if !videosData.isEmpty { sections += 1 }
+//        return sections
     }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        if !isSearching {
-            // Fetch data dynamically for each section
-            return categoryVideos.count
-        } else {
+        if isSearching {
+            // Search mode
             if profileData != nil && section == 0 {
                 return 1
             } else if (!reelsData.isEmpty && section == (profileData != nil ? 1 : 0)) {
-                return 1
+                return 1 // Reels section is always 1 row (contains collection view)
+            } else {
+                return videosData.count
+            }
+        } else {
+            // Category mode
+            if !reelsData.isEmpty && section == 0 {
+                return 1 // Reels section is always 1 row
             } else {
                 return videosData.count
             }
@@ -38,34 +59,12 @@ extension DiscoverViewController: UITableViewDelegate, UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         
-        if !isSearching {
-            // Normal state (not searching)
-            guard let cell = tableView.dequeueReusableCell(withIdentifier: "HomeVideosCell", for: indexPath) as? HomeVideosCell else {
-                return UITableViewCell()
-            }
-            
-            guard categoryVideos.count > indexPath.row else {
-                return cell
-            }
-            
-            let video = categoryVideos[indexPath.row]
-            cell.videoNameLbl.text = video.title
-            cell.videoInfoLbl.text = "  •  \(video.views ?? 0) views  •  \(self.timeAgo(from: video.time ?? 0))"
-            cell.videoDuration.text = formatDuration(video.duration ?? "")
-            
-            let imageUrl = URL(string: "\(video.thumbnail ?? "")")
-            cell.videoThumbnail?.sd_setImage(with: imageUrl, completed: nil)
-            let avatarUrl = URL(string: "\(video.avatar ?? "")")
-            cell.profileImg?.sd_setImage(with: avatarUrl, placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
-            cell.nameLbl.text = video.username
-            
-            cell.profileBtnTapped.tag = indexPath.item
-            cell.profileBtnTapped.addTarget(self, action: #selector(goToProfileBtnTapped(_:)), for: .touchUpInside)
-            return cell
-        } else {
-            
+        if isSearching {
+            // Search mode cells (same as before)
             if profileData != nil && indexPath.section == 0 {
+                // Profile cell
                 guard let cell = tableView.dequeueReusableCell(withIdentifier: "ProfileTableViewCell", for: indexPath) as? ProfileTableViewCell else {return UITableViewCell()}
+                // Configure profile cell...
                 cell.profileImg.sd_setImage(with: URL(string: profileData?.avatar ?? ""))
                 cell.profileNameTitle.text = profileData?.username
                 cell.followersLbl.text = "\(self.formatNumbers(profileData?.followers ?? 0)) Followers"
@@ -97,10 +96,11 @@ extension DiscoverViewController: UITableViewDelegate, UITableViewDataSource {
             let isReelsSection = (!reelsData.isEmpty && indexPath.section == (profileData != nil ? 1 : 0))
             
             if isReelsSection {
-                // Reels Section
+                // Reels cell
                 guard let cell = tableView.dequeueReusableCell(withIdentifier: "CustomTableViewCellForReels", for: indexPath) as? CustomTableViewCellForReels else {
                     return UITableViewCell()
                 }
+                //Configure reels cell...
                 cell.isLoadingReels = false //self.isLoadingReels
                 // Convert SearchVideos to Reel before passing
                 let convertedReels = reelsData.map { searchVideo in
@@ -132,12 +132,75 @@ extension DiscoverViewController: UITableViewDelegate, UITableViewDataSource {
                 cell.delegate = self
                 return cell
             } else {
-                // Videos Section
+                // Videos cell
+                guard let cell = tableView.dequeueReusableCell(withIdentifier: "HomeVideosCell", for: indexPath) as? HomeVideosCell else {
+                    return UITableViewCell()
+                }
+                // Configure video cell...
+                guard indexPath.row < videosData.count else {return UITableViewCell()}
+                let video = videosData[indexPath.row]
+                cell.videoNameLbl.text = video.title
+                cell.videoInfoLbl.text = "  •  \(video.views ?? 0) views  •  \(self.timeAgo(from: video.time ?? 0))"
+                cell.videoDuration.text = formatDuration(video.duration ?? "")
+                // Use SDWebImage to load and cache the image
+                let imageUrl = URL(string: "\(video.thumbnail ?? "")")
+                cell.videoThumbnail?.sd_setImage(with: imageUrl, completed: nil)
+                let avatarUrl = URL(string: "\(video.avatar ?? "")")
+                cell.profileImg?.sd_setImage(with: avatarUrl, placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
+                cell.nameLbl.text = video.username ?? ""
+                
+                cell.profileBtnTapped.tag = indexPath.item
+                cell.profileBtnTapped.addTarget(self, action: #selector(goToProfileBtnTapped(_:)), for: .touchUpInside)
+                return cell
+            }
+        } else {
+            // Category mode cells
+            let isReelsSection = (!reelsData.isEmpty && indexPath.section == 0)
+            
+            if isReelsSection {
+                // Reels cell
+                guard let cell = tableView.dequeueReusableCell(withIdentifier: "CustomTableViewCellForReels", for: indexPath) as? CustomTableViewCellForReels else {
+                    return UITableViewCell()
+                }
+                
+                cell.isLoadingReels = false
+                // Convert SearchVideos to Reel before passing
+                let convertedReels = reelsData.map { searchVideo in
+                    Reel(
+                        videoID: searchVideo.videoID,
+                        title: searchVideo.title,
+                        description: searchVideo.description,
+                        videoLocation: searchVideo.videoLocation,
+                        thumbnail: searchVideo.thumbnail,
+                        duration: searchVideo.duration,
+                        views: searchVideo.views,
+                        likes: searchVideo.likes ?? 0,
+                        dislikes: searchVideo.dislikes ?? 0,
+                        commentsCount: searchVideo.commentCount,
+                        allowedComments: searchVideo.allowComments,
+                        username: searchVideo.username,
+                        userID: searchVideo.userID,
+                        avatar: searchVideo.avatar,
+                        time: searchVideo.time,
+                        subscriberCount: searchVideo.subscriberCount,
+                        allowComments: searchVideo.allowComments,
+                        privacy: searchVideo.privacy,
+                        currentLocation: searchVideo.currentLocation,
+                        videoKey: searchVideo.videoKey
+                    )
+                }
+                cell.isFromSearch = false
+                cell.configure(with: convertedReels)
+                cell.delegate = self
+                return cell
+            } else {
+                // Videos cell
                 guard let cell = tableView.dequeueReusableCell(withIdentifier: "HomeVideosCell", for: indexPath) as? HomeVideosCell else {
                     return UITableViewCell()
                 }
                 guard indexPath.row < videosData.count else {return UITableViewCell()}
                 let video = videosData[indexPath.row]
+                // Configure video cell...
                 cell.videoNameLbl.text = video.title
                 cell.videoInfoLbl.text = "  •  \(video.views ?? 0) views  •  \(self.timeAgo(from: video.time ?? 0))"
                 cell.videoDuration.text = formatDuration(video.duration ?? "")
@@ -156,73 +219,170 @@ extension DiscoverViewController: UITableViewDelegate, UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        
-        if !isSearching {
-            let selectedVideo = categoryVideos[indexPath.row]
-            if let vc = storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
-                vc.selectedVideo = selectedVideo
-                self.navigationController?.pushViewController(vc, animated: true)
-                
-                guard let storedVC = storedPlayerVC else {
-                    return
-                }
-
-                // Stop PiP before restoring
-                if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
-                    pipController.stopPictureInPicture()
-                }
-            }
-        } else {
+        if isSearching {
+            // Handle search mode selection
             if profileData != nil && indexPath.section == 0 {
+                // Profile section selected
                 print("Profile Selected with Name: \(profileData?.username ?? "nil")")
                 if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ProfileViewController") as? ProfileViewController {
                     vc.otherUserID = profileData?.id ?? 0
                     vc.isOtherProfile = true
                     self.navigationController?.pushViewController(vc, animated: true)
                 }
-                
             } else {
                 let isReelsSection = (!reelsData.isEmpty && indexPath.section == (profileData != nil ? 1 : 0))
-                if !isReelsSection {
-                    print("Video Selected at: \(indexPath.row) with name: \(videosData[indexPath.item].title ?? "")")
+                
+                if isReelsSection {
+                    // Reels section is handled by the CustomTableViewCellForReels delegate
+                    return
+                } else {
+                    // Videos section selected
+                    guard indexPath.row < videosData.count else { return }
+                    let video = videosData[indexPath.row]
+                    print("Video Selected at: \(indexPath.row) with name: \(video.title ?? "")")
+                    
                     if let vc = self.storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
-                        let convertedVideo = videosData.map { searchVideo in
-                            Video(
-                                videoID: searchVideo.videoID,
-                                userID: Int(searchVideo.username ?? "") ?? 0,
-                                username: searchVideo.username,
-                                title: searchVideo.title,
-                                likes: searchVideo.likes ?? 0,
-                                dislikes: searchVideo.dislikes ?? 0,
-                                subscribersCount: searchVideo.subscriberCount,
-                                avatar: searchVideo.avatar,
-                                commentsCount: searchVideo.commentCount,
-                                allowedComments: searchVideo.allowComments,
-                                description: searchVideo.description,
-                                thumbnail: searchVideo.thumbnail,
-                                videoLocation: searchVideo.videoLocation,
-                                time: searchVideo.time,
-                                duration: searchVideo.duration,
-                                views: searchVideo.views,
-                                privacy: searchVideo.privacy
-                            )
-                        }
-                        vc.selectedVideo = convertedVideo[indexPath.item]
+                        let convertedVideo = Video(
+                            videoID: video.videoID,
+                            userID: video.userID ?? 0,
+                            username: video.username,
+                            title: video.title,
+                            likes: video.likes ?? 0,
+                            dislikes: video.dislikes ?? 0,
+                            subscribersCount: video.subscriberCount,
+                            avatar: video.avatar,
+                            commentsCount: video.commentCount,
+                            allowedComments: video.allowComments,
+                            description: video.description,
+                            thumbnail: video.thumbnail,
+                            videoLocation: video.videoLocation,
+                            time: video.time,
+                            duration: video.duration,
+                            views: video.views,
+                            privacy: video.privacy
+                        )
+                        vc.selectedVideo = convertedVideo
                         self.navigationController?.pushViewController(vc, animated: true)
                         
-                        guard let storedVC = storedPlayerVC else {
-                            return
-                        }
-
-                        // Stop PiP before restoring
+                        guard let storedVC = storedPlayerVC else { return }
                         if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
                             pipController.stopPictureInPicture()
                         }
                     }
                 }
             }
+        } else {
+            // Handle category mode selection
+            let isReelsSection = (!reelsData.isEmpty && indexPath.section == 0)
+            
+            if isReelsSection {
+                // Reels section is handled by the CustomTableViewCellForReels delegate
+                return
+            } else {
+                // Videos section selected
+                guard indexPath.row < videosData.count else { return }
+                let video = videosData[indexPath.row]
+                
+                if let vc = storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
+                    let convertedVideo = Video(
+                        videoID: video.videoID,
+                        userID: video.userID ?? 0,
+                        username: video.username,
+                        title: video.title,
+                        likes: video.likes ?? 0,
+                        dislikes: video.dislikes ?? 0,
+                        subscribersCount: video.subscriberCount,
+                        avatar: video.avatar,
+                        commentsCount: video.commentCount,
+                        allowedComments: video.allowComments,
+                        description: video.description,
+                        thumbnail: video.thumbnail,
+                        videoLocation: video.videoLocation,
+                        time: video.time,
+                        duration: video.duration,
+                        views: video.views,
+                        privacy: video.privacy
+                    )
+                    vc.selectedVideo = convertedVideo
+                    self.navigationController?.pushViewController(vc, animated: true)
+                    
+                    guard let storedVC = storedPlayerVC else { return }
+                    if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
+                        pipController.stopPictureInPicture()
+                    }
+                }
+            }
         }
     }
+    
+//    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+//        
+//        if !isSearching {
+//            let selectedVideo = categoryVideos[indexPath.row]
+//            if let vc = storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
+//                vc.selectedVideo = selectedVideo
+//                self.navigationController?.pushViewController(vc, animated: true)
+//                
+//                guard let storedVC = storedPlayerVC else {
+//                    return
+//                }
+//
+//                // Stop PiP before restoring
+//                if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
+//                    pipController.stopPictureInPicture()
+//                }
+//            }
+//        } else {
+//            if profileData != nil && indexPath.section == 0 {
+//                print("Profile Selected with Name: \(profileData?.username ?? "nil")")
+//                if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ProfileViewController") as? ProfileViewController {
+//                    vc.otherUserID = profileData?.id ?? 0
+//                    vc.isOtherProfile = true
+//                    self.navigationController?.pushViewController(vc, animated: true)
+//                }
+//                
+//            } else {
+//                let isReelsSection = (!reelsData.isEmpty && indexPath.section == (profileData != nil ? 1 : 0))
+//                if !isReelsSection {
+//                    print("Video Selected at: \(indexPath.row) with name: \(videosData[indexPath.item].title ?? "")")
+//                    if let vc = self.storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
+//                        let convertedVideo = videosData.map { searchVideo in
+//                            Video(
+//                                videoID: searchVideo.videoID,
+//                                userID: Int(searchVideo.username ?? "") ?? 0,
+//                                username: searchVideo.username,
+//                                title: searchVideo.title,
+//                                likes: searchVideo.likes ?? 0,
+//                                dislikes: searchVideo.dislikes ?? 0,
+//                                subscribersCount: searchVideo.subscriberCount,
+//                                avatar: searchVideo.avatar,
+//                                commentsCount: searchVideo.commentCount,
+//                                allowedComments: searchVideo.allowComments,
+//                                description: searchVideo.description,
+//                                thumbnail: searchVideo.thumbnail,
+//                                videoLocation: searchVideo.videoLocation,
+//                                time: searchVideo.time,
+//                                duration: searchVideo.duration,
+//                                views: searchVideo.views,
+//                                privacy: searchVideo.privacy
+//                            )
+//                        }
+//                        vc.selectedVideo = convertedVideo[indexPath.item]
+//                        self.navigationController?.pushViewController(vc, animated: true)
+//                        
+//                        guard let storedVC = storedPlayerVC else {
+//                            return
+//                        }
+//
+//                        // Stop PiP before restoring
+//                        if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
+//                            pipController.stopPictureInPicture()
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//    }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         if profileData != nil && indexPath.section == 0 && isSearching {

@@ -136,6 +136,7 @@ extension CommunitiesViewController: UITableViewDataSource, UITableViewDelegate 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "DiscoverViewController") as? DiscoverViewController {
             vc.topTitle = circleCommunities[indexPath.item].name
+            vc.communityId = circleCommunities[indexPath.item].id
             self.navigationController?.pushViewController(vc, animated: true)
         }
     }
@@ -167,6 +168,7 @@ extension CommunitiesViewController: UICollectionViewDataSource, UICollectionVie
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "DiscoverViewController") as? DiscoverViewController {
             vc.topTitle = squareCommunities[indexPath.item].name
+            vc.communityId = squareCommunities[indexPath.item].id
             self.navigationController?.pushViewController(vc, animated: true)
         }
     }

@@ -402,7 +402,7 @@ class QabeelaBaseViewController: UIViewController {
         if let decodingError = error as? DecodingError {
             switch decodingError {
             case .typeMismatch(let type, let context):
-                print("Decoding error: Type mismatch for \(type), context: \(context.debugDescription)")
+                print("Decoding error: Type mismatch for \(type), context: \(context.debugDescription), at \(context.codingPath)")
             case .valueNotFound(let type, let context):
                 print("Decoding error: Value not found for \(type), context: \(context.debugDescription)")
             case .keyNotFound(let key, let context):

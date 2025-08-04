@@ -26,6 +26,7 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
     @IBOutlet weak var videoDurationLbl: UILabel!
     @IBOutlet weak var selectedVisibilityLbl: UILabel!
     @IBOutlet weak var selectedCategoryLbl: UILabel!
+    @IBOutlet weak var selectedCommunityLbl: UILabel!
     @IBOutlet weak var resetButton: UIButton!
     @IBOutlet weak var resetThumbContView: UIView!
         
@@ -48,6 +49,7 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
     private var hashtagPlaceholderLabel: UILabel!
     
     var selectedCategory: Categories?
+    var selectedCommunity: Community?
     
     private var uploadTasks = [Int: URLSessionUploadTask]() // Track upload tasks by record ID
         
@@ -221,6 +223,15 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         vc.delegate = self
         vc.isVideosSelected = videoselectedSegment == 1 ? false : true
         vc.selectedCategory = self.selectedCategory
+        self.present(vc, animated: true)
+    }
+    
+    @IBAction func comunitiesBtn(_ sender: UIButton) {
+        self.view.endEditing(true)
+        guard let vc = self.storyboard?.instantiateViewController(withIdentifier: "SelectCommunitiesViewController") as? SelectCommunitiesViewController else {return}
+        vc.delegate = self
+        vc.isVideosSelected = videoselectedSegment == 1 ? false : true
+        vc.selectedCommunity = self.selectedCommunity
         self.present(vc, animated: true)
     }
     
@@ -489,7 +500,7 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         
         // Convert parameters to application/x-www-form-urlencoded format
         let parameters = """
-        title=\(title)&description=\(description)&is_short=\(isShort ? "true" : "false")&tags=\(tag)&category=\(category)&allow_comments=\(allowComments ? "true" : "false")&privacy=\(privacy)&video_location=\(videoLocation)&thumbnail_location=\(thumbnailLocation)&duration=\(duration)
+        title=\(title)&description=\(description)&is_short=\(isShort ? "true" : "false")&tags=\(tag)&category=\(category)&allow_comments=\(allowComments ? "true" : "false")&privacy=\(privacy)&video_location=\(videoLocation)&thumbnail_location=\(thumbnailLocation)&duration=\(duration)&community_id=\(selectedCommunity?.id ?? 0)
         """
         
         guard let postData = parameters.data(using: .utf8) else {
@@ -499,7 +510,7 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
 
         // Set up the request
         let token = UserDefaults.standard.value(forKey: Constants().kAccessToken) as? String ?? ""
-        var request = URLRequest(url: URL(string: "https://apis.qabeelah.com/api/upload_bucket")!, timeoutInterval: Double.infinity)
+        var request = URLRequest(url: URL(string: Constants().kBaseURL + "/upload_bucket")!, timeoutInterval: Double.infinity)
         request.addValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.httpMethod = "POST"
@@ -721,6 +732,14 @@ extension UploadVC: SelectCategoryDelegate {
     }
 }
 
+extension UploadVC: SelectCommunityDelegate {
+    func didSelectCommunity(_ community: Community) {
+        print("Selected Community: \(community)")
+        self.selectedCommunity = community
+        selectedCommunityLbl.text = community.name
+    }
+}
+
 extension UploadVC: UINavigationControllerDelegate, UIImagePickerControllerDelegate {
     
     // UIImagePickerControllerDelegate - When user picks an image
@@ -745,3 +764,4 @@ extension UploadVC: UINavigationControllerDelegate, UIImagePickerControllerDeleg
         dismiss(animated: true)
     }
 }
+
