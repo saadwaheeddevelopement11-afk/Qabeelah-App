@@ -16,6 +16,7 @@ class DiscoverViewController: QabeelaBaseViewController {
     @IBOutlet weak var searchTextField: UITextField!
     @IBOutlet weak var dismissSearchContView: UIView!
     @IBOutlet weak var titleLbl: UILabel!
+    @IBOutlet weak var joinAndUnjoinCommunityBtn: UIButton!
     
     var allCategories: [Category] = []
     var categoryVideos = [Video]() // Videos for the selected category
@@ -49,6 +50,7 @@ class DiscoverViewController: QabeelaBaseViewController {
         initialization()
         loadCategories()
         noVideosLbl.isHidden = true
+        updateJoinButtonState()
         
         //set a title as per selection
         self.titleLbl.text = topTitle
@@ -62,6 +64,54 @@ class DiscoverViewController: QabeelaBaseViewController {
         }
         print("✅ Topmost VC. Proceeding to call APIs.")
         loadCategories()
+    }
+    
+    func joinCommunity() {
+        let urlString = Constants().kBaseURL + "/community_toggle_join?community_id=\(communityId)"
+        
+        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil,
+                               urlEncoding: nil, jsonEncoding: .default,
+                               method: .post, header: getHeaderContent()) { [weak self] response in
+            
+            guard let self = self else { return }
+            
+            do {
+                let decoder = JSONDecoder()
+                let apiResponse = try decoder.decode(CommunityResponse.self, from: response)
+                
+                DispatchQueue.main.async {
+                    self.handleCommunityResponse(apiResponse)
+                }
+            } catch {
+                print("Error decoding response: \(error)")
+                DispatchQueue.main.async {
+                    // Show error to user
+                    self.showToast(message: "Failed to process request")
+                }
+            }
+        }
+    }
+    
+    private func handleCommunityResponse(_ response: CommunityResponse) {
+        // Update button image
+        let buttonImage = response.user_status == "joined" ?
+            UIImage(named: "UnJoinIcon") : UIImage(named: "JoinIcon")
+        joinAndUnjoinCommunityBtn.setImage(buttonImage, for: .normal)
+        
+        // Update joined communities list
+        UserDefaults.standard.set(response.communities, forKey: "joinedCommunities")
+        
+        // Show success message
+        self.showToast(message: response.message)
+    }
+    
+    func updateJoinButtonState() {
+        let joinedCommunities = UserDefaults.standard.array(forKey: "joinedCommunities") as? [Int] ?? []
+        let isJoined = joinedCommunities.contains(communityId)
+        
+        let buttonImage = isJoined ?
+            UIImage(named: "UnJoinIcon") : UIImage(named: "JoinIcon")
+        joinAndUnjoinCommunityBtn.setImage(buttonImage, for: .normal)
     }
     
     @objc func textFieldDidChange(_ textField: UITextField) {
@@ -89,6 +139,10 @@ class DiscoverViewController: QabeelaBaseViewController {
         
     }
     
+    @IBAction func joinAndUnjoinCommunityBtn(_ sender: UIButton) {
+        self.joinCommunity()
+    }
+    
     @IBAction func dismissSearch(_ sender: UIButton) {
         searchTextField.resignFirstResponder()
         isSearching = false
@@ -110,16 +164,6 @@ class DiscoverViewController: QabeelaBaseViewController {
         searchTblView.reloadData()
     }
     
-//    @IBAction func dismissSearch(_ sender: UIButton) {
-//        searchTextField.resignFirstResponder()
-//        isSearching = false
-//        noVideosLbl.isHidden = true
-//        horizontalColvHeight.constant = 50
-//        searchTextField.text = ""
-//        searchedVideos.removeAll()
-//        searchTblView.reloadData()
-//    }
-    
     @IBAction func backBtn(_ sender: UIButton) {
         self.navigationController?.popViewController(animated: true)
     }
@@ -132,4 +176,12 @@ extension DiscoverViewController: UIScrollViewDelegate {
             searchTextField.resignFirstResponder()
         }
     }
+}
+
+
+struct CommunityResponse: Codable {
+    let status: Bool
+    let message: String
+    let user_status: String
+    let communities: [Int]
 }

@@ -48,4 +48,6 @@ enum API_Helper: String {
     case blockUser = "/block_user"
     case deleteVideo = "/delete_video"
     case communities = "/communities"
+    case communitiesJoinedByUsers = "/communities_joined_by_users"
+    case communityToggleJoin = "/community_toggle_join"
 }

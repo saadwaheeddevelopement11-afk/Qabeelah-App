@@ -1933,7 +1933,7 @@
                                         </connections>
                                     </button>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="dZr-hl-AFX">
-                                        <rect key="frame" x="195" y="25.333333333333329" width="0.0" height="0.0"/>
+                                        <rect key="frame" x="52" y="25.333333333333329" width="0.0" height="0.0"/>
                                         <fontDescription key="fontDescription" name="Metropolis-Bold" family="Metropolis" pointSize="18"/>
                                         <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <nil key="highlightedColor"/>
@@ -1945,16 +1945,30 @@
                                             <constraint firstAttribute="height" constant="1" id="43l-uF-2wP"/>
                                         </constraints>
                                     </view>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="lNs-Oh-fFM">
+                                        <rect key="frame" x="294.66666666666669" y="4" width="83.333333333333314" height="41.666666666666664"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" secondItem="lNs-Oh-fFM" secondAttribute="height" multiplier="2:1" id="riU-fO-4RF"/>
+                                        </constraints>
+                                        <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                        <state key="normal" image="JoinIcon"/>
+                                        <connections>
+                                            <action selector="joinAndUnjoinCommunityBtn:" destination="wre-JU-KEh" eventType="touchUpInside" id="krR-zr-VzR"/>
+                                        </connections>
+                                    </button>
                                 </subviews>
                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 <constraints>
                                     <constraint firstItem="dZr-hl-AFX" firstAttribute="centerY" secondItem="wLZ-3K-x29" secondAttribute="centerY" id="3Ay-RZ-hKj"/>
                                     <constraint firstAttribute="bottom" secondItem="2yV-CC-aAG" secondAttribute="bottom" id="DeM-PU-i7P"/>
-                                    <constraint firstItem="dZr-hl-AFX" firstAttribute="centerX" secondItem="wLZ-3K-x29" secondAttribute="centerX" id="P5e-sP-PBw"/>
+                                    <constraint firstItem="dZr-hl-AFX" firstAttribute="leading" secondItem="wLZ-3K-x29" secondAttribute="leading" constant="52" id="R2d-fs-geA"/>
                                     <constraint firstItem="4uH-9K-yII" firstAttribute="centerY" secondItem="wLZ-3K-x29" secondAttribute="centerY" id="Rac-xf-EAh"/>
                                     <constraint firstItem="2yV-CC-aAG" firstAttribute="leading" secondItem="wLZ-3K-x29" secondAttribute="leading" id="b9o-hp-shZ"/>
+                                    <constraint firstItem="2yV-CC-aAG" firstAttribute="top" secondItem="lNs-Oh-fFM" secondAttribute="bottom" constant="4" id="h5R-FQ-ABz"/>
                                     <constraint firstItem="4uH-9K-yII" firstAttribute="leading" secondItem="wLZ-3K-x29" secondAttribute="leading" id="hwa-KW-A68"/>
+                                    <constraint firstAttribute="trailing" secondItem="lNs-Oh-fFM" secondAttribute="trailing" constant="12" id="pQ2-Od-xr0"/>
                                     <constraint firstAttribute="trailing" secondItem="2yV-CC-aAG" secondAttribute="trailing" id="rtI-EE-O3m"/>
+                                    <constraint firstItem="lNs-Oh-fFM" firstAttribute="top" secondItem="wLZ-3K-x29" secondAttribute="top" constant="4" id="w1A-CW-4XY"/>
                                 </constraints>
                             </view>
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Dzw-KC-kva" userLabel="SearchView">
@@ -2092,6 +2106,7 @@
                         <outlet property="dismissSearchContView" destination="OaX-7f-ALB" id="oEF-ku-QX3"/>
                         <outlet property="horizontalColvHeight" destination="rrM-Og-YbE" id="4p3-yU-YHd"/>
                         <outlet property="horizontalScrollColv" destination="3gh-OG-z3i" id="FJT-Wz-z1h"/>
+                        <outlet property="joinAndUnjoinCommunityBtn" destination="lNs-Oh-fFM" id="6Wl-OM-ew5"/>
                         <outlet property="noVideosLbl" destination="GiX-Rl-UHd" id="8l5-F8-ngn"/>
                         <outlet property="searchTblView" destination="Bju-mE-T5r" id="PTf-zH-yOJ"/>
                         <outlet property="searchTextField" destination="PpD-5E-A1x" id="Mw6-S2-pL9"/>
@@ -6887,7 +6902,7 @@
                                         <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <nil key="highlightedColor"/>
                                     </label>
-                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="v6n-b2-n3I">
+                                    <view hidden="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="v6n-b2-n3I">
                                         <rect key="frame" x="339.33333333333331" y="0.0" width="50.666666666666686" height="50.666666666666664"/>
                                         <subviews>
                                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="createCommunitiesIcon" translatesAutoresizingMaskIntoConstraints="NO" id="JjB-Ee-drB">
@@ -9689,6 +9704,7 @@
         <image name="BellIcon" width="22.666666030883789" height="23.666666030883789"/>
         <image name="HomeGrey" width="25.333333969116211" height="22.333333969116211"/>
         <image name="HomeWhite" width="25.333333969116211" height="22.333333969116211"/>
+        <image name="JoinIcon" width="77" height="31"/>
         <image name="MoodsIcon" width="25" height="26"/>
         <image name="MoodsSelected1" width="38.333332061767578" height="39.666667938232422"/>
         <image name="ProfileGrey" width="18.333333969116211" height="21"/>
