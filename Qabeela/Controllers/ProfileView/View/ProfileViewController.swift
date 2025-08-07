@@ -27,6 +27,7 @@ class ProfileViewController: QabeelaBaseViewController {
     @IBOutlet weak var followersLbl: UILabel!
     @IBOutlet weak var viewsLbl: UILabel!
     @IBOutlet weak var likesLbl: UILabel!
+    @IBOutlet weak var communitiesCountLbl: UILabel!
     @IBOutlet weak var accountNameLbl: UILabel!
     @IBOutlet weak var firstNameLbl: UILabel!
     @IBOutlet weak var noVideosLbl: UILabel!
@@ -57,7 +58,7 @@ class ProfileViewController: QabeelaBaseViewController {
         super.viewDidLoad()
         
         guard UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) else {return}
-
+        
         firstNameLbl.text = ""
         accountNameLbl.text = ""
         
@@ -84,11 +85,14 @@ class ProfileViewController: QabeelaBaseViewController {
         
         //Load all the data from all the APIs
         if UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
-            self.loadData()            
+            self.loadData()
+            let joinedCommunities = UserDefaults.standard.array(forKey: Constants().joinedCommunities) as? [Int] ?? []
+            communitiesCountLbl.text = "\(joinedCommunities.count) Communities"
         }
     }
     
     override func onNetworkReconnect() {
+        
         print("Reconnected to network, at \(self)")
         guard self.isTopMostViewController() else {
             print("⛔️ Not topmost VC. Skipping API calls.")
@@ -122,6 +126,9 @@ class ProfileViewController: QabeelaBaseViewController {
         // Enable the interactive pop gesture
         self.navigationController?.interactivePopGestureRecognizer?.isEnabled = true
         self.navigationController?.interactivePopGestureRecognizer?.delegate = self
+        
+        let joinedCommunities = UserDefaults.standard.array(forKey: Constants().joinedCommunities) as? [Int] ?? []
+        communitiesCountLbl.text = "\(joinedCommunities.count) Communities"
     }
     
     func loadData() {
@@ -135,10 +142,10 @@ class ProfileViewController: QabeelaBaseViewController {
         }
         
         // Start second API call
-//        dispatchGroup.enter()
-//        self.loadProfileData() {
-//            dispatchGroup.leave()
-//        }
+        //        dispatchGroup.enter()
+        //        self.loadProfileData() {
+        //            dispatchGroup.leave()
+        //        }
         
         // Retrieve phone number from UserDefaults again
         var isshort = 1
@@ -162,17 +169,18 @@ class ProfileViewController: QabeelaBaseViewController {
     }
     
     func loadProfileData(completion: @escaping () -> Void) {
+        
         let avatar = UserDefaults.standard.string(forKey: Constants().kAvatar) ?? ""
         let username = UserDefaults.standard.string(forKey: Constants().kUserName) ?? ""
-//        let email = UserDefaults.standard.string(forKey: Constants().kEmail) ?? ""
-//        let gender = UserDefaults.standard.string(forKey: Constants().kGender) ?? ""
-//        let firstName = UserDefaults.standard.string(forKey: Constants().kFirstName) ?? ""
-//        let lastName = UserDefaults.standard.string(forKey: Constants().kLastName) ?? ""
-//        let phone = UserDefaults.standard.string(forKey: Constants().kPhone) ?? ""
+        //        let email = UserDefaults.standard.string(forKey: Constants().kEmail) ?? ""
+        //        let gender = UserDefaults.standard.string(forKey: Constants().kGender) ?? ""
+        //        let firstName = UserDefaults.standard.string(forKey: Constants().kFirstName) ?? ""
+        //        let lastName = UserDefaults.standard.string(forKey: Constants().kLastName) ?? ""
+        //        let phone = UserDefaults.standard.string(forKey: Constants().kPhone) ?? ""
         let channelName = UserDefaults.standard.string(forKey: Constants().kChannelName) ?? ""
-//        let cover = UserDefaults.standard.string(forKey: Constants().kCover) ?? ""
+        //        let cover = UserDefaults.standard.string(forKey: Constants().kCover) ?? ""
         let likes = UserDefaults.standard.integer(forKey: Constants().kLikes)
-//        let dislikes = UserDefaults.standard.integer(forKey: Constants().kDislikes)
+        //        let dislikes = UserDefaults.standard.integer(forKey: Constants().kDislikes)
         let followers = UserDefaults.standard.integer(forKey: Constants().kFollowers)
         let views = UserDefaults.standard.integer(forKey: Constants().kViews)
         

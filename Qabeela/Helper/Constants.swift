@@ -11,6 +11,8 @@ struct Constants {
     let appName = "Qabeela"
     let kAccessToken = "accessToken"
     let bucketName = ""
+    let joinedCommunities = "joinedCommunities"
+    let kSubscriptionList = "subscriptionList"
     var kIsLoggedIn = "isLoggedIn"
     let kBaseURL = "https://apis.qabeelah.com/api"
     let kBaseURL1 = "https://apis.qabeelah.com"

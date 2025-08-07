@@ -117,7 +117,7 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
     
     /// Retrieves the subscription list from UserDefaults
     func getSubscriptionList() -> [Int] {
-        return UserDefaults.standard.array(forKey: "subscriptionList") as? [Int] ?? []
+        return UserDefaults.standard.array(forKey: Constants().kSubscriptionList) as? [Int] ?? []
     }
     
     func formatNumbers(_ num: Int) -> String {

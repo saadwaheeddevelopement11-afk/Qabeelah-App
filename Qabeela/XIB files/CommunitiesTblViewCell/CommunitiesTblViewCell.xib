@@ -7,6 +7,11 @@
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
+    <customFonts key="customFonts">
+        <array key="Lexend-Regular.ttf">
+            <string>Lexend-Regular</string>
+        </array>
+    </customFonts>
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
         <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
@@ -42,7 +47,7 @@
                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Abbbottabad" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="PVc-h1-CZp" customClass="CustomLabel" customModule="Qabeela" customModuleProvider="target">
                         <rect key="frame" x="89" y="36" width="95.333333333333314" height="20.333333333333329"/>
                         <fontDescription key="fontDescription" type="system" pointSize="16"/>
-                        <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                        <color key="textColor" red="1" green="1" blue="1" alpha="0.68000000000000005" colorSpace="custom" customColorSpace="calibratedRGB"/>
                         <nil key="highlightedColor"/>
                         <userDefinedRuntimeAttributes>
                             <userDefinedRuntimeAttribute type="string" keyPath="fontType" value="NunitoSans_7pt_Condensed-Regular"/>
@@ -55,10 +60,18 @@
                             <constraint firstAttribute="height" constant="1" id="JdX-AZ-ZBS"/>
                         </constraints>
                     </view>
+                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="14k members" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumScaleFactor="0.69999998807907104" translatesAutoresizingMaskIntoConstraints="NO" id="m5N-Mr-nPY">
+                        <rect key="frame" x="453" y="38.666666666666664" width="78" height="15"/>
+                        <fontDescription key="fontDescription" name="Lexend-Regular" family="Lexend" pointSize="12"/>
+                        <color key="textColor" white="1" alpha="0.68000000000000005" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <nil key="highlightedColor"/>
+                    </label>
                 </subviews>
                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                 <constraints>
+                    <constraint firstItem="m5N-Mr-nPY" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="6tu-d8-grX"/>
                     <constraint firstAttribute="bottom" secondItem="HUQ-er-LzF" secondAttribute="bottom" id="eQa-fI-TSp"/>
+                    <constraint firstAttribute="trailing" secondItem="m5N-Mr-nPY" secondAttribute="trailing" constant="12" id="fml-mE-cKV"/>
                     <constraint firstItem="HUQ-er-LzF" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" id="l4V-T5-7Rt"/>
                     <constraint firstItem="PVc-h1-CZp" firstAttribute="leading" secondItem="KOI-e3-tNT" secondAttribute="trailing" constant="22" id="oik-mC-j0p"/>
                     <constraint firstItem="PVc-h1-CZp" firstAttribute="centerY" secondItem="KOI-e3-tNT" secondAttribute="centerY" id="pKt-H1-J8Y"/>

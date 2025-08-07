@@ -99,14 +99,14 @@ class DiscoverViewController: QabeelaBaseViewController {
         joinAndUnjoinCommunityBtn.setImage(buttonImage, for: .normal)
         
         // Update joined communities list
-        UserDefaults.standard.set(response.communities, forKey: "joinedCommunities")
+        UserDefaults.standard.set(response.communities, forKey: Constants().joinedCommunities)
         
         // Show success message
         self.showToast(message: response.message)
     }
     
     func updateJoinButtonState() {
-        let joinedCommunities = UserDefaults.standard.array(forKey: "joinedCommunities") as? [Int] ?? []
+        let joinedCommunities = UserDefaults.standard.array(forKey: Constants().joinedCommunities) as? [Int] ?? []
         let isJoined = joinedCommunities.contains(communityId)
         
         let buttonImage = isJoined ?

@@ -248,7 +248,8 @@ class QabeelaBaseViewController: UIViewController {
         UserDefaults.standard.removeObject(forKey: Constants().kViews)
         UserDefaults.standard.removeObject(forKey: Constants().kAccessToken)
         UserDefaults.standard.set(false, forKey: Constants().kIsLoggedIn)
-        UserDefaults.standard.removeObject(forKey: "subscriptionList")
+        UserDefaults.standard.removeObject(forKey: Constants().kSubscriptionList)
+        UserDefaults.standard.removeObject(forKey: Constants().joinedCommunities)
         UserDefaults.standard.synchronize()
         
         clearRealmDatabase()
@@ -292,7 +293,7 @@ class QabeelaBaseViewController: UIViewController {
     
     /// Persists the subscription list in UserDefaults
     func saveSubscriptionListLocally(_ list: [Int]) {
-        UserDefaults.standard.set(list, forKey: "subscriptionList")
+        UserDefaults.standard.set(list, forKey: Constants().kSubscriptionList)
         print("Subscription list saved locally: \(list)")
     }
     
@@ -302,7 +303,7 @@ class QabeelaBaseViewController: UIViewController {
     
     /// Retrieves the subscription list from UserDefaults
     func getSubscriptionList() -> [Int] {
-        return UserDefaults.standard.array(forKey: "subscriptionList") as? [Int] ?? []
+        return UserDefaults.standard.array(forKey: Constants().kSubscriptionList) as? [Int] ?? []
     }
     
     func loadVideosWatchDurations(videos: [Video], completion: @escaping ([Video]) -> Void) {
