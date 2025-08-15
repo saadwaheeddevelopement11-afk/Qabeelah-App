@@ -11,6 +11,7 @@ class CommunitiesTblViewCell: UITableViewCell {
     
     @IBOutlet weak var communityImage: UIImageView!
     @IBOutlet weak var communityLbl: UILabel!
+    @IBOutlet weak var membersCountLbl: UILabel!
 
     override func awakeFromNib() {
         super.awakeFromNib()

@@ -10,12 +10,14 @@ struct Community: Codable {
     let name: String
     let iconCircle: String
     let iconSquare: String
+    let joinCount: Int
     
     enum CodingKeys: String, CodingKey {
         case id
         case name
         case iconCircle = "icon_circle"
         case iconSquare = "icon_square"
+        case joinCount = "join_count"
     }
 }
 

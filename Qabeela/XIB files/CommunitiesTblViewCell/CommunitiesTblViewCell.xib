@@ -85,6 +85,7 @@
             <connections>
                 <outlet property="communityImage" destination="jg4-xv-DFb" id="Poz-cg-ud1"/>
                 <outlet property="communityLbl" destination="PVc-h1-CZp" id="7dO-Dy-QXD"/>
+                <outlet property="membersCountLbl" destination="m5N-Mr-nPY" id="6MZ-uy-yLJ"/>
             </connections>
             <point key="canvasLocation" x="309.16030534351142" y="36.619718309859159"/>
         </tableViewCell>

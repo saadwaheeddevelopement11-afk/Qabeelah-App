@@ -124,12 +124,14 @@ extension CommunitiesViewController: UITableViewDataSource, UITableViewDelegate 
         
         let community = circleCommunities[indexPath.row]
         cell.communityLbl.text = community.name
+        cell.selectionStyle = .none
         
         // Reset image before loading new one
         cell.communityImage.image = nil
         
         // Load image using helper function
         cell.communityImage.sd_setImage(with: URL(string: community.iconCircle))
+        cell.membersCountLbl.text =  "\(formatNumbers(community.joinCount)) members"
         return cell
     }
     
@@ -162,6 +164,8 @@ extension CommunitiesViewController: UICollectionViewDataSource, UICollectionVie
         
         // Load image using helper function
         cell.communityImage.sd_setImage(with: URL(string: community.iconSquare))
+        cell.communityNameLbl.text = community.name
+        cell.membersCountLbl.text = "\(self.formatNumbers(community.joinCount)) members"
         return cell
     }
     
