@@ -44,8 +44,8 @@
                             <constraint firstAttribute="trailing" secondItem="jg4-xv-DFb" secondAttribute="trailing" id="ujD-uk-Pdv"/>
                         </constraints>
                     </view>
-                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Abbbottabad" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="PVc-h1-CZp" customClass="CustomLabel" customModule="Qabeela" customModuleProvider="target">
-                        <rect key="frame" x="89" y="36" width="95.333333333333314" height="20.333333333333329"/>
+                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="-" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="PVc-h1-CZp" customClass="CustomLabel" customModule="Qabeela" customModuleProvider="target">
+                        <rect key="frame" x="89" y="36" width="7.3333333333333286" height="20.333333333333329"/>
                         <fontDescription key="fontDescription" type="system" pointSize="16"/>
                         <color key="textColor" red="1" green="1" blue="1" alpha="0.68000000000000005" colorSpace="custom" customColorSpace="calibratedRGB"/>
                         <nil key="highlightedColor"/>
@@ -60,8 +60,8 @@
                             <constraint firstAttribute="height" constant="1" id="JdX-AZ-ZBS"/>
                         </constraints>
                     </view>
-                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="14k members" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumScaleFactor="0.69999998807907104" translatesAutoresizingMaskIntoConstraints="NO" id="m5N-Mr-nPY">
-                        <rect key="frame" x="453" y="38.666666666666664" width="78" height="15"/>
+                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="-" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumScaleFactor="0.69999998807907104" translatesAutoresizingMaskIntoConstraints="NO" id="m5N-Mr-nPY">
+                        <rect key="frame" x="526" y="38.666666666666664" width="5" height="15"/>
                         <fontDescription key="fontDescription" name="Lexend-Regular" family="Lexend" pointSize="12"/>
                         <color key="textColor" white="1" alpha="0.68000000000000005" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                         <nil key="highlightedColor"/>

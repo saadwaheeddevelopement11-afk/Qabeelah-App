@@ -422,6 +422,13 @@ class ProfileViewController: QabeelaBaseViewController {
         }
     }
     
+    @IBAction func communtiesInfoBtn(_ sender: UIButton) {
+        
+        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "CommunitiesInfoVC") as? CommunitiesInfoVC {
+            self.navigationController?.pushViewController(vc, animated: true)
+        }
+    }
+    
     @IBAction func followProfileBtn(_ sender: UIButton) {
         print("Follow button clicked on profileVc")
         

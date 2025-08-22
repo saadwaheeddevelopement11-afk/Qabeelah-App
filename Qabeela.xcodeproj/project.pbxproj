@@ -30,6 +30,7 @@
 		523474302C60D1EE0075AA84 /* ReportTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5234742E2C60D1EE0075AA84 /* ReportTableViewCell.xib */; };
 		5245225C2D508BBE00AD2BA2 /* VideoEditorToolsExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5245225B2D508BA000AD2BA2 /* VideoEditorToolsExtension.swift */; };
 		525732732C4A8ACF00EFEF3C /* Comment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525732722C4A8ACF00EFEF3C /* Comment.swift */; };
+		5259B5A82E56FCA6007CC437 /* CommunitiesInfoVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5259B5A72E56FCA6007CC437 /* CommunitiesInfoVC.swift */; };
 		5259EA402D194B9A0066B40A /* UploadProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5259EA3F2D194B930066B40A /* UploadProgressView.swift */; };
 		525DFDF72C4F8B3A00B40DFD /* ProfileColvDelegateExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFDF62C4F8B3A00B40DFD /* ProfileColvDelegateExtension.swift */; };
 		525DFDFD2C4FB0B900B40DFD /* CategoriesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFDFC2C4FB0B900B40DFD /* CategoriesModel.swift */; };
@@ -219,6 +220,7 @@
 		5234742E2C60D1EE0075AA84 /* ReportTableViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ReportTableViewCell.xib; sourceTree = "<group>"; };
 		5245225B2D508BA000AD2BA2 /* VideoEditorToolsExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoEditorToolsExtension.swift; sourceTree = "<group>"; };
 		525732722C4A8ACF00EFEF3C /* Comment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Comment.swift; sourceTree = "<group>"; };
+		5259B5A72E56FCA6007CC437 /* CommunitiesInfoVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitiesInfoVC.swift; sourceTree = "<group>"; };
 		5259EA3F2D194B930066B40A /* UploadProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadProgressView.swift; sourceTree = "<group>"; };
 		525DFDF62C4F8B3A00B40DFD /* ProfileColvDelegateExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileColvDelegateExtension.swift; sourceTree = "<group>"; };
 		525DFDFC2C4FB0B900B40DFD /* CategoriesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesModel.swift; sourceTree = "<group>"; };
@@ -695,6 +697,38 @@
 			path = Extension;
 			sourceTree = "<group>";
 		};
+		5259B5A32E56FC4F007CC437 /* CommunitiesInfoVC */ = {
+			isa = PBXGroup;
+			children = (
+				5259B5A62E56FC61007CC437 /* Model */,
+				5259B5A42E56FC5F007CC437 /* View */,
+				5259B5A52E56FC61007CC437 /* Extension */,
+			);
+			path = CommunitiesInfoVC;
+			sourceTree = "<group>";
+		};
+		5259B5A42E56FC5F007CC437 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				5259B5A72E56FCA6007CC437 /* CommunitiesInfoVC.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		5259B5A52E56FC61007CC437 /* Extension */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Extension;
+			sourceTree = "<group>";
+		};
+		5259B5A62E56FC61007CC437 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
 		5259EA3E2D194B860066B40A /* UploadProgressView */ = {
 			isa = PBXGroup;
 			children = (
@@ -1099,6 +1133,7 @@
 		52B3662A2C10856100789B05 /* Controllers */ = {
 			isa = PBXGroup;
 			children = (
+				5259B5A32E56FC4F007CC437 /* CommunitiesInfoVC */,
 				529604AE2E3A3CC600BAD155 /* SelectCommunityVC */,
 				529604982E39E6FA00BAD155 /* CommunitiesVC */,
 				52A08B312D89429900D95B1A /* ProfileOptionsVC */,
@@ -1754,6 +1789,7 @@
 				52C3EE5C2C342ABE00CC9608 /* DiscoverViewController.swift in Sources */,
 				52A08B282D70773700D95B1A /* WatchHistoryTableViewCellNew.swift in Sources */,
 				52044DEA2C3A545C006D869C /* HomeModel.swift in Sources */,
+				5259B5A82E56FCA6007CC437 /* CommunitiesInfoVC.swift in Sources */,
 				5259EA402D194B9A0066B40A /* UploadProgressView.swift in Sources */,
 				529604B32E3A3CFD00BAD155 /* SelectCommunitiesViewController.swift in Sources */,
 				520BF8442C4A712300673AA6 /* CommentsVC.swift in Sources */,
@@ -2008,7 +2044,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -2054,7 +2090,7 @@
 				CODE_SIGN_ENTITLEMENTS = Qabeela/QabeelaRelease.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;

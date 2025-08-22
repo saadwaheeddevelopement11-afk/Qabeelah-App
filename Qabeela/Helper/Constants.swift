@@ -43,4 +43,5 @@ struct Constants {
     let profileUpload = "/api/avatar_cover_bucket_upload"
     let checkChannel = "/api/check_channel"
     let deleteVideo = "/api/delete_video"
+    let joinedByUser = "/api/joined_by_user"
 }

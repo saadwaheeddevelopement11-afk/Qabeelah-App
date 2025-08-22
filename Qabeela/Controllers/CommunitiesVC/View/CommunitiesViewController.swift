@@ -21,6 +21,8 @@ class CommunitiesViewController: QabeelaBaseViewController {
     private let collectionViewCellHeight: CGFloat = 100
     private let collectionViewSpacing: CGFloat = 0
     private let itemsPerRow: CGFloat = 2
+    
+    let refreshControl = UIRefreshControl()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -28,6 +30,23 @@ class CommunitiesViewController: QabeelaBaseViewController {
         setupTableView()
         setupCollectionView()
         getCommunities()
+        
+        // Add refresh control
+        refreshControl.tintColor = .white
+        refreshControl.attributedTitle = NSAttributedString(string: "Pull to refresh")
+        refreshControl.addTarget(self, action: #selector(refreshTableData), for: .valueChanged)
+        tableView.refreshControl = refreshControl
+        
+    }
+    
+    // Refresh action
+    @objc func refreshTableData() {
+        print("Refreshing data...")
+        
+        // Simulate API call delay
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            self.getCommunities()
+        }
     }
     
     func setupTableView() {
@@ -82,6 +101,7 @@ class CommunitiesViewController: QabeelaBaseViewController {
         Loader.shared.showLoader(on: self.view)
         getAPIResponse(api: .communities, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
             Loader.shared.hideLoader()
+            self.refreshControl.endRefreshing()
             print(response)
             
             do {
@@ -118,10 +138,7 @@ extension CommunitiesViewController: UITableViewDataSource, UITableViewDelegate 
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        guard let cell = tableView.dequeueReusableCell(withIdentifier: "CommunitiesTblViewCell", for: indexPath) as? CommunitiesTblViewCell else {
-            return UITableViewCell()
-        }
-        
+        guard let cell = tableView.dequeueReusableCell(withIdentifier: "CommunitiesTblViewCell", for: indexPath) as? CommunitiesTblViewCell else {return UITableViewCell()}
         let community = circleCommunities[indexPath.row]
         cell.communityLbl.text = community.name
         cell.selectionStyle = .none

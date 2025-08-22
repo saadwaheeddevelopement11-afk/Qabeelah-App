@@ -24,7 +24,6 @@ class LoginVC: QabeelaBaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        googleSignInBtn.backgroundColor = .clear
         
         self.navigationController?.navigationBar.isHidden = true
         userNameTextField.delegate = self
@@ -34,6 +33,7 @@ class LoginVC: QabeelaBaseViewController {
         
         setupAggrementTextView()
         
+        googleSignInBtn.backgroundColor = .clear
         setupAppleSignInButton()
         googleSignInBtn.style = .standard
         googleSignInBtn.colorScheme = .dark
@@ -186,7 +186,7 @@ class LoginVC: QabeelaBaseViewController {
         NSLayoutConstraint.activate([
             appleSignInButton.centerXAnchor.constraint(equalTo: appleSignInView.centerXAnchor),
             appleSignInButton.centerYAnchor.constraint(equalTo: appleSignInView.centerYAnchor),
-            appleSignInButton.widthAnchor.constraint(equalToConstant: 200),
+            appleSignInButton.widthAnchor.constraint(equalToConstant: self.view.bounds.width - 58),
             appleSignInButton.heightAnchor.constraint(equalToConstant: 40)
         ])
     }

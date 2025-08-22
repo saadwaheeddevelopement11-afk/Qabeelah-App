@@ -7,6 +7,10 @@
 
 import UIKit
 import Alamofire
+import GoogleSignIn
+import AuthenticationServices
+import FirebaseAuth
+import FirebaseCore
 
 class SignUpViewController: QabeelaBaseViewController {
     
@@ -16,6 +20,9 @@ class SignUpViewController: QabeelaBaseViewController {
     @IBOutlet weak var passwordTextField: FloatingLabelTextField!
     @IBOutlet weak var signInTitleLabel: UILabel!
     @IBOutlet weak var passwordEyeImage: UIImageView!
+    
+    @IBOutlet weak var googleSignInBtn: GIDSignInButton!
+    @IBOutlet weak var appleSignInView: UIView!
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -28,6 +35,12 @@ class SignUpViewController: QabeelaBaseViewController {
         passwordTextField.floatingLabel = passwordLbl
         
         passwordTextField.isSecureTextEntry = true
+        
+//        googleSignInBtn.backgroundColor = .clear
+        setupAppleSignInButton()
+        googleSignInBtn.style = .wide
+        googleSignInBtn.colorScheme = .dark
+        googleSignInBtn.layer.cornerRadius = 10
     }
     
     override func onNetworkReconnect() {
@@ -178,6 +191,116 @@ class SignUpViewController: QabeelaBaseViewController {
     @IBAction func backBtn(_ sender: UIButton) {
         self.navigationController?.popViewController(animated: true)
     }
+    
+    //MARK: - SignIn with Google Implementation
+    @IBAction func handleGoogleSignIn(_ sender: GIDSignInButton) {
+        guard let clientID = FirebaseApp.app()?.options.clientID else { return }
+        
+        // Create Google Sign-In configuration object
+        let config = GIDConfiguration(clientID: clientID)
+        GIDSignIn.sharedInstance.configuration = config
+        
+        // Start the sign-in flow
+        GIDSignIn.sharedInstance.signIn(withPresenting: self) { [weak self] result, error in
+            guard let self = self else { return }
+            
+            if let error = error {
+                print("Google Sign-In failed with error: \(error.localizedDescription)")
+                return
+            }
+            
+            guard let user = result?.user,
+                  let idToken = user.idToken?.tokenString else {
+                print("Failed to retrieve user or ID token")
+                return
+            }
+            
+            let email = user.profile?.email ?? ""
+//            let accessToken = user.accessToken.tokenString
+            
+            // Call your API to register the user
+            self.preceedSignInWithGoogle(email: email, accessTokenKey: idToken)
+        }
+    }
+    
+    func preceedSignInWithGoogle(email: String, accessTokenKey: String) {
+        
+        Loader.shared.showLoader(on: self.view)
+        print("idToken: \(accessTokenKey)")
+        let urlString = Constants().kBaseURL + "/signin_via_google?ios=1&token_google=\(accessTokenKey)"
+        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .post, header: getHeaderContentWithoutToken()) { response in
+            Loader.shared.hideLoader()
+            // Parse response
+            let json = try? JSONSerialization.jsonObject(with: response, options: .mutableContainers) as? [String: Any]
+            
+            let status = json?["status"] as? Bool
+            let message = json?["message"] as? String
+            let newUser = json?["new_user"] as? Int
+            
+            if status == true {
+                // Handle successful response
+                self.saveUserProfile(json: json)
+                self.navigateToMainScreen()
+                UserDefaults.standard.set(true, forKey: Constants().kIsLoggedIn)
+            } else {
+                // Handle failure response
+                UserDefaults.standard.set(false, forKey: Constants().kIsLoggedIn)
+                self.showToast(message: message ?? "Failed to Login, try again", font: UIFont.systemFont(ofSize: 14))
+            }
+        }
+    }
+    
+    //MARK: - Sign In with Apple Implementation
+    func setupAppleSignInButton() {
+        let appleSignInButton = ASAuthorizationAppleIDButton(type: .signIn, style: .white)
+        appleSignInButton.addTarget(self, action: #selector(handleAppleSignIn), for: .touchUpInside)
+        appleSignInButton.translatesAutoresizingMaskIntoConstraints = false
+        appleSignInView.addSubview(appleSignInButton)
+
+        NSLayoutConstraint.activate([
+            appleSignInButton.centerXAnchor.constraint(equalTo: appleSignInView.centerXAnchor),
+            appleSignInButton.centerYAnchor.constraint(equalTo: appleSignInView.centerYAnchor),
+            appleSignInButton.widthAnchor.constraint(equalToConstant: self.view.bounds.width - 58),
+            appleSignInButton.heightAnchor.constraint(equalToConstant: 40)
+        ])
+    }
+    
+    @objc func handleAppleSignIn() {
+        let request = ASAuthorizationAppleIDProvider().createRequest()
+        request.requestedScopes = [.fullName, .email] // Request user's name and email
+
+        let controller = ASAuthorizationController(authorizationRequests: [request])
+        controller.delegate = self
+        controller.presentationContextProvider = self
+        controller.performRequests()
+    }
+    
+    func preceedSignInWithApple(email: String, accessTokenKey: String) {
+        
+        Loader.shared.showLoader(on: self.view)
+        print("idToken: \(accessTokenKey)")
+        let urlString = Constants().kBaseURL + "/signin_via_apple?email=\(email)&token_apple=\(accessTokenKey)"
+        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .post, header: getHeaderContentWithoutToken()) { response in
+            Loader.shared.hideLoader()
+            // Parse response
+            let json = try? JSONSerialization.jsonObject(with: response, options: .mutableContainers) as? [String: Any]
+            
+            let status = json?["status"] as? Bool
+            let message = json?["message"] as? String
+            let newUser = json?["new_user"] as? Int
+            
+            if status == true {
+                // Handle successful response
+                self.saveUserProfile(json: json)
+                self.navigateToMainScreen()
+                UserDefaults.standard.set(true, forKey: Constants().kIsLoggedIn)
+            } else {
+                // Handle failure response
+                UserDefaults.standard.set(false, forKey: Constants().kIsLoggedIn)
+                self.showToast(message: message ?? "Failed to Login, try again", font: UIFont.systemFont(ofSize: 14))
+            }
+        }
+    }
 }
 
 extension SignUpViewController: UITextFieldDelegate {
@@ -194,5 +317,41 @@ extension SignUpViewController: UITextFieldDelegate {
         if textField.text == "" {
             floatingLabelTextField.animateFloatingLabel(up: false)
         }
+    }
+}
+
+extension SignUpViewController: ASAuthorizationControllerDelegate {
+    
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        if let appleIDCredential = authorization.credential as? ASAuthorizationAppleIDCredential {
+            // Get user details
+            let userIdentifier = appleIDCredential.user
+//            let fullName = appleIDCredential.fullName
+            let email = appleIDCredential.email
+
+            // Get the authorization code and identity token
+            if let identityToken = appleIDCredential.identityToken,
+               let authCode = appleIDCredential.authorizationCode {
+                let tokenString = String(data: identityToken, encoding: .utf8)
+                let authCodeString = String(data: authCode, encoding: .utf8)
+
+                print("User Identifier: \(userIdentifier)")
+                print("Identity Token: \(tokenString ?? "")")
+                print("Authorization Code: \(authCodeString ?? "")")
+
+                // Send the identity token and authorization code to your backend
+                self.preceedSignInWithApple(email: email ?? "", accessTokenKey: tokenString ?? "")
+            }
+        }
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        print("Sign in with Apple failed: \(error.localizedDescription)")
+    }
+}
+
+extension SignUpViewController: ASAuthorizationControllerPresentationContextProviding {
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        return self.view.window!
     }
 }
