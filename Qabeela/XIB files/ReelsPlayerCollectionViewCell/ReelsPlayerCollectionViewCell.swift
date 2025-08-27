@@ -88,7 +88,7 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
         mediaPlayer?.delegate = self
         titleLbl.text = reel.title
         descriptionLbl.text = reel.description
-        viewsLbl.text = "55k Views"//formatNumbers(reel.likes)
+        viewsLbl.text = Int(formatNumbers(reel.likes)) == 1 ? "\(formatNumbers(reel.likes)) view" : "\(formatNumbers(reel.likes)) views"
         userNameLbl.text = reel.username
         likesCountLbl.text = "\(reel.likes)"
         disLikesCountLbl.text = "\(reel.dislikes)"

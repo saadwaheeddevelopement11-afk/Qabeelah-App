@@ -57,23 +57,6 @@ class SelectCommunitiesViewController: QabeelaBaseViewController {
         }
     }
     
-//    func parseAPIResponse(data: Data) -> VideoCategories {
-//        let decoder = JSONDecoder()
-//        do {
-//            let response = try decoder.decode(VideoCategories.self, from: data)
-//            return response
-//        } catch {
-//            handleDecodingError(error)
-//            // Handle decoding errors
-//            self.communities.removeAll()
-//            self.selectedCommunity = nil
-//            self.selectedIndex = nil
-//            self.catTableV.reloadData()
-//            self.handleDecodingError(error)
-//            return VideoCategories.init(categories: [], categories_mood: [])
-//        }
-//    }
-    
     @IBAction func confirmBtnAction(_ sender: UIButton) {
         
         guard selectedIndex != nil else {

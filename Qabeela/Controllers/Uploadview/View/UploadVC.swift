@@ -50,6 +50,7 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
     
     var selectedCategory: Categories?
     var selectedCommunity: Community?
+    var communities: [Community] = []
     
     private var uploadTasks = [Int: URLSessionUploadTask]() // Track upload tasks by record ID
         
@@ -146,6 +147,8 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         
         // Initial visibility
         updatePlaceholderVisibility()
+        
+        self.getCommunities()
     }
     
     private func updatePlaceholderPositions() {
@@ -182,6 +185,27 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         updatePlaceholderPositions()
+    }
+    
+    func getCommunities() {
+        Loader.shared.showLoader(on: self.view)
+        getAPIResponse(api: .communities, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+            Loader.shared.hideLoader()
+            print(response)
+            
+            do {
+                let result = try JSONDecoder().decode(CommunitiesResponse.self, from: response)
+                
+                // Split data based on icon availability
+                self.communities = result.communities
+                if !self.communities.isEmpty {
+                    self.selectedCommunity = self.communities[0]
+                    self.selectedCommunityLbl.text = self.selectedCommunity?.name
+                }
+            } catch {
+                print("Decoding error:", error.localizedDescription)
+            }
+        }
     }
     
     func addAsterisk(text: String) -> NSMutableAttributedString {
@@ -223,6 +247,7 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         vc.delegate = self
         vc.isVideosSelected = videoselectedSegment == 1 ? false : true
         vc.selectedCategory = self.selectedCategory
+        vc.selectedCommunity = self.selectedCommunity
         self.present(vc, animated: true)
     }
     

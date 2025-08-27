@@ -68,6 +68,11 @@ extension CommunitiesInfoVC: UITableViewDelegate, UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         print("Index: \(indexPath.row)")
+        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "DiscoverViewController") as? DiscoverViewController {
+            vc.topTitle = communitiesJoinedByUser[indexPath.item].name
+            vc.communityId = communitiesJoinedByUser[indexPath.item].community_id
+            self.navigationController?.pushViewController(vc, animated: true)
+        }
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {

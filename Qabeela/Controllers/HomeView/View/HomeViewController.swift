@@ -117,16 +117,23 @@ class HomeViewController: QabeelaBaseViewController {
         self.loadVideos(page: currentPage)
     }
     
+    @objc func goToProfileBtnTapped(_ sender: UIButton) {
+        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ProfileViewController") as? ProfileViewController {
+            vc.otherUserID = self.videos[sender.tag].userID ?? 0
+            vc.isOtherProfile = true
+            self.navigationController?.pushViewController(vc, animated: true)
+        }
+    }
+    
     @IBAction func notificationsBtn(_ sender: UIButton) {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "NotificationsViewController") as? NotificationsViewController {
             self.navigationController?.pushViewController(vc, animated: true)
         }
     }
     
-    @objc func goToProfileBtnTapped(_ sender: UIButton) {
-        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ProfileViewController") as? ProfileViewController {
-            vc.otherUserID = self.videos[sender.tag].userID ?? 0
-            vc.isOtherProfile = true
+    @IBAction func goToSearchBtn(_ sender: UIButton) {
+        
+        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "SearchViewController") as? SearchViewController {
             self.navigationController?.pushViewController(vc, animated: true)
         }
     }

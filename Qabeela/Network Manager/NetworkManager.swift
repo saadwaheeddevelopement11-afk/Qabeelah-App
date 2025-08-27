@@ -8,7 +8,6 @@
 import Foundation
 
 enum API_Helper: String {
-    
     case baseUrl = "https://apis.qabeelah.com/api"
     case baseUrlWithoutSlashApi = "https://apis.qabeelah.com"
     case playBaseUrl = "http://124.109.61.121:150/qabeela/"
@@ -50,4 +49,5 @@ enum API_Helper: String {
     case communities = "/communities"
     case communitiesJoinedByUsers = "/communities_joined_by_users"
     case communityToggleJoin = "/community_toggle_join"
+    case communityCategory = "/communities_categories"
 }

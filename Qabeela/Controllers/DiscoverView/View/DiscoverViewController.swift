@@ -18,7 +18,7 @@ class DiscoverViewController: QabeelaBaseViewController {
     @IBOutlet weak var titleLbl: UILabel!
     @IBOutlet weak var joinAndUnjoinCommunityBtn: UIButton!
     
-    var allCategories: [Category] = []
+    var allCategories: [Categories] = []
     var categoryVideos = [Video]() // Videos for the selected category
     var searchedVideos = [Video]() // Videos matching the search query
     
@@ -48,7 +48,10 @@ class DiscoverViewController: QabeelaBaseViewController {
         super.viewDidLoad()
         
         initialization()
-        loadCategories()
+//        loadCategories()
+        getCategoriesByCommunity(communityID: communityId) { categories in
+            self.handleCategoriesResponse(categories: categories)
+        }
         noVideosLbl.isHidden = true
         updateJoinButtonState()
         
@@ -63,9 +66,13 @@ class DiscoverViewController: QabeelaBaseViewController {
             return
         }
         print("✅ Topmost VC. Proceeding to call APIs.")
-        loadCategories()
+//        loadCategories()
+        getCategoriesByCommunity(communityID: communityId) { categories in
+            self.handleCategoriesResponse(categories: categories)
+        }
     }
     
+    //MARK: - Join Community
     func joinCommunity() {
         let urlString = Constants().kBaseURL + "/community_toggle_join?community_id=\(communityId)"
         
@@ -177,7 +184,6 @@ extension DiscoverViewController: UIScrollViewDelegate {
         }
     }
 }
-
 
 struct CommunityResponse: Codable {
     let status: Bool

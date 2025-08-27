@@ -391,6 +391,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		5259B9002E5C3E1E007CC437 /* SearchViewController */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = SearchViewController; sourceTree = "<group>"; };
 		5296049E2E39E89E00BAD155 /* CommunitiesColVCell */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = CommunitiesColVCell; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
@@ -1133,6 +1134,7 @@
 		52B3662A2C10856100789B05 /* Controllers */ = {
 			isa = PBXGroup;
 			children = (
+				5259B9002E5C3E1E007CC437 /* SearchViewController */,
 				5259B5A32E56FC4F007CC437 /* CommunitiesInfoVC */,
 				529604AE2E3A3CC600BAD155 /* SelectCommunityVC */,
 				529604982E39E6FA00BAD155 /* CommunitiesVC */,
@@ -1607,6 +1609,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
+				5259B9002E5C3E1E007CC437 /* SearchViewController */,
 				5296049E2E39E89E00BAD155 /* CommunitiesColVCell */,
 			);
 			name = Qabeela;

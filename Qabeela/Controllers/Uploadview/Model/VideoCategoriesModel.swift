@@ -17,3 +17,14 @@ struct Categories: Decodable {
     let english: String
 }
 
+//Categories according to Communities
+struct CommunityCategoriesResponse: Decodable {
+    let communities_categories: [CommunityCategory]
+}
+
+struct CommunityCategory: Decodable {
+    let community_name: String
+    let category_name: String
+    let category_id: Int
+    let community_id: Int
+}

@@ -79,33 +79,87 @@ extension DiscoverViewController {
         searchTblView.reloadData()
     }
     
-    func loadCategories() {
-        getAPIResponse(api: .getCategories, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
-            let categoriesResponse = self.parseAPIResponse(data: response)
-            
-            // Combine categories and mood categories into a single array
-            self.allCategories = categoriesResponse.categories + categoriesResponse.categories_mood
-            
-            self.areCategoriesLoaded = true
-            self.horizontalScrollColv.reloadData()
-            
-            // Load videos for the first category
-            if let firstCategory = self.allCategories.first {
-                self.loadCategoryVideos(categoryId: Int(firstCategory.lang_key) ?? 0)
+    func getCategoriesByCommunity(communityID: Int, completion: @escaping ([Categories]) -> Void) {
+        let urlString = "https://apis.qabeelah.com/api/communities_categories?community_id=\(communityID)"
+        
+        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+            do {
+                // Decode the new API response
+                let decoder = JSONDecoder()
+                let communityResponse = try decoder.decode(CommunityCategoriesResponse.self, from: response)
+                
+                // Map to the old format
+                let categories = self.mapCommunityCategoriesToVideoCategories(communityResponse)
+                completion(categories)
+            } catch {
+                print("Error decoding community categories: \(error)")
+                completion([])
             }
         }
     }
     
-    func parseAPIResponse(data: Data) -> CategoriesResponse {
-        let decoder = JSONDecoder()
-        do {
-            let response = try decoder.decode(CategoriesResponse.self, from: data)
-            return response
-        } catch {
-            handleDecodingError(error)
-            return CategoriesResponse(categories: [], categories_mood: [])
+    func mapCommunityCategoriesToVideoCategories(_ response: CommunityCategoriesResponse) -> [Categories] {
+        // Map community categories to the old format
+        let mappedCategories = response.communities_categories.map { communityCategory in
+            return Categories(
+                lang_key: String(communityCategory.category_id),
+                english: communityCategory.category_name
+            )
         }
+        
+        return mappedCategories
     }
+    
+    func handleCategoriesResponse(categories: [Categories]) {
+        Loader.shared.hideLoader()
+        
+        // Assign the fetched categories
+        self.allCategories = categories
+        
+        self.areCategoriesLoaded = true
+        self.horizontalScrollColv.reloadData()
+        
+        // Load videos for the first category
+        if let firstCategory = self.allCategories.first {
+            self.loadCategoryVideos(categoryId: Int(firstCategory.lang_key) ?? 0)
+        }
+        
+//        // Handle selected category index
+//        if let selectedCategory = self.selectedCategory {
+//            self.selectedIndex = self.categories.firstIndex(where: { $0.lang_key == selectedCategory.lang_key })
+//        } else {
+//            self.selectedIndex = nil
+//        }
+//        self.catTableV.reloadData()
+    }
+    
+//    func loadCategories() {
+//        getAPIResponse(api: .getCategories, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+//            let categoriesResponse = self.parseAPIResponse(data: response)
+//            
+//            // Combine categories and mood categories into a single array
+//            self.allCategories = categoriesResponse.categories + categoriesResponse.categories_mood
+//            
+//            self.areCategoriesLoaded = true
+//            self.horizontalScrollColv.reloadData()
+//            
+//            // Load videos for the first category
+//            if let firstCategory = self.allCategories.first {
+//                self.loadCategoryVideos(categoryId: Int(firstCategory.lang_key) ?? 0)
+//            }
+//        }
+//    }
+    
+//    func parseAPIResponse(data: Data) -> CategoriesResponse {
+//        let decoder = JSONDecoder()
+//        do {
+//            let response = try decoder.decode(CategoriesResponse.self, from: data)
+//            return response
+//        } catch {
+//            handleDecodingError(error)
+//            return CategoriesResponse(categories: [], categories_mood: [])
+//        }
+//    }
     
     func loadCategoryVideos(categoryId: Int) {
         Loader.shared.showLoader(on: self.view)
