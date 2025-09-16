@@ -15,7 +15,6 @@ class SideMenuVC: QabeelaBaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        // Do any additional setup after loading the view.
         if let urlString = UserDefaults.standard.value(forKey: Constants().kAvatar) as? String {
             self.profileImg.sd_setImage(with: URL(string: urlString))
         }
@@ -68,7 +67,6 @@ class SideMenuVC: QabeelaBaseViewController {
             vc.url = .termsAndConditions
             self.navigationController?.pushViewController(vc, animated: true)
         }
-//        openURLInBrowser(urlString: Constants().termsAndConditions)
     }
     
     @IBAction func privacyPolicyBtn(_ sender: UIButton) {
@@ -77,16 +75,13 @@ class SideMenuVC: QabeelaBaseViewController {
             vc.url = .privacyPolicy
             self.navigationController?.pushViewController(vc, animated: true)
         }
-//        openURLInBrowser(urlString: Constants().privacyPolicy)
     }
     
     @IBAction func deleteYourAccountBtn(_ sender: UIButton) {
-        // Check if the side menu is currently presented
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "PrivacyTermsViewController") as? PrivacyTermsViewController {
             vc.url = .DeleteAccount
             self.navigationController?.pushViewController(vc, animated: true)
         }
-//        deactivateAccount(phn: UserDefaults.standard.integer(forKey: Constants().kPhone))
     }
     
     func deactivateAccount(phn: Int) {

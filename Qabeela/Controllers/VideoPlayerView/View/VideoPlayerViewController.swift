@@ -396,9 +396,9 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         hideControlsTimer = Timer.scheduledTimer(timeInterval: 4.0, target: self, selector: #selector(hideControls), userInfo: nil, repeats: false)
     }
     
-    func updateUI(with stats: VideoStats) {
-        likesLbl.text = "\(stats.likes ?? 0)"
-    }
+//    func updateUI(with stats: VideoStats) {
+//        viewsLbl.text = "\(stats.new_views ?? 0)"
+//    }
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
@@ -522,6 +522,11 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         videoTitle.text = selectedVideo?.title
         subscriberCount.text = "\(formatNumbers(selectedVideo?.subscribersCount ?? 0)) Followers"
         videoInfo.text = "\(selectedVideo?.formattedViews ?? "0") • \(self.timeAgo(from: selectedVideo?.time ?? 0))"
+        if let userId = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int, userId == selectedVideo?.userID {
+            followContView.isHidden = true
+        } else {
+            followContView.isHidden = false
+        }
         
         // Set Thumbnail & Profile Image
         if let imageUrl = URL(string: selectedVideo?.thumbnail ?? "") {
@@ -543,9 +548,9 @@ class VideoPlayerViewController: QabeelaBaseViewController {
             tagsLbl.text = ""
         }
         
-        if let videoID = selectedVideo?.videoID {
-            setView(videoId: videoID)
-        }
+//        if let videoID = selectedVideo?.videoID {
+//            setView(videoId: videoID)
+//        }
         self.updatefollowStatus()
     }
     

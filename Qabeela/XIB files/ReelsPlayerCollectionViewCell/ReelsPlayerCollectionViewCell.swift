@@ -80,6 +80,13 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
     
     // Prepare the player with the provided video URL
     func configureCell(with reel: Reel) {
+        
+        if let userId = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int, userId == reel.userID {
+            followContView.isHidden = true
+        } else {
+            followContView.isHidden = false
+        }
+        
         followContView.layer.borderWidth = 1
         followContView.layer.borderColor = UIColor.white.cgColor
         playPauseIcon.isHidden = true
@@ -88,12 +95,12 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
         mediaPlayer?.delegate = self
         titleLbl.text = reel.title
         descriptionLbl.text = reel.description
-        viewsLbl.text = Int(formatNumbers(reel.likes)) == 1 ? "\(formatNumbers(reel.likes)) view" : "\(formatNumbers(reel.likes)) views"
+        viewsLbl.text = Int(formatNumbers(reel.views ?? 0)) == 1 ? "\(formatNumbers(reel.views ?? 0)) View" : "\(formatNumbers(reel.views ?? 0)) Views"
         userNameLbl.text = reel.username
         likesCountLbl.text = "\(reel.likes)"
         disLikesCountLbl.text = "\(reel.dislikes)"
         commentsCountLbl.text = "\(reel.commentsCount ?? 0)"
-        userProfileImg.sd_setImage(with: URL(string: reel.avatar ?? ""), placeholderImage: UIImage(named: "profilePlaceholder"))
+        userProfileImg.sd_setImage(with: URL(string: "https://reels.ideationtec.live/\(reel.avatar ?? "")"), placeholderImage: UIImage(named: "profilePlaceholder"))
         if let userID = reel.userID {
             // Retrieve the subscription list from UserDefaults
             let subscribedProfiles = getSubscriptionList()

@@ -36,7 +36,8 @@ extension HomeViewController {
             self.isLoadingReels = false
             self.paginatedReels = self.parseReelsJSON(data: response)
             self.reels = self.paginatedReels?.data ?? []
-            print("Final reels from pagoinated response: \(self.reels)")
+            self.reels = self.reels.shuffled()
+            print("Final reels from pagoinated and shuffled response: \(self.reels)")
             print(self.reels)
             dispatchGroup.leave()
         }

@@ -397,19 +397,11 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
             "cover": cover
         ]
         
-        getAPIResponse(api: .avatarCoverBucket, querUrl: nil, parameter: parameters, urlEncoding: nil, jsonEncoding: .default, method: .post, header: getHeaderContent()) { response in
+        getAPIResponse(api: .avatarCoverBucket, querUrl: nil, parameter: parameters, urlEncoding: .default, jsonEncoding: nil, method: .post, header: getHeaderContent()) { response in
             print(response as Any)
             completion(true)
             
             print("Here image has been uplaoded successdfully")
-            
-//            if let statusCode = response.statusCode, statusCode == 200 {
-//                print("addImage API success")
-//                completion(true)
-//            } else {
-//                print("addImage API failed with response: \(String(describing: response.response))")
-//                completion(false)
-//            }
         }
     }
 

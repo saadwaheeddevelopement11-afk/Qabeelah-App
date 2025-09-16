@@ -28,60 +28,56 @@ class PrivacyTermsViewController: UIViewController, WKNavigationDelegate, UIGest
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        setupUI()
-        
-        // Load the appropriate page based on `showTerms` flag
+        setupUI() // Setup the UI first
+
+        // Load the appropriate page based on `url` enum
         let urlString = url == .termsAndConditions ? termsConditionsURL : url == .privacyPolicy ? privacyPolicyURL : deleteAccount
         loadWebPage(urlString: urlString)
-        webView.isUserInteractionEnabled = true
-        
-        let webConfiguration = WKWebViewConfiguration()
-        webConfiguration.preferences.javaScriptEnabled = true
-        webView = WKWebView(frame: .zero, configuration: webConfiguration)
-        webView.gestureRecognizers?.forEach { $0.cancelsTouchesInView = false }
     }
-    
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        
         self.tabBarController?.tabBar.isHidden = true
-        
-        // Enable the interactive pop gesture
         self.navigationController?.interactivePopGestureRecognizer?.isEnabled = true
         self.navigationController?.interactivePopGestureRecognizer?.delegate = self
     }
-    
+
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         self.tabBarController?.tabBar.isHidden = false
     }
-    
-    private func setupUI() {
 
+    private func setupUI() {
         topLbl.text = url == .termsAndConditions ? "Terms & Conditions" : url == .privacyPolicy ? "Privacy Policy" : "Delete Account"
-        
+
         // Initialize Progress Bar
         progressBar = UIProgressView(progressViewStyle: .default)
         progressBar.tintColor = .blue
         progressBar.translatesAutoresizingMaskIntoConstraints = false
         progressBar.isHidden = false
-        
-        // Initialize WebView
-        webView = WKWebView()
+
+        // Initialize WebView - DO THIS ONLY ONCE
+        let webConfiguration = WKWebViewConfiguration()
+        webConfiguration.preferences.javaScriptEnabled = true
+        webView = WKWebView(frame: .zero, configuration: webConfiguration) // Create with configuration
         webView.navigationDelegate = self
-        webView.addObserver(self, forKeyPath: "estimatedProgress", options: .new, context: nil)
         webView.translatesAutoresizingMaskIntoConstraints = false
-        
-        // Add views
+        webView.gestureRecognizers?.forEach { $0.cancelsTouchesInView = false } // Configure gestures
+        webView.isUserInteractionEnabled = true
+
+        // ADD OBSERVER TO THE WEBVIEW
+        webView.addObserver(self, forKeyPath: #keyPath(WKWebView.estimatedProgress), options: .new, context: nil)
+
+        // Add views to hierarchy
         view.addSubview(progressBar)
         view.addSubview(webView)
-        
+
         // Apply Constraints
         NSLayoutConstraint.activate([
             progressBar.topAnchor.constraint(equalTo: self.topView.bottomAnchor),
             progressBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             progressBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            
+
             webView.topAnchor.constraint(equalTo: progressBar.bottomAnchor),
             webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
@@ -108,7 +104,8 @@ class PrivacyTermsViewController: UIViewController, WKNavigationDelegate, UIGest
     }
     
     deinit {
-        webView.removeObserver(self, forKeyPath: "estimatedProgress")
+        // This will now remove the observer from the correct, single webView instance.
+        webView.removeObserver(self, forKeyPath: #keyPath(WKWebView.estimatedProgress))
     }
     
     @IBAction func backBtn(_ sender: UIButton) {

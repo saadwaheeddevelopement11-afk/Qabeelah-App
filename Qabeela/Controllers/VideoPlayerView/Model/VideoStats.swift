@@ -9,7 +9,8 @@ import Foundation
 
 struct VideoStats: Codable {
     let video_id: Int?
-    let likes: Int?
+    let new_views: Int?
+//    let likes: Int?
     let dislikes: Int?
     let views: Int?
 }

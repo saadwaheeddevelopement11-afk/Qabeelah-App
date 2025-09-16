@@ -88,6 +88,10 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
                     cell.followLbl.textColor = .white
                     cell.followContView.backgroundColor = .clear
                 }
+                
+                if let userId = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int {
+                    cell.followContView.isHidden = userId == profileData?.id
+                }
                 cell.ProfileBtn.tag = indexPath.item
                 cell.ProfileBtn.addTarget(self, action: #selector(followBtnTapped(_:)), for: .touchUpInside)
                 return cell

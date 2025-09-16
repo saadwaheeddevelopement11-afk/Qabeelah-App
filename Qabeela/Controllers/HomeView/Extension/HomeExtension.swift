@@ -37,7 +37,7 @@ extension HomeViewController {
     
     func addBadge(to button: UIButton, count: Int) {
         // Remove existing badge (if any)
-        button.subviews.forEach { if $0.tag == 99 { $0.removeFromSuperview() } }
+        button.subviews.forEach { if $0.tag == 99 { $0.removeFromSuperview() }}
         
         // Hide badge if count is 0
         guard count > 0 else { return }
@@ -73,7 +73,7 @@ extension HomeViewController: ReelSelectionDelegate {
         // Move the selected reel to the first position
         let selectedReel = updatedReels.remove(at: selectedIndex.item)
         updatedReels.insert(selectedReel, at: 0)
-
+        
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "SelectedReelsPlayerViewController") as? SelectedReelsPlayerViewController {
             vc.reels = updatedReels
             vc.playReelID = selectedReel.videoID  // Now first in the array

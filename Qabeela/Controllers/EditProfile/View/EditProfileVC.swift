@@ -424,30 +424,39 @@ class EditProfileVC: QabeelaBaseViewController, UIImagePickerControllerDelegate,
     }
     
     func addProfile(dbUrl: String) {
-        let urlString = Constants().kBaseURL1 + Constants().profileUpload + "?avatar=\(dbUrl)&cover="
-        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: .default, jsonEncoding: nil, method: .post, header: getHeaderContent()) { response in
+        
+        let parameters = [
+            "avatar": dbUrl
+        ]
+        
+        getAPIResponse(api: .avatarCoverBucket, querUrl: nil, parameter: parameters, urlEncoding: .httpBody, jsonEncoding: nil, method: .post, header: getHeaderContentwithFormURLEncoded()) { response in
             print(response)
             self.handleAPIResponse(response: response)
         }
     }
     
-    func handleAPIResponse(response: Any) {
-        // Ensure the response can be cast to a dictionary
-        if let responseDict = response as? [String: Any],
-           let message = responseDict["message"] as? String {
-            print("API Response Message: \(message)")
-            
-            // Perform actions based on the message
-            if message == "updated successfully." {
-                // Take action when the update is successful
-                print("Uploaded Image successfully")
-                editProfileDelegate?.didUpdateRecords()
+    func handleAPIResponse(response: Data) {
+        do {
+            // Convert Data to [String: Any]
+            if let responseDict = try JSONSerialization.jsonObject(with: response, options: []) as? [String: Any],
+               let message = responseDict["message"] as? String {
+                print("API Response Message: \(message)")
+                
+                // Perform actions based on the message
+                if message == "updated successfully." {
+                    // Take action when the update is successful
+                    print("Uploaded Image successfully")
+                    editProfileDelegate?.didUpdateRecords()
+                } else {
+                    // Handle other responses
+                    print("Unsuccessful Image upload")
+                }
             } else {
-                // Handle other responses
-                print("Unsuccessful Image upload")
+                print("Invalid API response format - could not parse as dictionary or missing message.")
             }
-        } else {
-            print("Invalid API response format.")
+        } catch {
+            print("Error parsing JSON: \(error.localizedDescription)")
+            print("Raw response data: \(String(data: response, encoding: .utf8) ?? "Unable to convert to string")")
         }
     }
     

@@ -100,20 +100,20 @@ extension VideoPlayerViewController {
         }
     }
     
-    func setView(videoId: Int) {
-        
-        let url = "https://apis.qabeelah.com/api/set_views?video_id=\(videoId)"
-        self.getApiResponseWithString(api: url, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .post, header: getHeaderContent()) { response in
-            do {
-                let videoStats = try JSONDecoder().decode(VideoStats.self, from: response)
-                DispatchQueue.main.async {
-                    self.updateUI(with: videoStats)
-                }
-            } catch {
-                self.handleDecodingError(error)
-            }
-        }
-    }
+//    func setView(videoId: Int) {
+//        
+//        let url = "https://apis.qabeelah.com/api/set_views?video_id=\(videoId)"
+//        self.getApiResponseWithString(api: url, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .post, header: getHeaderContent()) { response in
+//            do {
+//                let videoStats = try JSONDecoder().decode(VideoStats.self, from: response)
+//                DispatchQueue.main.async {
+//                    self.updateUI(with: videoStats)
+//                }
+//            } catch {
+//                self.handleDecodingError(error)
+//            }
+//        }
+//    }
     
     func FollowAPI(sender: UIButton) {
         // Construct API URL

@@ -70,11 +70,13 @@ extension UIViewController {
                     if statusCode == 500 {
                         // Handle 500 error, show appropriate alert
                         print("Internal Server Error. Please try again later.")
+                        Loader.shared.hideLoader()
                         self.showToast(message: "Internal Server Error. Please try again later.")
                         return
                     }
                     if statusCode == 401 {
                         //self.push(viewController: SignupViewController.self, storyboard: .Signup)
+                        Loader.shared.hideLoader()
                         self.showToast(message: "Login Session Expired")
                         return
                     }
