@@ -285,8 +285,12 @@ class ProfileViewController: QabeelaBaseViewController {
         if isOtherProfile {
             urlString = Constants().kBaseURL1 + "/api/other_user_videos?is_short=\(isShort)&user_id=\(otherUserID)"
         }
+        
+        noVideosLbl.isHidden = true
+        Loader.shared.showLoader(on: self.view)
         getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
             print(response as Any)
+            Loader.shared.hideLoader()
             self.parseUserVideosData(response, isShort: isShort)
             completion()
         }
@@ -336,7 +340,7 @@ class ProfileViewController: QabeelaBaseViewController {
             print("first segment")
             if uploadedVideosByUser.count == 0 {
                 noVideosLbl.text = "No videos yet"
-                noVideosLbl.isHidden = false
+//                noVideosLbl.isHidden = false
             } else {
                 noVideosLbl.isHidden = true
             }
@@ -347,7 +351,7 @@ class ProfileViewController: QabeelaBaseViewController {
             }
             if uploadedReelsByUser.count == 0 {
                 noVideosLbl.text = "No reels yet"
-                noVideosLbl.isHidden = false
+//                noVideosLbl.isHidden = false
             } else {
                 noVideosLbl.isHidden = true
             }

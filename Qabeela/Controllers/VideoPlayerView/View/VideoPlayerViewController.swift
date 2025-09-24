@@ -282,10 +282,15 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         videoSlider.minimumValue = 0
         videoSlider.addTarget(self, action: #selector(sliderTouchDown(_:)), for: .touchDown)
         videoSlider.addTarget(self, action: #selector(sliderTouchUp(_:)), for: [.touchUpInside, .touchUpOutside])
-        
+        videoSlider.addTarget(self, action: #selector(sliderValueChanged(_:)), for: .valueChanged)
+
+        // Add tap gesture for seeking by tapping
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(sliderTapped(_:)))
+        videoSlider.addGestureRecognizer(tapGesture)
+
         // Ensure player and item exist
         guard let currentItem = player?.currentItem else { return }
-        
+
         // Get the duration of the video
         let duration = CMTimeGetSeconds(currentItem.asset.duration)
         if duration.isFinite {
@@ -293,29 +298,78 @@ class VideoPlayerViewController: QabeelaBaseViewController {
             print("Maximum Duration value: \(duration)")
         }
     }
-    
+
+    @objc func sliderTapped(_ gestureRecognizer: UITapGestureRecognizer) {
+//        let slider = videoSlider
+        let location = gestureRecognizer.location(in: videoSlider)
+        let percentage = Float(location.x / (videoSlider.bounds.width)) // 0.0 – 1.0
+        let value = percentage * (videoSlider.maximumValue - videoSlider.minimumValue) + videoSlider.minimumValue
+        videoSlider.setValue(value, animated: true)
+        
+        // Seek to tapped position
+        sliderValueChanged(videoSlider)
+    }
+
     @objc func sliderTouchDown(_ sender: UISlider) {
-        // Stop updating slider while user interacts
         player?.pause()
     }
-    
+
     @objc func sliderTouchUp(_ sender: UISlider) {
-        sliderValueChanged(sender) // Seek video position
-        player?.play() // Resume playback
+        sliderValueChanged(sender)
+        player?.play()
     }
-    
+
     @objc func sliderValueChanged(_ sender: UISlider) {
         guard let player = player else { return }
-        
         let targetTime = CMTime(seconds: Double(sender.value), preferredTimescale: 600)
         player.seek(to: targetTime, toleranceBefore: .zero, toleranceAfter: .zero) { finished in
             if finished {
                 DispatchQueue.main.async {
-                    player.play() // Resume only after seek completes
+                    player.play()
                 }
             }
         }
     }
+    
+//    func setupSlider() {
+//        // Configure the slider
+//        videoSlider.minimumValue = 0
+//        videoSlider.addTarget(self, action: #selector(sliderTouchDown(_:)), for: .touchDown)
+//        videoSlider.addTarget(self, action: #selector(sliderTouchUp(_:)), for: [.touchUpInside, .touchUpOutside])
+//        
+//        // Ensure player and item exist
+//        guard let currentItem = player?.currentItem else { return }
+//        
+//        // Get the duration of the video
+//        let duration = CMTimeGetSeconds(currentItem.asset.duration)
+//        if duration.isFinite {
+//            videoSlider.maximumValue = Float(duration)
+//            print("Maximum Duration value: \(duration)")
+//        }
+//    }
+//    
+//    @objc func sliderTouchDown(_ sender: UISlider) {
+//        // Stop updating slider while user interacts
+//        player?.pause()
+//    }
+//    
+//    @objc func sliderTouchUp(_ sender: UISlider) {
+//        sliderValueChanged(sender) // Seek video position
+//        player?.play() // Resume playback
+//    }
+//    
+//    @objc func sliderValueChanged(_ sender: UISlider) {
+//        guard let player = player else { return }
+//        
+//        let targetTime = CMTime(seconds: Double(sender.value), preferredTimescale: 600)
+//        player.seek(to: targetTime, toleranceBefore: .zero, toleranceAfter: .zero) { finished in
+//            if finished {
+//                DispatchQueue.main.async {
+//                    player.play() // Resume only after seek completes
+//                }
+//            }
+//        }
+//    }
     
     @objc func orientationChanged() {
         if UIDevice.current.orientation.isLandscape {

@@ -44,6 +44,7 @@ class HomeViewController: QabeelaBaseViewController {
         }
         
         self.checkForInterruptedUploads()
+        notificationsBtn.showBadge(count: 11)
     }
     
     override func onNetworkReconnect() {
@@ -136,5 +137,48 @@ class HomeViewController: QabeelaBaseViewController {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "SearchViewController") as? SearchViewController {
             self.navigationController?.pushViewController(vc, animated: true)
         }
+    }
+}
+
+extension UIButton {
+    private struct AssociatedKeys {
+        static var badgeLabel = "badgeLabel"
+    }
+    
+    private var badgeLabel: UILabel? {
+        get { return objc_getAssociatedObject(self, &AssociatedKeys.badgeLabel) as? UILabel }
+        set { objc_setAssociatedObject(self, &AssociatedKeys.badgeLabel, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+    }
+    
+    func showBadge(count: Int) {
+        if badgeLabel == nil {
+            // Create badge label
+            let badge = UILabel()
+            badge.textColor = .white
+            badge.backgroundColor = .red
+            badge.font = UIFont.systemFont(ofSize: 12, weight: .bold)
+            badge.textAlignment = .center
+            badge.layer.cornerRadius = 10
+            badge.layer.masksToBounds = true
+            badge.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(badge)
+            
+            // Constraints to position at top-right
+            NSLayoutConstraint.activate([
+                badge.topAnchor.constraint(equalTo: self.topAnchor, constant: 0),
+                badge.trailingAnchor.constraint(equalTo: self.trailingAnchor, constant: 0),
+                badge.heightAnchor.constraint(equalToConstant: 20),
+                badge.widthAnchor.constraint(greaterThanOrEqualToConstant: 20)
+            ])
+            
+            badgeLabel = badge
+        }
+        
+        badgeLabel?.isHidden = count == 0
+        badgeLabel?.text = count > 99 ? "99+" : "\(count)"
+    }
+    
+    func hideBadge() {
+        badgeLabel?.isHidden = true
     }
 }

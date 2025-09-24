@@ -30,6 +30,13 @@
                     <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="LowerShadow" translatesAutoresizingMaskIntoConstraints="NO" id="6Nf-9E-HPc">
                         <rect key="frame" x="0.0" y="0.0" width="369" height="700"/>
                     </imageView>
+                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="o2F-16-SIY">
+                        <rect key="frame" x="0.0" y="658" width="369" height="40"/>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <constraints>
+                            <constraint firstAttribute="height" constant="40" id="0Nl-bE-4JV"/>
+                        </constraints>
+                    </view>
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="0aq-ma-3fm">
                         <rect key="frame" x="299" y="399" width="70" height="259"/>
                         <subviews>
@@ -256,7 +263,7 @@
                         <rect key="frame" x="0.0" y="594.66666666666663" width="295" height="98.333333333333371"/>
                         <subviews>
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="meB-cz-gSX">
-                                <rect key="frame" x="0.0" y="0.0" width="206.66666666666666" height="40"/>
+                                <rect key="frame" x="0.0" y="0.0" width="251" height="40"/>
                                 <subviews>
                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="pa1-JM-ebJ">
                                         <rect key="frame" x="12" y="5" width="35" height="35"/>
@@ -428,6 +435,7 @@
                                     <constraint firstAttribute="bottom" secondItem="pa1-JM-ebJ" secondAttribute="bottom" id="JtD-nq-mM0"/>
                                     <constraint firstItem="a5d-gu-vOY" firstAttribute="leading" secondItem="meB-cz-gSX" secondAttribute="leading" id="Ke4-3g-fpK"/>
                                     <constraint firstAttribute="bottom" secondItem="a5d-gu-vOY" secondAttribute="bottom" id="Q8N-oU-wqm"/>
+                                    <constraint firstAttribute="trailing" secondItem="uvd-Le-2VY" secondAttribute="trailing" id="Qpg-MP-4GI"/>
                                     <constraint firstItem="Yud-Ju-hRC" firstAttribute="centerY" secondItem="meB-cz-gSX" secondAttribute="centerY" id="V1e-tj-pGu"/>
                                     <constraint firstAttribute="height" constant="40" id="X9g-4H-sVP"/>
                                     <constraint firstItem="uvd-Le-2VY" firstAttribute="centerY" secondItem="meB-cz-gSX" secondAttribute="centerY" multiplier="0.6" id="a7y-Hd-pl0"/>
@@ -502,7 +510,13 @@
                             <constraint firstItem="meB-cz-gSX" firstAttribute="bottom" secondItem="Px7-ox-0CB" secondAttribute="top" constant="-5" id="phZ-NT-lWL"/>
                             <constraint firstItem="Px7-ox-0CB" firstAttribute="leading" secondItem="JTn-Md-WVx" secondAttribute="leading" constant="12" id="uZ1-AR-rqW"/>
                             <constraint firstItem="E08-a5-ebC" firstAttribute="leading" secondItem="JTn-Md-WVx" secondAttribute="leading" constant="12" id="voi-Bp-DJh"/>
+                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="meB-cz-gSX" secondAttribute="trailing" id="vtE-Uh-7FD"/>
                         </constraints>
+                        <variation key="default">
+                            <mask key="constraints">
+                                <exclude reference="ToD-Ur-oud"/>
+                            </mask>
+                        </variation>
                     </view>
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="j2e-oN-1s3" userLabel="sliderView">
                         <rect key="frame" x="0.0" y="698" width="369" height="2"/>
@@ -632,11 +646,11 @@
                             <constraint firstAttribute="height" constant="40" id="4oE-Im-3mg"/>
                         </constraints>
                     </imageView>
-                    <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="tJC-xd-iTi">
-                        <rect key="frame" x="-2" y="692" width="373" height="7"/>
+                    <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="tJC-xd-iTi">
+                        <rect key="frame" x="-2" y="688" width="373" height="11"/>
                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                         <constraints>
-                            <constraint firstAttribute="height" constant="6" id="jaz-jn-kFt"/>
+                            <constraint firstAttribute="height" constant="10" id="jaz-jn-kFt"/>
                         </constraints>
                         <color key="minimumTrackTintColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                         <color key="maximumTrackTintColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -659,12 +673,14 @@
                 <constraint firstItem="eSM-y6-AdV" firstAttribute="leading" secondItem="gTV-IL-0wX" secondAttribute="leading" id="OXj-gF-aE6"/>
                 <constraint firstItem="WYU-de-5CR" firstAttribute="centerY" secondItem="gTV-IL-0wX" secondAttribute="centerY" id="PFk-8W-iPh"/>
                 <constraint firstItem="j2e-oN-1s3" firstAttribute="leading" secondItem="gTV-IL-0wX" secondAttribute="leading" id="Sff-e4-AEV"/>
+                <constraint firstItem="o2F-16-SIY" firstAttribute="leading" secondItem="gTV-IL-0wX" secondAttribute="leading" id="ThN-uV-gSi"/>
                 <constraint firstItem="j2e-oN-1s3" firstAttribute="top" secondItem="JTn-Md-WVx" secondAttribute="bottom" constant="5" id="VrK-zM-nFc"/>
                 <constraint firstAttribute="trailing" secondItem="j2e-oN-1s3" secondAttribute="trailing" id="Z4J-4X-7uc"/>
                 <constraint firstItem="j2e-oN-1s3" firstAttribute="top" secondItem="0aq-ma-3fm" secondAttribute="bottom" constant="40" id="d0w-Nb-NhD"/>
                 <constraint firstItem="0aq-ma-3fm" firstAttribute="leading" secondItem="JTn-Md-WVx" secondAttribute="trailing" constant="4" id="e6i-9f-RHc"/>
                 <constraint firstAttribute="trailing" secondItem="eSM-y6-AdV" secondAttribute="trailing" id="fRo-FT-h6P"/>
                 <constraint firstAttribute="bottom" secondItem="j2e-oN-1s3" secondAttribute="bottom" id="hEy-Kj-chc"/>
+                <constraint firstAttribute="trailing" secondItem="o2F-16-SIY" secondAttribute="trailing" id="hMF-TX-nnA"/>
                 <constraint firstAttribute="trailing" secondItem="tJC-xd-iTi" secondAttribute="trailing" id="izA-8a-OO7"/>
                 <constraint firstItem="SXR-f9-ocv" firstAttribute="top" secondItem="gTV-IL-0wX" secondAttribute="top" constant="30" id="jbO-Pl-B0c"/>
                 <constraint firstAttribute="trailing" secondItem="SXR-f9-ocv" secondAttribute="trailing" id="qeh-3l-D6d"/>
@@ -672,6 +688,7 @@
                 <constraint firstItem="tJC-xd-iTi" firstAttribute="leading" secondItem="gTV-IL-0wX" secondAttribute="leading" id="rZN-Z4-ies"/>
                 <constraint firstItem="6Nf-9E-HPc" firstAttribute="leading" secondItem="gTV-IL-0wX" secondAttribute="leading" id="sh8-jK-AlY"/>
                 <constraint firstAttribute="trailing" secondItem="6Nf-9E-HPc" secondAttribute="trailing" id="ubB-M7-reY"/>
+                <constraint firstItem="j2e-oN-1s3" firstAttribute="top" secondItem="o2F-16-SIY" secondAttribute="bottom" id="v9K-Fk-cZN"/>
                 <constraint firstAttribute="bottom" secondItem="6Nf-9E-HPc" secondAttribute="bottom" id="zRh-I2-bmj"/>
             </constraints>
             <size key="customSize" width="369" height="700"/>

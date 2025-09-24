@@ -65,7 +65,7 @@ class SelectVisibilityVC: UIViewController {
     @IBAction func confirmButtonTapped(_ sender: UIButton) {
         guard let visibility = selectedvisibility else {
             // Show an alert or some feedback to select a gender
-            let alert = UIAlertController(title: "Error", message: "Please select visibility.", preferredStyle: .alert)
+            let alert = UIAlertController(title: "", message: "Please select visibility.", preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
             present(alert, animated: true, completion: nil)
             return

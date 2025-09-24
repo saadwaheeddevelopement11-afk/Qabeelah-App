@@ -18,7 +18,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     var window: UIWindow?
     let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-
+    
     // Default to portrait orientation
     var restrictRotation: UIInterfaceOrientationMask = .portrait
     
@@ -92,7 +92,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func checkAppVersion() {
         guard let bundleId = Bundle.main.bundleIdentifier,
               let url = URL(string: "https://itunes.apple.com/lookup?bundleId=\(bundleId)") else { return }
-
+        
         URLSession.shared.dataTask(with: url) { data, _, error in
             guard let data = data, error == nil else { return }
             if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -113,20 +113,20 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         let alert = UIAlertController(title: "Update Available",
                                       message: "A newer version of this app is available. Please update to continue.",
                                       preferredStyle: .alert)
-
+        
         alert.addAction(UIAlertAction(title: "Update", style: .default, handler: { _ in
             if let url = URL(string: "https://apps.apple.com/app/idYOUR_APP_ID") {
                 UIApplication.shared.open(url)
             }
         }))
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-
+        
         if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
            let rootVC = windowScene.windows.first?.rootViewController {
             rootVC.present(alert, animated: true)
         }
     }
-
+    
     
     private func configureRealmMigration() {
         let config = Realm.Configuration(
@@ -187,18 +187,57 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         DispatchQueue.main.async {
             
-//            if let rootVC = self.window?.rootViewController as? UINavigationController {
-//                if type == "like" || type == "comment" {
-//                    let reelsVC = ReelsPlayerViewController()
-//                    reelsVC.selectedVideoID = videoID // Pass the video ID
-//                    rootVC.pushViewController(reelsVC, animated: true)
-//                } else if type == "follow" || type == "unfollow" {
-//                    let profileVC = UserProfileViewController()
-//                    profileVC.userID = userID // Pass the user ID
-//                    rootVC.pushViewController(profileVC, animated: true)
-//                }
-//            }
+            //            if let rootVC = self.window?.rootViewController as? UINavigationController {
+            //                if type == "like" || type == "comment" {
+            //                    let reelsVC = ReelsPlayerViewController()
+            //                    reelsVC.selectedVideoID = videoID // Pass the video ID
+            //                    rootVC.pushViewController(reelsVC, animated: true)
+            //                } else if type == "follow" || type == "unfollow" {
+            //                    let profileVC = UserProfileViewController()
+            //                    profileVC.userID = userID // Pass the user ID
+            //                    rootVC.pushViewController(profileVC, animated: true)
+            //                }
+            //            }
         }
+    }
+    
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+              let url = userActivity.webpageURL else { return }
+        
+        handleUniversalLink(url: url)
+    }
+    
+    private func handleUniversalLink(url: URL) {
+        // Same logic as AppDelegate
+        let pathComponents = url.pathComponents
+        
+        if pathComponents.count >= 3 && pathComponents[1] == "v" {
+            let videoId = pathComponents[2]
+            navigateToVideo(videoId: videoId)
+        }
+    }
+    
+    private func navigateToVideo(videoId: String) {
+        // Get your main view controller
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = windowScene.windows.first,
+              let rootVC = window.rootViewController else { return }
+        
+        // Example: Present video player
+        if let navController = rootVC as? UINavigationController {
+            let storyboard = UIStoryboard(name: "MainTabBar", bundle: nil)
+            if let videoVC = storyboard.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
+                videoVC.currentVideoID = Int(videoId)
+                navController.pushViewController(videoVC, animated: true)
+            }
+        }
+        
+        // Or if using tab bar controller, switch to appropriate tab first
+        // if let tabBarController = rootVC as? UITabBarController {
+        //     tabBarController.selectedIndex = 0 // Your video tab index
+        //     // Then navigate to video
+        // }
     }
 }
 

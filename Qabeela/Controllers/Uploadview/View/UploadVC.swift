@@ -452,10 +452,43 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         print("urlSessionDidFinishEvents")
     }
     
+    // MARK: - URLSessionTaskDelegate for progress tracking
     func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
         let progress = Double(totalBytesSent) / Double(totalBytesExpectedToSend)
         let percentage = Int(progress * 100)
-        print("Upload progress: \(percentage)%")
+        
+        // Print progress for all tasks
+        print("📊 Upload progress: \(percentage)% (\(totalBytesSent)/\(totalBytesExpectedToSend) bytes)")
+        
+        // If you want to track specific tasks by recordId, you can find which task this belongs to:
+        if let (recordId, uploadTask) = uploadTasks.first(where: { $0.value == task }) {
+            print("📁 Record ID: \(recordId) - Progress: \(percentage)%")
+            
+            // You can also call your progress callback if needed
+            DispatchQueue.main.async {
+                // This will update whatever callback you pass to uploadFileToS3
+                // progressCallback(percentage)
+            }
+        }
+    }
+    
+//    func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+//        let progress = Double(totalBytesSent) / Double(totalBytesExpectedToSend)
+//        let percentage = Int(progress * 100)
+//        print("Upload progress: \(percentage)%")
+//    }
+    
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if let error = error {
+            print("❌ Upload failed with error: \(error)")
+        } else {
+            print("✅ Upload completed successfully")
+        }
+    }
+
+    // This method might work better for some configurations
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        print("📨 Received data during upload")
     }
     
     func uploadFileToS3(url: String, path: String, recordId: Int, progressCallback: @escaping (Int) -> Void, completion: @escaping (Bool) -> Void) {
@@ -471,7 +504,7 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         
         // Create a custom URL session with a delegate to track progress
         let sessionConfig = URLSessionConfiguration.default
-        let uploadSession = URLSession(configuration: sessionConfig, delegate: self, delegateQueue: nil)
+        let uploadSession = URLSession(configuration: sessionConfig, delegate: self, delegateQueue: OperationQueue.main)
         
         // Prepare the request
         guard let uploadURL = URL(string: url) else {
@@ -479,6 +512,7 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
             completion(false)
             return
         }
+        
         var request = URLRequest(url: uploadURL)
         request.httpMethod = "PUT"
         request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")

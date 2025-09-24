@@ -182,6 +182,7 @@
 		52DC2A522D66F89F0071654C /* VideoPlayerVCExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52DC2A512D66F8980071654C /* VideoPlayerVCExtension.swift */; };
 		52DC2A542D66F9780071654C /* VideoPlayerNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52DC2A532D66F9700071654C /* VideoPlayerNetwork.swift */; };
 		52DC2A562D670EC80071654C /* CustomFontView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52DC2A552D670EBE0071654C /* CustomFontView.swift */; };
+		52E23AB52E82B0B4008014DD /* NotificationResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52E23AB42E82B0B0008014DD /* NotificationResponse.swift */; };
 		52EB48EB2D27EF91000FB451 /* CircleLoader.json in Resources */ = {isa = PBXBuildFile; fileRef = 52EB48EA2D27EF91000FB451 /* CircleLoader.json */; };
 		52EE04D12C5B66E5001D499A /* UploadedVideosByUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52EE04D02C5B66E5001D499A /* UploadedVideosByUser.swift */; };
 		52EE04D42C5B95A6001D499A /* SelectGenderVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52EE04D32C5B95A6001D499A /* SelectGenderVC.swift */; };
@@ -375,6 +376,7 @@
 		52DC2A512D66F8980071654C /* VideoPlayerVCExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlayerVCExtension.swift; sourceTree = "<group>"; };
 		52DC2A532D66F9700071654C /* VideoPlayerNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlayerNetwork.swift; sourceTree = "<group>"; };
 		52DC2A552D670EBE0071654C /* CustomFontView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomFontView.swift; sourceTree = "<group>"; };
+		52E23AB42E82B0B0008014DD /* NotificationResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationResponse.swift; sourceTree = "<group>"; };
 		52EB48EA2D27EF91000FB451 /* CircleLoader.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = CircleLoader.json; sourceTree = "<group>"; };
 		52EE04D02C5B66E5001D499A /* UploadedVideosByUser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadedVideosByUser.swift; sourceTree = "<group>"; };
 		52EE04D32C5B95A6001D499A /* SelectGenderVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectGenderVC.swift; sourceTree = "<group>"; };
@@ -882,7 +884,8 @@
 		529510642D2FF28800921444 /* NotificationsVC */ = {
 			isa = PBXGroup;
 			children = (
-				529510652D2FF29D00921444 /* NotificationsViewController.swift */,
+				52E23AB22E82B099008014DD /* Model */,
+				52E23AB32E82B0A1008014DD /* View */,
 			);
 			path = NotificationsVC;
 			sourceTree = "<group>";
@@ -1482,6 +1485,22 @@
 			path = NonitoSans;
 			sourceTree = "<group>";
 		};
+		52E23AB22E82B099008014DD /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				52E23AB42E82B0B0008014DD /* NotificationResponse.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		52E23AB32E82B0A1008014DD /* View */ = {
+			isa = PBXGroup;
+			children = (
+				529510652D2FF29D00921444 /* NotificationsViewController.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
 		52EB48EC2D27F974000FB451 /* CategoryAndVisibilityCell */ = {
 			isa = PBXGroup;
 			children = (
@@ -1868,6 +1887,7 @@
 				52B365F12C10790100789B05 /* AppDelegate.swift in Sources */,
 				529624382D59FC2700901E8F /* VideoTestPlayVC.swift in Sources */,
 				52C47F622C35399300C6E8CD /* ReelsCell.swift in Sources */,
+				52E23AB52E82B0B4008014DD /* NotificationResponse.swift in Sources */,
 				52D916492C4112960089A273 /* Toast+Extension.swift in Sources */,
 				52F23B8F2C4E5A110085F2EF /* LoginVCExtension.swift in Sources */,
 				52821A342D4793EA00B61D34 /* MusicListTblViewCell.swift in Sources */,
@@ -2045,11 +2065,9 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = Qabeela/Qabeela.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 3S2R4VGG68;
+				DEVELOPMENT_TEAM = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Qabeela/Info.plist;
@@ -2072,7 +2090,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.digiCarriage.qabeela;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Qabeelah_Development_ Provisioning_Profile";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -2091,6 +2108,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = Qabeela/QabeelaRelease.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 3;

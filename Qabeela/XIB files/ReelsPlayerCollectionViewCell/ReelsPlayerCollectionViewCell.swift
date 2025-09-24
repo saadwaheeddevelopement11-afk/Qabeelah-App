@@ -140,7 +140,7 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
         }
     }
     
-    // MARK: Slider Handlers    
+    // MARK: Slider Handlers
     private func configureScrubber() {
         // Hide thumb by default
         scrubberSlider.thumbTintColor = .clear
@@ -153,36 +153,99 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
         scrubberSlider.addTarget(self, action: #selector(sliderBeganTracking), for: .touchDown)
         scrubberSlider.addTarget(self, action: #selector(sliderEndedTracking), for: [.touchUpInside, .touchUpOutside])
         scrubberSlider.addTarget(self, action: #selector(sliderValueChanged), for: .valueChanged)
+        
+        // 👇 Add tap gesture for track tapping
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(scrubberTapped(_:)))
+        scrubberSlider.addGestureRecognizer(tapGesture)
     }
-    
+
     @objc private func sliderBeganTracking() {
         isScrubbing = true
         scrubberSlider.tintColor = .white
-//        scrubberSlider.setThumbImage(thumbImage, for: .normal)
         mediaPlayer?.pause()
     }
-    
+
     @objc private func sliderEndedTracking() {
         isScrubbing = false
-        isSeeking = true
+        seekToCurrentSliderValue()
+    }
+
+    @objc private func sliderValueChanged() {
+        // Update progress bar during scrubbing
+        videoProgressBar.progress = scrubberSlider.value
+    }
+
+    @objc private func scrubberTapped(_ gesture: UITapGestureRecognizer) {
+        let location = gesture.location(in: scrubberSlider)
+        let percentage = Float(location.x / scrubberSlider.bounds.width)
+        let value = max(0, min(1, percentage)) // clamp between 0...1
+        scrubberSlider.setValue(value, animated: true)
         
+        // 👇 Immediately update progress bar
+        videoProgressBar.progress = value
+        
+        seekToCurrentSliderValue()
+    }
+
+    private func seekToCurrentSliderValue() {
         guard let player = mediaPlayer?.playerController.player else { return }
-        let duration = CMTimeGetSeconds(player.currentItem?.duration ?? CMTime.zero)
+        let duration = CMTimeGetSeconds(player.currentItem?.duration ?? .zero)
         let targetTime = Double(scrubberSlider.value) * duration
         
+        isSeeking = true
         player.seek(to: CMTime(seconds: targetTime, preferredTimescale: 1000)) { [weak self] _ in
             DispatchQueue.main.async {
-                self?.isSeeking = false
-                self?.scrubberSlider.tintColor = .clear
-                self?.mediaPlayer?.play()
+                guard let self = self else { return }
+                self.isSeeking = false
+                self.scrubberSlider.tintColor = .clear
+                self.videoProgressBar.progress = self.scrubberSlider.value // 👈 keep them in sync
+                self.mediaPlayer?.play()
             }
         }
     }
 
-    @objc private func sliderValueChanged() {
-        // Update progress bar to match slider position during scrubbing
-        videoProgressBar.progress = scrubberSlider.value
-    }
+    
+//    private func configureScrubber() {
+//        // Hide thumb by default
+//        scrubberSlider.thumbTintColor = .clear
+//        let thumbImage = UIImage(named: "Ellipse 19")?.withRenderingMode(.alwaysTemplate)
+//        scrubberSlider.setThumbImage(thumbImage, for: .normal)
+//        scrubberSlider.minimumTrackTintColor = .clear
+//        scrubberSlider.maximumTrackTintColor = .clear
+//        scrubberSlider.tintColor = .clear
+//        
+//        scrubberSlider.addTarget(self, action: #selector(sliderBeganTracking), for: .touchDown)
+//        scrubberSlider.addTarget(self, action: #selector(sliderEndedTracking), for: [.touchUpInside, .touchUpOutside])
+//        scrubberSlider.addTarget(self, action: #selector(sliderValueChanged), for: .valueChanged)
+//    }
+//    
+//    @objc private func sliderBeganTracking() {
+//        isScrubbing = true
+//        scrubberSlider.tintColor = .white
+//        mediaPlayer?.pause()
+//    }
+//    
+//    @objc private func sliderEndedTracking() {
+//        isScrubbing = false
+//        isSeeking = true
+//        
+//        guard let player = mediaPlayer?.playerController.player else { return }
+//        let duration = CMTimeGetSeconds(player.currentItem?.duration ?? CMTime.zero)
+//        let targetTime = Double(scrubberSlider.value) * duration
+//        
+//        player.seek(to: CMTime(seconds: targetTime, preferredTimescale: 1000)) { [weak self] _ in
+//            DispatchQueue.main.async {
+//                self?.isSeeking = false
+//                self?.scrubberSlider.tintColor = .clear
+//                self?.mediaPlayer?.play()
+//            }
+//        }
+//    }
+//
+//    @objc private func sliderValueChanged() {
+//        // Update progress bar to match slider position during scrubbing
+//        videoProgressBar.progress = scrubberSlider.value
+//    }
 }
 
 extension ReelsPlayerCollectionViewCell: AGVideoPlayerViewDelegate {

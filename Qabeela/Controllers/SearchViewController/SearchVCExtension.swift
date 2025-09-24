@@ -165,8 +165,9 @@ extension SearchViewController {
     func search(query: String) {
         
         let stringUrl = Constants().kBaseURL + "/search_new?my_query=\(query)"
+        Loader.shared.showLoader(on: self.view)
         getApiResponseWithString(api: stringUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
-            
+            Loader.shared.hideLoader()
             do {
                 let sectionData = try JSONDecoder().decode([SectionData].self, from: response)
                 for section in sectionData {
