@@ -20,10 +20,8 @@ extension HomeViewController {
             self.videos = self.parseJSON(data: response)
             self.videos = self.videos.shuffled()
             self.loadVideosWatchDurations(videos: self.videos) { [weak self] updatedVideos in
-                DispatchQueue.main.async {
-                    self?.videos = updatedVideos
-                    self?.videosTblView.reloadData()
-                }
+                // Don't reload table view here
+                self?.videos = updatedVideos
             }
             print(self.videos)
             dispatchGroup.leave()
@@ -36,20 +34,60 @@ extension HomeViewController {
             self.isLoadingReels = false
             self.paginatedReels = self.parseReelsJSON(data: response)
             self.reels = self.paginatedReels?.data ?? []
-            self.reels = self.reels.shuffled()
-            print("Final reels from pagoinated and shuffled response: \(self.reels)")
+            self.reels = self.reels.shuffled() // This should now work
+            print("Final reels from paginated and shuffled response: \(self.reels)")
             print(self.reels)
             dispatchGroup.leave()
         }
-    
+        
         dispatchGroup.notify(queue: .main) {
             // Reload the table view once both API calls are completed
-            DispatchQueue.main.async {
-                self.refreshControl.endRefreshing()
-                self.videosTblView.reloadData()
-            }
+            self.refreshControl.endRefreshing()
+            self.videosTblView.reloadData()
         }
     }
+    
+    //    func loadData() {
+    //        let dispatchGroup = DispatchGroup()
+    //        dispatchGroup.enter()
+    //
+    //        let urlString = Constants().kBaseURL + "/home_videos?page=\(currentPage)&limit=10"
+    //        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+    //            print(response)
+    //            self.isLoadingVideos = false
+    //            self.videos = self.parseJSON(data: response)
+    //            self.videos = self.videos.shuffled()
+    //            self.loadVideosWatchDurations(videos: self.videos) { [weak self] updatedVideos in
+    //                DispatchQueue.main.async {
+    //                    self?.videos = updatedVideos
+    //                    self?.videosTblView.reloadData()
+    //                }
+    //            }
+    //            print(self.videos)
+    //            dispatchGroup.leave()
+    //        }
+    //
+    //        dispatchGroup.enter()
+    //
+    //        let urlStringForReels = Constants().kBaseURL + "/shorts_mood?page=1&page_size=10"
+    //        getApiResponseWithString(api: urlStringForReels, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+    //            self.isLoadingReels = false
+    //            self.paginatedReels = self.parseReelsJSON(data: response)
+    //            self.reels = self.paginatedReels?.data ?? []
+    //            self.reels = self.reels.shuffled()
+    //            print("Final reels from pagoinated and shuffled response: \(self.reels)")
+    //            print(self.reels)
+    //            dispatchGroup.leave()
+    //        }
+    //
+    //        dispatchGroup.notify(queue: .main) {
+    //            // Reload the table view once both API calls are completed
+    //            DispatchQueue.main.async {
+    //                self.refreshControl.endRefreshing()
+    //                self.videosTblView.reloadData()
+    //            }
+    //        }
+    //    }
     
     // Paginated videos
     func loadVideos(page: Int) {

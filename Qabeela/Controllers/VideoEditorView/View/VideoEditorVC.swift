@@ -60,6 +60,8 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
     var currentEmojiView: UIImageView?
     var selectedAudioURL: URL?
     
+    var shouldTrimToOneMinute: Bool = false
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         

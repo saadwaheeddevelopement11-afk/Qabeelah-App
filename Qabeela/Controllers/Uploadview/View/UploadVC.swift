@@ -29,6 +29,7 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
     @IBOutlet weak var selectedCommunityLbl: UILabel!
     @IBOutlet weak var resetButton: UIButton!
     @IBOutlet weak var resetThumbContView: UIView!
+    @IBOutlet weak var videoTypeLbl: UILabel!
         
     var mediaURL: URL?
     var defaultThumbnailURL: URL?
@@ -141,6 +142,8 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         hashtagPlaceholderLabel.textColor = .lightGray
         hashtagPlaceholderLabel.sizeToFit()
         hashtagTextView.addSubview(hashtagPlaceholderLabel)
+        
+        videoTypeLbl.text = videoselectedSegment == 1 ? "Moods" : "Video"
         
         // Position placeholders
         updatePlaceholderPositions()
@@ -286,13 +289,7 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
     }
     
     @IBAction func uploadBtn(_ sender: UIButton) {
-        self.settingUpThumbnailUpload()
-    }
-    
-    //MARK: - Uploading Stuff
-    
-    //MARK: - Upload Thumbnail
-    func settingUpThumbnailUpload() {
+        
         guard let _ = mediaURL, let thumbnailURL = defaultThumbnailURL else {
             print("Video or thumbnail not selected")
             showToast(message: "Video or thumbnail not selected", font: UIFont(name: "Lexend", size: 14) ?? .systemFont(ofSize: 14))
@@ -311,6 +308,51 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
             return
         }
         
+        showUploadConfirmationPopup(thumbnailImage: thumbnailImage, thumbnailURL: thumbnailURL)
+    }
+    
+    private func showUploadConfirmationPopup(thumbnailImage: UIImage, thumbnailURL: URL) {
+        let videoType = videoselectedSegment == 1 ? "Mood" : "Long Video"
+        
+        let alertController = UIAlertController(
+            title: "Confirm Upload",
+            message: "This will be posted as a \(videoType)",
+            preferredStyle: .alert
+        )
+        
+        // Cancel action
+        let cancelAction = UIAlertAction(title: "Cancel", style: .cancel) { _ in
+            print("Upload cancelled by user")
+        }
+        
+        // Proceed action
+        let proceedAction = UIAlertAction(title: "Proceed", style: .default) { _ in
+            self.settingUpThumbnailUpload(thumbnailImage: thumbnailImage, thumbnailURL: thumbnailURL)
+        }
+        
+        alertController.addAction(cancelAction)
+        alertController.addAction(proceedAction)
+        
+        // Optional: Make the proceed action stand out
+        proceedAction.setValue(UIColor.systemBlue, forKey: "titleTextColor")
+        
+        present(alertController, animated: true, completion: nil)
+    }
+    
+    @IBAction func setVideoTypeAction(_ sender: UIButton) {
+        if videoselectedSegment == 1 {
+            videoselectedSegment = 0
+            videoTypeLbl.text = "Video"
+        } else {
+            videoselectedSegment = 1
+            videoTypeLbl.text = "Moods"
+        }
+    }
+    
+    //MARK: - Uploading Stuff
+    
+    //MARK: - Upload Thumbnail
+    func settingUpThumbnailUpload(thumbnailImage: UIImage, thumbnailURL: URL) {
         let title = titleTextView.text!
         let description = descriptionTextView.text!
         let tags = hashtagTextView.text ?? ""
@@ -751,20 +793,20 @@ extension UploadVC: UITextViewDelegate {
     }
 
     func textViewDidEndEditing(_ textView: UITextView) {
-        if textView.text.isEmpty {
-            setPlaceholder(for: textView, text: "Your placeholder text")
-        }
+//        if textView.text.isEmpty {
+//            setPlaceholder(for: textView, text: "Your placeholder text")
+//        }
     }
     
-    func setPlaceholder(for textView: UITextView, text: String) {
-        textView.attributedText = NSAttributedString(
-            string: text,
-            attributes: [
-                .foregroundColor: UIColor.lightGray,
-                .font: textView.font ?? UIFont.systemFont(ofSize: 16)
-            ]
-        )
-    }
+//    func setPlaceholder(for textView: UITextView, text: String) {
+//        textView.attributedText = NSAttributedString(
+//            string: text,
+//            attributes: [
+//                .foregroundColor: UIColor.lightGray,
+//                .font: textView.font ?? UIFont.systemFont(ofSize: 16)
+//            ]
+//        )
+//    }
 }
 
 extension UploadVC: SelectVisibilityDelegate {

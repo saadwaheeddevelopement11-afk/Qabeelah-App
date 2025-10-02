@@ -40,9 +40,10 @@ class SelectCategoriesVC: QabeelaBaseViewController {
     }
     
     func getCategoriesByCommunity(communityID: Int, completion: @escaping ([Categories]) -> Void) {
-        let urlString = "https://apis.qabeelah.com/api/communities_categories?community_id=\(communityID)"
-        
+        let urlString = Constants().kBaseURL + "/communities_categories?community_id=\(communityID)"
+        Loader.shared.showLoader(on: self.view)
         getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+            Loader.shared.hideLoader()
             do {
                 // Decode the new API response
                 let decoder = JSONDecoder()

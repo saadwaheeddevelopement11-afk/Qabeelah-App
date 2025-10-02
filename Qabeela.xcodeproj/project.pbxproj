@@ -17,6 +17,7 @@
 		520BF8442C4A712300673AA6 /* CommentsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 520BF8432C4A712300673AA6 /* CommentsVC.swift */; };
 		520BF84C2C4A77EC00673AA6 /* CommentsVCTableVCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 520BF84A2C4A77EC00673AA6 /* CommentsVCTableVCell.swift */; };
 		520BF84D2C4A77EC00673AA6 /* CommentsVCTableVCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 520BF84B2C4A77EC00673AA6 /* CommentsVCTableVCell.xib */; };
+		520C26D92E8BBA4800F6694D /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 520C26D82E8BBA4700F6694D /* NotificationManager.swift */; };
 		521C0EC42C5127C700BB30A1 /* EditProfileVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 521C0EC32C5127C700BB30A1 /* EditProfileVC.swift */; };
 		521F55D52D265AE2000817EE /* AGVideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 521F55D42D265AE2000817EE /* AGVideoPlayerView.swift */; };
 		5228EC9F2D114DC400CADB5E /* PlaceholderTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5228EC9E2D114DBA00CADB5E /* PlaceholderTextView.swift */; };
@@ -208,6 +209,7 @@
 		520BF8432C4A712300673AA6 /* CommentsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentsVC.swift; sourceTree = "<group>"; };
 		520BF84A2C4A77EC00673AA6 /* CommentsVCTableVCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentsVCTableVCell.swift; sourceTree = "<group>"; };
 		520BF84B2C4A77EC00673AA6 /* CommentsVCTableVCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CommentsVCTableVCell.xib; sourceTree = "<group>"; };
+		520C26D82E8BBA4700F6694D /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		521C0EC32C5127C700BB30A1 /* EditProfileVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditProfileVC.swift; sourceTree = "<group>"; };
 		521F55D42D265AE2000817EE /* AGVideoPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AGVideoPlayerView.swift; sourceTree = "<group>"; };
 		5228EC9E2D114DBA00CADB5E /* PlaceholderTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderTextView.swift; sourceTree = "<group>"; };
@@ -1544,6 +1546,7 @@
 		52F23B902C4E87BD0085F2EF /* Helper */ = {
 			isa = PBXGroup;
 			children = (
+				520C26D82E8BBA4700F6694D /* NotificationManager.swift */,
 				52DC2A552D670EBE0071654C /* CustomFontView.swift */,
 				521F55D42D265AE2000817EE /* AGVideoPlayerView.swift */,
 				529510F52D3E654800921444 /* DataBaseHelper.swift */,
@@ -1829,6 +1832,7 @@
 				52FA8F6B2C90618800C6B2C1 /* ReelsPlayerCollectionViewDelegate.swift in Sources */,
 				529510662D2FF29D00921444 /* NotificationsViewController.swift in Sources */,
 				52044E182C3D2161006D869C /* AppTabBarController.swift in Sources */,
+				520C26D92E8BBA4800F6694D /* NotificationManager.swift in Sources */,
 				52821A002D42CCAB00B61D34 /* NotificationsTableViewCell.swift in Sources */,
 				52C47F702C35512800C6E8CD /* VisitProfileViewController.swift in Sources */,
 				529510692D31083800921444 /* SignUpViewController.swift in Sources */,

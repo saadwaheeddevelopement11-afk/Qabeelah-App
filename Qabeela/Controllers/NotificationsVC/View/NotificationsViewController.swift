@@ -36,6 +36,13 @@ class NotificationsViewController: QabeelaBaseViewController {
         }
     }
     
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        
+        NotificationManager.shared.resetUnreadCount()
+        UIApplication.shared.applicationIconBadgeNumber = 0
+    }
+    
     private func setupTableView() {
         notificationsTableV.delegate = self
         notificationsTableV.dataSource = self
@@ -72,7 +79,7 @@ class NotificationsViewController: QabeelaBaseViewController {
         guard !isLoading && hasMoreData else { return }
         
         isLoading = true
-        let apiUrl = "https://apis.qabeelah.com/api/notification_list?page=\(currentPage)"
+        let apiUrl = Constants().kBaseURL + "/notification_list?page=\(currentPage)"
         
         if currentPage == 1 {
             Loader.shared.showLoader(on: self.view)
@@ -145,7 +152,7 @@ class NotificationsViewController: QabeelaBaseViewController {
     
     func getVideoByVideoId(videoId: Int) {
         Loader.shared.showLoader(on: self.view)
-        let apiUrl = "https://apis.qabeelah.com/api/videos?video_id=\(videoId)"
+        let apiUrl = Constants().kBaseURL + "/videos?video_id=\(videoId)"
         getApiResponseWithString(api: apiUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
             Loader.shared.hideLoader()
             print(response as Any)

@@ -611,6 +611,7 @@ extension ProfileViewController: SelectOptionDelegate {
 extension ProfileViewController: UserVideoDelegate {
     func didDeleteVideo() {
         print("Video deleted")
+        showToast(message: "Video deleted successfully")
         loadData()
     }
     
@@ -658,7 +659,7 @@ extension ProfileViewController: ProfileOptionsDelegate {
     
     func blockUser(userID: Int) {
         
-        getApiResponseWithString(api: "https://apis.qabeelah.com/api/block_user?blocked_id=\(userID)", querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .post, header: getHeaderContent()) { responseData in
+        getApiResponseWithString(api: Constants().kBaseURL + "/block_user?blocked_id=\(userID)", querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .post, header: getHeaderContent()) { responseData in
             
             do {
                 // Ensure responseData is converted to a dictionary

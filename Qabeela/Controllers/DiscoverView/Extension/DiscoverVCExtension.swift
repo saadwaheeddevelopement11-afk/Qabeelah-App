@@ -80,7 +80,7 @@ extension DiscoverViewController {
     }
     
     func getCategoriesByCommunity(communityID: Int, completion: @escaping ([Categories]) -> Void) {
-        let urlString = "https://apis.qabeelah.com/api/communities_categories?community_id=\(communityID)"
+        let urlString = Constants().kBaseURL + "/communities_categories?community_id=\(communityID)"
         
         getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
             do {

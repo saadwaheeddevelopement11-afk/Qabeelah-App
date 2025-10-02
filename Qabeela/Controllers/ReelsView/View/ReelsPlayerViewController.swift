@@ -37,6 +37,7 @@ class ReelsPlayerViewController: QabeelaBaseViewController {
         collectionView.contentInsetAdjustmentBehavior = .never
         
         setupAudioSession()
+        
         // Load your video URLs
         loadReelsFromAPI()
     }

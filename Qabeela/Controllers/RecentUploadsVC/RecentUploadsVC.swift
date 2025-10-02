@@ -200,7 +200,7 @@ class RecentUploadsVC: QabeelaBaseViewController {
     func getVideoByUserVideoId(videoId: Int, videoType: VideoType) {
         
         Loader.shared.showLoader(on: self.view)
-        let apiUrl = "https://apis.qabeelah.com/api/video_by_user?video_id=\(videoId)"
+        let apiUrl = Constants().kBaseURL + "/video_by_user?video_id=\(videoId)"
         getApiResponseWithString(api: apiUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
             Loader.shared.hideLoader()
             print(response as Any)

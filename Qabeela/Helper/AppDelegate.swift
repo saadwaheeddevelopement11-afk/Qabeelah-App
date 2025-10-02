@@ -239,6 +239,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         //     // Then navigate to video
         // }
     }
+    
+    func applicationDidBecomeActive(_ application: UIApplication) {
+        let systemBadge = UIApplication.shared.applicationIconBadgeNumber
+        UserDefaults.standard.set(systemBadge, forKey: "unreadNotificationsCount")
+    }
 }
 
 extension AppDelegate: MessagingDelegate {
@@ -254,7 +259,7 @@ extension AppDelegate: MessagingDelegate {
         )
         // TODO: If necessary send token to application server.
         guard let token = fcmToken else {return}
-        let urlString = "https://apis.qabeelah.com/api/firebase_token_api?firebase_token=\(token)"
+        let urlString = Constants().kBaseURL + "/firebase_token_api?firebase_token=\(token)"
         getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent(), showloading: false) { response in
             print(response as Any)
         }

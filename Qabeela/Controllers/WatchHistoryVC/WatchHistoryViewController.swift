@@ -143,7 +143,7 @@ class WatchHistoryViewController: QabeelaBaseViewController {
     func getVideoByVideoId(videoId: Int) {
         
         Loader.shared.showLoader(on: self.view)
-        let apiUrl = "https://apis.qabeelah.com/api/videos?video_id=\(videoId)"
+        let apiUrl = Constants().kBaseURL + "/videos?video_id=\(videoId)"
         getApiResponseWithString(api: apiUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
             Loader.shared.hideLoader()
             print(response as Any)

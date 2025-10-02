@@ -89,17 +89,17 @@ class VideoTestPlayVC: UIViewController {
         NSLayoutConstraint.activate([
             // Back Button (Top Left)
             backButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            backButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
+            backButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20),
             
             // Next Button (Top Right)
             nextButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            nextButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 5),
+            nextButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20),
             nextButton.widthAnchor.constraint(equalToConstant: 65),
             nextButton.heightAnchor.constraint(equalToConstant: 35),
             
             // Title Label (Top Center)
             titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
+            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20),
             
             // Play Button (Center)
             playButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),

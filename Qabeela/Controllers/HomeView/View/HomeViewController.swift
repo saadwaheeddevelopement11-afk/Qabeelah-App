@@ -44,7 +44,9 @@ class HomeViewController: QabeelaBaseViewController {
         }
         
         self.checkForInterruptedUploads()
-        notificationsBtn.showBadge(count: 11)
+        
+        let unread = NotificationManager.shared.getUnreadCount()
+        notificationsBtn.showBadge(count: unread)
     }
     
     override func onNetworkReconnect() {

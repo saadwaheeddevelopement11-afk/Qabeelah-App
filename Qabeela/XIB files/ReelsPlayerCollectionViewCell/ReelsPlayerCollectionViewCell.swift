@@ -203,49 +203,6 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
             }
         }
     }
-
-    
-//    private func configureScrubber() {
-//        // Hide thumb by default
-//        scrubberSlider.thumbTintColor = .clear
-//        let thumbImage = UIImage(named: "Ellipse 19")?.withRenderingMode(.alwaysTemplate)
-//        scrubberSlider.setThumbImage(thumbImage, for: .normal)
-//        scrubberSlider.minimumTrackTintColor = .clear
-//        scrubberSlider.maximumTrackTintColor = .clear
-//        scrubberSlider.tintColor = .clear
-//        
-//        scrubberSlider.addTarget(self, action: #selector(sliderBeganTracking), for: .touchDown)
-//        scrubberSlider.addTarget(self, action: #selector(sliderEndedTracking), for: [.touchUpInside, .touchUpOutside])
-//        scrubberSlider.addTarget(self, action: #selector(sliderValueChanged), for: .valueChanged)
-//    }
-//    
-//    @objc private func sliderBeganTracking() {
-//        isScrubbing = true
-//        scrubberSlider.tintColor = .white
-//        mediaPlayer?.pause()
-//    }
-//    
-//    @objc private func sliderEndedTracking() {
-//        isScrubbing = false
-//        isSeeking = true
-//        
-//        guard let player = mediaPlayer?.playerController.player else { return }
-//        let duration = CMTimeGetSeconds(player.currentItem?.duration ?? CMTime.zero)
-//        let targetTime = Double(scrubberSlider.value) * duration
-//        
-//        player.seek(to: CMTime(seconds: targetTime, preferredTimescale: 1000)) { [weak self] _ in
-//            DispatchQueue.main.async {
-//                self?.isSeeking = false
-//                self?.scrubberSlider.tintColor = .clear
-//                self?.mediaPlayer?.play()
-//            }
-//        }
-//    }
-//
-//    @objc private func sliderValueChanged() {
-//        // Update progress bar to match slider position during scrubbing
-//        videoProgressBar.progress = scrubberSlider.value
-//    }
 }
 
 extension ReelsPlayerCollectionViewCell: AGVideoPlayerViewDelegate {
