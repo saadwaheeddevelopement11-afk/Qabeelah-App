@@ -140,6 +140,28 @@ class HomeViewController: QabeelaBaseViewController {
             self.navigationController?.pushViewController(vc, animated: true)
         }
     }
+    
+    //MARK: - Network Management
+//    override func onNetworkReconnect() {
+//        super.onNetworkReconnect()
+//        // Reload your data here
+//        loadVideos()
+//    }
+    
+    override func onNetworkDisconnected() {
+        super.onNetworkDisconnected()
+        // Pause operations
+    }
+    
+//    private func loadVideos() {
+//        guard canPerformNetworkOperation() else {
+//            return
+//        }
+//        
+//        // Use lower quality on cellular
+//        let quality = shouldLimitDataUsage() ? .low : .high
+//        // Your API call here
+//    }
 }
 
 extension UIButton {
