@@ -16,7 +16,7 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
             var sections = 0
             if profileData != nil { sections += 1 }
             if !reelsData.isEmpty { sections += 1 }
-            if !videosData.isEmpty { sections += 1 }
+            if !videosData.isEmpty || searchUsers.count > 1 { sections += 1 }
             return sections
         } else {
             // Category mode sections (reels + videos)
@@ -45,7 +45,7 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
             } else if (!reelsData.isEmpty && section == (profileData != nil ? 1 : 0)) {
                 return 1 // Reels section is always 1 row (contains collection view)
             } else {
-                return videosData.count
+                return videosData.count + max(searchUsers.count - 1, 0)
             }
         } else {
             // Category mode
@@ -64,41 +64,14 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
             if profileData != nil && indexPath.section == 0 {
                 // Profile cell
                 guard let cell = tableView.dequeueReusableCell(withIdentifier: "ProfileTableViewCell", for: indexPath) as? ProfileTableViewCell else {return UITableViewCell()}
-                // Configure profile cell...
-                cell.profileImg.sd_setImage(with: URL(string: profileData?.avatar ?? ""))
-                cell.profileNameTitle.text = profileData?.username
-                cell.followersLbl.text = "\(self.formatNumbers(profileData?.followers ?? 0)) Followers"
-                
-                if let userID = profileData?.id {
-                    // Retrieve the subscription list from UserDefaults
-                    let subscribedProfiles = getSubscriptionList()
-                    
-                    // Check if the user is in the subscription list
-                    if subscribedProfiles.contains(userID) {
-                        cell.followLbl.text = "Following" // User is subscribed
-                        cell.followLbl.textColor = .black
-                        cell.followContView.backgroundColor = .white
-                    } else {
-                        cell.followLbl.text = "Follow" // User is not subscribed
-                        cell.followLbl.textColor = .white
-                        cell.followContView.backgroundColor = .clear
-                    }
-                } else {
-                    cell.followLbl.text = "Follow" // Default fallback if userID is nil
-                    cell.followLbl.textColor = .white
-                    cell.followContView.backgroundColor = .clear
+                if let profile = profileData {
+                    configureProfileCell(cell, with: profile, profileIndex: 0, at: indexPath)
                 }
-                
-                if let userId = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int {
-                    cell.followContView.isHidden = userId == profileData?.id
-                }
-                cell.ProfileBtn.tag = indexPath.item
-                cell.ProfileBtn.addTarget(self, action: #selector(followBtnTapped(_:)), for: .touchUpInside)
                 return cell
             }
             
-            let isReelsSection = (!reelsData.isEmpty && indexPath.section == (profileData != nil ? 1 : 0))
-            
+            let reelsSectionIndex = (profileData != nil ? 1 : 0)
+            let isReelsSection = (!reelsData.isEmpty && indexPath.section == reelsSectionIndex)
             if isReelsSection {
                 // Reels cell
                 guard let cell = tableView.dequeueReusableCell(withIdentifier: "CustomTableViewCellForReels", for: indexPath) as? CustomTableViewCellForReels else {
@@ -135,14 +108,23 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
                 cell.configure(with: convertedReels)
                 cell.delegate = self
                 return cell
-            } else {
+            } else if let videosSectionIndex = videosSectionIndex(), indexPath.section == videosSectionIndex {
+                if let userIndex = additionalUserIndex(forRow: indexPath.row) {
+                    guard let cell = tableView.dequeueReusableCell(withIdentifier: "ProfileTableViewCell", for: indexPath) as? ProfileTableViewCell else {
+                        return UITableViewCell()
+                    }
+                    let profile = searchUsers[userIndex]
+                    configureProfileCell(cell, with: profile, profileIndex: userIndex, at: indexPath)
+                    return cell
+                }
+                
+                guard let videoIndex = videoIndexForRow(indexPath.row) else { return UITableViewCell() }
                 // Videos cell
                 guard let cell = tableView.dequeueReusableCell(withIdentifier: "HomeVideosCell", for: indexPath) as? HomeVideosCell else {
                     return UITableViewCell()
                 }
                 // Configure video cell...
-                guard indexPath.row < videosData.count else {return UITableViewCell()}
-                let video = videosData[indexPath.row]
+                let video = videosData[videoIndex]
                 cell.videoNameLbl.text = video.title
                 cell.videoInfoLbl.text = "  •  \(video.views ?? 0) views  •  \(self.timeAgo(from: video.time ?? 0))"
                 cell.videoDuration.text = formatDuration(video.duration ?? "")
@@ -153,9 +135,11 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
                 cell.profileImg?.sd_setImage(with: avatarUrl, placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
                 cell.nameLbl.text = video.username ?? ""
                 
-                cell.profileBtnTapped.tag = indexPath.item
+                cell.profileBtnTapped.tag = videoIndex
                 cell.profileBtnTapped.addTarget(self, action: #selector(goToProfileBtnTapped(_:)), for: .touchUpInside)
                 return cell
+            } else {
+                return UITableViewCell()
             }
         } else {
             // Category mode cells
@@ -234,15 +218,28 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
                     self.navigationController?.pushViewController(vc, animated: true)
                 }
             } else {
-                let isReelsSection = (!reelsData.isEmpty && indexPath.section == (profileData != nil ? 1 : 0))
+                let reelsSectionIndex = (profileData != nil ? 1 : 0)
+                let isReelsSection = (!reelsData.isEmpty && indexPath.section == reelsSectionIndex)
                 
                 if isReelsSection {
                     // Reels section is handled by the CustomTableViewCellForReels delegate
                     return
-                } else {
-                    // Videos section selected
-                    guard indexPath.row < videosData.count else { return }
-                    let video = videosData[indexPath.row]
+                }
+                
+                if let videosSectionIndex = videosSectionIndex(), indexPath.section == videosSectionIndex {
+                    if let userIndex = additionalUserIndex(forRow: indexPath.row) {
+                        let profile = searchUsers[userIndex]
+                        print("Profile Selected with Name: \(profile.username ?? "nil")")
+                        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ProfileViewController") as? ProfileViewController {
+                            vc.otherUserID = profile.id ?? 0
+                            vc.isOtherProfile = true
+                            self.navigationController?.pushViewController(vc, animated: true)
+                        }
+                        return
+                    }
+                    
+                    guard let videoIndex = videoIndexForRow(indexPath.row), videoIndex < videosData.count else { return }
+                    let video = videosData[videoIndex]
                     print("Video Selected at: \(indexPath.row) with name: \(video.title ?? "")")
                     
                     if let vc = self.storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
@@ -319,6 +316,14 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
         }
     }
     
+    func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+        guard isSearching else { return }
+        guard let videosSectionIndex = videosSectionIndex(), indexPath.section == videosSectionIndex else { return }
+        guard additionalUserIndex(forRow: indexPath.row) == nil else { return }
+        guard let videoIndex = videoIndexForRow(indexPath.row), videoIndex == videosData.count - 1 else { return }
+        loadNextSearchPageIfNeeded()
+    }
+    
 //    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 //        
 //        if !isSearching {
@@ -389,13 +394,51 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
 //    }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        if profileData != nil && indexPath.section == 0 && isSearching {
-            return 120
+        if isSearching {
+            if profileData != nil && indexPath.section == 0 {
+                return 120
+            }
+            if let videosSectionIndex = videosSectionIndex(),
+               indexPath.section == videosSectionIndex,
+               additionalUserIndex(forRow: indexPath.row) != nil {
+                return 120
+            }
         }
         return (view.bounds.height / 100) * 37
     }
     
-    // **Helper function to configure a video cell**
+    // MARK: - Helper Methods
+    
+    private func configureProfileCell(_ cell: ProfileTableViewCell, with profile: SearchProfile, profileIndex: Int, at indexPath: IndexPath) {
+        cell.selectionStyle = .none
+        let avatarURL = URL(string: profile.avatar ?? "")
+        cell.profileImg.sd_setImage(with: avatarURL, placeholderImage: UIImage(named: "profilePlaceholder"))
+        cell.profileNameTitle.text = profile.username
+        cell.followersLbl.text = "\(formatNumbers(profile.followers ?? 0)) Followers"
+        
+        let subscribedProfiles = getSubscriptionList()
+        if let userID = profile.id, subscribedProfiles.contains(userID) {
+            cell.followLbl.text = "Following"
+            cell.followLbl.textColor = .black
+            cell.followContView.backgroundColor = .white
+        } else {
+            cell.followLbl.text = "Follow"
+            cell.followLbl.textColor = .white
+            cell.followContView.backgroundColor = .clear
+        }
+        
+        if let currentUserId = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int,
+           let profileId = profile.id {
+            cell.followContView.isHidden = currentUserId == profileId
+        } else {
+            cell.followContView.isHidden = false
+        }
+        
+        cell.ProfileBtn.removeTarget(nil, action: nil, for: .touchUpInside)
+        cell.ProfileBtn.tag = profileIndex
+        cell.ProfileBtn.addTarget(self, action: #selector(followBtnTapped(_:)), for: .touchUpInside)
+    }
+    
     private func configureVideoCell(_ cell: HomeVideosCell, with video: Video) {
         cell.videoNameLbl.text = video.title
         cell.videoInfoLbl.text = "  •  \(video.views ?? 0) views  •  \(self.timeAgo(from: video.time ?? 0))"
@@ -406,29 +449,102 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
         cell.nameLbl.text = video.username
     }
     
+    private func videosSectionIndex() -> Int? {
+        var index = 0
+        if profileData != nil { index += 1 }
+        if !reelsData.isEmpty { index += 1 }
+        if !videosData.isEmpty || searchUsers.count > 1 {
+            return index
+        }
+        return nil
+    }
+    
+    private func rowIndexForUserIndex(_ userIndex: Int) -> Int? {
+        guard userIndex > 0 else {
+            return profileData != nil ? 0 : nil
+        }
+        let extraPosition = userIndex - 1
+        var insertionIndex = (extraPosition + 1) * searchPageLimit + extraPosition
+        let maxIndex = videosData.count + extraPosition
+        if insertionIndex > maxIndex {
+            insertionIndex = maxIndex
+        }
+        return insertionIndex
+    }
+    
+    private func additionalUserIndex(forRow row: Int) -> Int? {
+        guard searchUsers.count > 1 else { return nil }
+        for userIndex in 1..<searchUsers.count {
+            if let insertionIndex = rowIndexForUserIndex(userIndex), insertionIndex == row {
+                return userIndex
+            }
+        }
+        return nil
+    }
+    
+    private func additionalUserCountBeforeRow(_ row: Int) -> Int {
+        guard searchUsers.count > 1 else { return 0 }
+        var count = 0
+        for userIndex in 1..<searchUsers.count {
+            if let insertionIndex = rowIndexForUserIndex(userIndex), insertionIndex < row {
+                count += 1
+            }
+        }
+        return count
+    }
+    
+    private func videoIndexForRow(_ row: Int) -> Int? {
+        let userCountBefore = additionalUserCountBeforeRow(row)
+        let videoIndex = row - userCountBefore
+        guard videoIndex >= 0, videoIndex < videosData.count else { return nil }
+        return videoIndex
+    }
+    
+    private func indexPathForUserIndex(_ userIndex: Int) -> IndexPath? {
+        if userIndex == 0 {
+            guard profileData != nil else { return nil }
+            return IndexPath(row: 0, section: 0)
+        }
+        guard let row = rowIndexForUserIndex(userIndex),
+              let videosSectionIndex = videosSectionIndex() else { return nil }
+        return IndexPath(row: row, section: videosSectionIndex)
+    }
+    
     @objc func followBtnTapped(_ sender: UIButton) {
         print("Follow Button tapped at \(sender.tag)")
                 
         // Disable the button to prevent multiple clicks
         sender.isUserInteractionEnabled = false
         
-        // Update the cell directly
-        if let cell = searchTblView.cellForRow(at: IndexPath(item: sender.tag, section: 0)) as? ProfileTableViewCell {
-            
-            self.animateFollowView(label: cell.followLbl)
-            if cell.followLbl.text == "Follow" {
-                cell.followLbl.text = "Following"
-                cell.followLbl.textColor = .black
-                cell.followContView.backgroundColor = .white
-            } else {
-                cell.followLbl.text = "Follow"
-                cell.followLbl.textColor = .white
-                cell.followContView.backgroundColor = .clear
-            }
+        let profileIndex = sender.tag
+        guard profileIndex >= 0, profileIndex < searchUsers.count else {
+            sender.isUserInteractionEnabled = true
+            return
+        }
+        
+        guard let indexPath = indexPathForUserIndex(profileIndex),
+              let cell = searchTblView.cellForRow(at: indexPath) as? ProfileTableViewCell else {
+            sender.isUserInteractionEnabled = true
+            return
+        }
+        
+        self.animateFollowView(label: cell.followLbl)
+        if cell.followLbl.text == "Follow" {
+            cell.followLbl.text = "Following"
+            cell.followLbl.textColor = .black
+            cell.followContView.backgroundColor = .white
+        } else {
+            cell.followLbl.text = "Follow"
+            cell.followLbl.textColor = .white
+            cell.followContView.backgroundColor = .clear
         }
         
         // Construct API URL
-        guard let userID = profileData?.id else { return }
+        let profile = searchUsers[profileIndex]
+        guard let userID = profile.id else {
+            sender.isUserInteractionEnabled = true
+            return
+        }
         let urlString = Constants().kBaseURL1 + Constants().subscribeProfile + "?user_id=\(userID)"
         
         // Call API
@@ -451,10 +567,10 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
                 DispatchQueue.main.async {
                     if action == "subscribed" {
                         // User subscribed successfully
-                        self.updateFollowButton(index: sender.tag, labelText: "Following")
+                        self.updateFollowButton(index: profileIndex, labelText: "Following")
                     } else if action == "unsubscribed" {
                         // User unsubscribed successfully
-                        self.updateFollowButton(index: sender.tag, labelText: "Follow")
+                        self.updateFollowButton(index: profileIndex, labelText: "Follow")
                     } else {
                         print("Unexpected response")
                     }
@@ -467,7 +583,7 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
             } else {
                 DispatchQueue.main.async {
                     print("Failed to parse response")
-                    sender.isEnabled = true
+                    sender.isUserInteractionEnabled = true
                 }
             }
         }
@@ -475,16 +591,21 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
     
     /// Updates the follow label text
     private func updateFollowButton(index: Int, labelText: String) {
+        guard let indexPath = indexPathForUserIndex(index),
+              let cell = searchTblView.cellForRow(at: indexPath) as? ProfileTableViewCell else { return }
+        cell.followLbl.text = labelText
+        if labelText == "Follow" {
+            cell.followLbl.textColor = .white
+            cell.followContView.backgroundColor = .clear
+        } else {
+            cell.followLbl.textColor = .black
+            cell.followContView.backgroundColor = .white
+        }
         
-        if let cell = searchTblView.cellForRow(at: IndexPath(item: index, section: 0)) as? ProfileTableViewCell {
-            cell.followLbl.text = labelText
-            if labelText == "Follow" {
-                cell.followLbl.textColor = .white
-                cell.followContView.backgroundColor = .clear
-            } else {
-                cell.followLbl.textColor = .black
-                cell.followContView.backgroundColor = .white
-            }
+        if index < searchUsers.count,
+           let currentUserId = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int,
+           let profileId = searchUsers[index].id {
+            cell.followContView.isHidden = currentUserId == profileId
         }
     }
 }

@@ -13,7 +13,11 @@ extension HomeViewController {
         let dispatchGroup = DispatchGroup()
         dispatchGroup.enter()
         
-        let urlString = Constants().kBaseURL + "/home_videos?page=\(currentPage)&limit=10"
+        guard let urlString = buildHomeVideosURL(page: currentPage, limit: 10) else {
+            dispatchGroup.leave()
+            return
+        }
+        
         getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
             print(response)
             self.isLoadingVideos = false
@@ -96,7 +100,11 @@ extension HomeViewController {
         isFetchingMore = true
         print("Fetching page: \(page)") // Debugging log
         
-        let urlString = Constants().kBaseURL + "/home_videos?page=\(page)&limit=10"
+        guard let urlString = buildHomeVideosURL(page: page, limit: 10) else {
+            self.isFetchingMore = false
+            self.isLoadingVideos = false
+            return
+        }
         
         getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
             DispatchQueue.main.async {

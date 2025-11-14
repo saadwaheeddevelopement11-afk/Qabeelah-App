@@ -162,38 +162,146 @@ extension SearchViewController {
 //        }
 //    }
     
-    func search(query: String) {
+    func search(query: String, page: Int, isLoadMore: Bool) {
+        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
         
-        let stringUrl = Constants().kBaseURL + "/search_new?my_query=\(query)"
-        Loader.shared.showLoader(on: self.view)
-        getApiResponseWithString(api: stringUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+        guard !trimmedQuery.isEmpty else {
+            DispatchQueue.main.async {
+                Loader.shared.hideLoader()
+                self.noVideosLbl.isHidden = true
+                self.searchTblView.reloadData()
+            }
+            return
+        }
+        
+        lastSearchQuery = trimmedQuery
+        
+        guard !isFetchingSearch else { return }
+        isFetchingSearch = true
+        
+        if !isLoadMore {
+            Loader.shared.showLoader(on: self.view)
+            profileData = nil
+            reelsData.removeAll()
+            videosData.removeAll()
+            searchUsers.removeAll()
+        }
+        
+        guard var components = URLComponents(string: Constants().kBaseURL + "/search_new_2") else {
             Loader.shared.hideLoader()
+            isFetchingSearch = false
+            return
+        }
+        
+        components.queryItems = [
+            URLQueryItem(name: "my_query", value: trimmedQuery),
+            URLQueryItem(name: "page", value: "\(page)"),
+            URLQueryItem(name: "limit", value: "\(searchPageLimit)")
+        ]
+        
+        guard let requestUrl = components.url?.absoluteString else {
+            Loader.shared.hideLoader()
+            isFetchingSearch = false
+            return
+        }
+        
+        getApiResponseWithString(api: requestUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+            
+            defer {
+                self.isFetchingSearch = false
+            }
+            
+            if !isLoadMore {
+                Loader.shared.hideLoader()
+            }
+            
             do {
-                let sectionData = try JSONDecoder().decode([SectionData].self, from: response)
-                for section in sectionData {
-                    if let profile = section.profile?.first {
-                        self.profileData = profile
-                    }
-                    if section.isMood {
-                        self.reelsData.append(contentsOf: section.listVid ?? [])
+                let decoder = JSONDecoder()
+                decoder.keyDecodingStrategy = .convertFromSnakeCase
+                let apiResponse = try decoder.decode(SearchAPIResponse.self, from: response)
+                
+                if !isLoadMore {
+                    self.profileData = nil
+                    self.reelsData.removeAll()
+                    self.videosData.removeAll()
+                    self.searchUsers.removeAll()
+                }
+                
+                if let users = apiResponse.users, !users.isEmpty {
+                    let mappedUsers = users.map { SearchProfile(user: $0) }
+                    if !isLoadMore {
+                        self.searchUsers = mappedUsers
                     } else {
-                        self.videosData.append(contentsOf: section.listVid ?? [])
+                        for profile in mappedUsers {
+                            guard let profileId = profile.id else {
+                                if !self.searchUsers.contains(where: { $0.username == profile.username }) {
+                                    self.searchUsers.append(profile)
+                                }
+                                continue
+                            }
+                            if !self.searchUsers.contains(where: { $0.id == profileId }) {
+                                self.searchUsers.append(profile)
+                            }
+                        }
+                    }
+                } else if !isLoadMore {
+                    self.searchUsers.removeAll()
+                }
+                
+                if let profileFromResponse = apiResponse.profile, !isLoadMore {
+                    if !self.searchUsers.contains(where: { $0.id == profileFromResponse.id }) {
+                        self.searchUsers.insert(profileFromResponse, at: 0)
                     }
                 }
                 
-                DispatchQueue.main.async {
-                    if self.videosData.isEmpty && self.reelsData.isEmpty && self.profileData == nil {
-                        self.noVideosLbl.isHidden = false
-                    } else {
-                        self.noVideosLbl.isHidden = true
+                if self.profileData == nil || !isLoadMore {
+                    self.profileData = self.searchUsers.first
+                }
+                
+                if let results = apiResponse.results {
+                    for section in results {
+                        if section.isMood {
+                            self.reelsData.append(contentsOf: section.listVid ?? [])
+                        } else {
+                            self.videosData.append(contentsOf: section.listVid ?? [])
+                        }
                     }
-                    self.noVideosLbl.text = "No search results found"
+                }
+                
+                let currentPage = apiResponse.pagination?.page ?? page
+                let userPages = apiResponse.pagination?.userPages ?? currentPage
+                let videoPages = apiResponse.pagination?.videoPages ?? currentPage
+                self.searchCurrentPage = currentPage
+                let calculatedTotalPages = max(userPages, videoPages)
+                self.searchTotalPages = max(calculatedTotalPages, 1)
+                
+                DispatchQueue.main.async {
+                    let hasResults = !self.videosData.isEmpty || !self.reelsData.isEmpty || !self.searchUsers.isEmpty || self.profileData != nil
+                    self.noVideosLbl.isHidden = hasResults
+                    self.noVideosLbl.text = hasResults ? "" : "No search results found"
                     self.searchTblView.reloadData()
                 }
             } catch {
                 self.handleDecodingError(error)
+                DispatchQueue.main.async {
+                    if self.videosData.isEmpty && self.reelsData.isEmpty && self.profileData == nil {
+                        self.noVideosLbl.isHidden = false
+                        self.noVideosLbl.text = "No search results found"
+                    }
+                    self.searchTblView.reloadData()
+                }
             }
         }
+    }
+    
+    func loadNextSearchPageIfNeeded() {
+        guard isSearching,
+              !lastSearchQuery.isEmpty,
+              !isFetchingSearch,
+              searchCurrentPage < searchTotalPages else { return }
+        
+        let nextPage = searchCurrentPage + 1
+        search(query: lastSearchQuery, page: nextPage, isLoadMore: true)
     }
     
     //Button to go to the Profile
@@ -207,5 +315,64 @@ extension SearchViewController {
             vc.isOtherProfile = true
             self.navigationController?.pushViewController(vc, animated: true)
         }
+    }
+}
+
+struct SearchAPIResponse: Codable {
+    let status: Bool?
+    let message: String?
+    let searchQuery: String?
+    let pagination: SearchPaginationMetadata?
+    let profile: SearchProfile?
+    let users: [SearchUser]?
+    let results: [SectionData]?
+}
+
+struct SearchPaginationMetadata: Codable {
+    let page: Int?
+    let limit: Int?
+    let userTotal: Int?
+    let userPages: Int?
+    let videoTotal: Int?
+    let videoPages: Int?
+}
+
+struct SearchUser: Codable {
+    let id: Int?
+    let username: String?
+    let channelName: String?
+    let email: String?
+    let phone: String?
+    let avatar: String?
+}
+
+extension SearchProfile {
+    init(user: SearchUser) {
+        let phoneValue: Int?
+        if let phone = user.phone, let phoneInt = Int(phone) {
+            phoneValue = phoneInt
+        } else {
+            phoneValue = nil
+        }
+        
+        self.init(
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            gender: nil,
+            isPassword: nil,
+            firstName: nil,
+            lastName: nil,
+            age: nil,
+            phone: phoneValue,
+            channelName: user.channelName,
+            avatar: user.avatar,
+            cover: nil,
+            likes: nil,
+            dislikes: nil,
+            commentsCount: nil,
+            views: nil,
+            followers: 0
+        )
     }
 }

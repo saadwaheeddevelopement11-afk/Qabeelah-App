@@ -50,6 +50,7 @@ extension VideoPlayerViewController {
         
         if let videoID = selectedVideo?.videoID {
             saveWatchedDuration(videoID: videoID, duration: 0)
+            saveWatchHistoryDuration(videoID: videoID, duration: 0)
         }
         
         // Show next video UI

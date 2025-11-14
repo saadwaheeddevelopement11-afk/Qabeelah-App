@@ -140,7 +140,7 @@ class WatchHistoryViewController: QabeelaBaseViewController {
         }
     }
     
-    func getVideoByVideoId(videoId: Int) {
+    func getVideoByVideoId(videoId: Int, resumeDuration: Double = 0) {
         
         Loader.shared.showLoader(on: self.view)
         let apiUrl = Constants().kBaseURL + "/videos?video_id=\(videoId)"
@@ -161,7 +161,14 @@ class WatchHistoryViewController: QabeelaBaseViewController {
                 }
             } else {
                 if let videoPlayerVC = self.storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
-                    videoPlayerVC.selectedVideo = self.videos.first
+                    if var selectedVideo = self.videos.first {
+                        if resumeDuration > 0 {
+                            selectedVideo.watchedDuration = resumeDuration
+                        }
+                        videoPlayerVC.selectedVideo = selectedVideo
+                    } else {
+                        videoPlayerVC.selectedVideo = self.videos.first
+                    }
                     self.navigationController?.pushViewController(videoPlayerVC, animated: true)
                     guard let storedVC = storedPlayerVC else {
                         return
@@ -231,7 +238,9 @@ extension WatchHistoryViewController: UITableViewDelegate, UITableViewDataSource
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         print("indexpath: \(indexPath.row)")
-        self.getVideoByVideoId(videoId: watchedVideos[indexPath.row].videoID ?? 0)
+        let historyRecord = watchedVideos[indexPath.row]
+        let resumeDuration = historyRecord.watchedDuration
+        self.getVideoByVideoId(videoId: historyRecord.videoID ?? 0, resumeDuration: resumeDuration)
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {

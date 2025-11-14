@@ -26,6 +26,7 @@ extension HomeViewController {
         let nib = UINib(nibName: "HomeVideosCell", bundle: .main)
         videosTblView.register(nib, forCellReuseIdentifier: "HomeVideosCell")
         videosTblView.register(UINib(nibName: "CustomTableViewCellForReels", bundle: .main), forCellReuseIdentifier: "CustomTableViewCellForReels")
+        videosTblView.register(ContinueWatchingTableViewCell.self, forCellReuseIdentifier: ContinueWatchingTableViewCell.reuseIdentifier)
         
         //controller to refresh data
         refreshControl.addTarget(self, action: #selector(self.refresh(_:)), for: .valueChanged)
@@ -80,5 +81,65 @@ extension HomeViewController: ReelSelectionDelegate {
             vc.currentPlayingIndex = IndexPath(item: 0, section: 0)  // Update index since it's now first
             self.navigationController?.pushViewController(vc, animated: true)
         }
+    }
+}
+
+extension HomeViewController: ContinueWatchingTableViewCellDelegate {
+    
+    func continueWatchingCell(_ cell: ContinueWatchingTableViewCell, didSelect item: ContinueWatchingItem) {
+        openContinueWatchingItem(item)
+    }
+    
+    func continueWatchingCellDidTapSeeAll(_ cell: ContinueWatchingTableViewCell) {
+        guard let vc = storyboard?.instantiateViewController(withIdentifier: "WatchHistoryViewController") as? WatchHistoryViewController else { return }
+        navigationController?.pushViewController(vc, animated: true)
+    }
+    
+    private func openContinueWatchingItem(_ item: ContinueWatchingItem) {
+        Loader.shared.showLoader(on: view)
+        let apiUrl = Constants().kBaseURL + "/videos?video_id=\(item.videoID)"
+        
+        getApiResponseWithString(api: apiUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { [weak self] response in
+            guard let self else { return }
+            Loader.shared.hideLoader()
+            let fetchedVideos = self.parseJSON(data: response)
+            if let selectedVideo = fetchedVideos.first {
+                DispatchQueue.main.async {
+                    self.pushVideoPlayer(with: selectedVideo, resumeFrom: item.watchedDuration)
+                }
+            } else {
+                DispatchQueue.main.async {
+                    let fallbackVideo = self.buildVideo(from: item)
+                    self.pushVideoPlayer(with: fallbackVideo, resumeFrom: item.watchedDuration)
+                }
+            }
+        }
+    }
+    
+    private func pushVideoPlayer(with video: Video, resumeFrom duration: Double) {
+        guard let vc = storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController else { return }
+        var videoToPlay = video
+        videoToPlay.watchedDuration = duration
+        vc.selectedVideo = videoToPlay
+        navigationController?.pushViewController(vc, animated: true)
+        
+        guard let storedVC = storedPlayerVC else { return }
+        if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
+            pipController.stopPictureInPicture()
+        }
+    }
+    
+    private func buildVideo(from item: ContinueWatchingItem) -> Video {
+        var video = Video()
+        video.videoID = item.videoID
+        video.userID = item.userID
+        video.title = item.title
+        video.thumbnail = item.thumbnailURL
+        video.videoLocation = item.videoLocation
+        video.duration = item.duration
+        video.username = item.username
+        video.avatar = item.avatarURL
+        video.watchedDuration = item.watchedDuration
+        return video
     }
 }

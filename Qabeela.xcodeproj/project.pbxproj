@@ -25,6 +25,9 @@
 		5228ECA52D117C5900CADB5E /* SelectCategoriesVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5228ECA42D117C5900CADB5E /* SelectCategoriesVC.swift */; };
 		5228ECA82D117CF600CADB5E /* CategoriesSelectionTblVCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5228ECA62D117CF600CADB5E /* CategoriesSelectionTblVCell.swift */; };
 		5228ECA92D117CF600CADB5E /* CategoriesSelectionTblVCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5228ECA72D117CF600CADB5E /* CategoriesSelectionTblVCell.xib */; };
+		522DF23E2EC6E97900D62EFF /* ContinueWatchingTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522DF23D2EC6E97900D62EFF /* ContinueWatchingTableViewCell.swift */; };
+		522DF23F2EC6E97900D62EFF /* ContinueWatchingCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522DF23C2EC6E97900D62EFF /* ContinueWatchingCollectionViewCell.swift */; };
+		522DF2412EC6EF9C00D62EFF /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 522DF2402EC6EF9C00D62EFF /* StoreKit.framework */; };
 		523474182C5CA06C0075AA84 /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 523474172C5CA06C0075AA84 /* NetworkMonitor.swift */; };
 		523474272C60CD320075AA84 /* ReportVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 523474262C60CD320075AA84 /* ReportVC.swift */; };
 		5234742F2C60D1EE0075AA84 /* ReportTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5234742D2C60D1EE0075AA84 /* ReportTableViewCell.swift */; };
@@ -217,6 +220,9 @@
 		5228ECA42D117C5900CADB5E /* SelectCategoriesVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectCategoriesVC.swift; sourceTree = "<group>"; };
 		5228ECA62D117CF600CADB5E /* CategoriesSelectionTblVCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesSelectionTblVCell.swift; sourceTree = "<group>"; };
 		5228ECA72D117CF600CADB5E /* CategoriesSelectionTblVCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CategoriesSelectionTblVCell.xib; sourceTree = "<group>"; };
+		522DF23C2EC6E97900D62EFF /* ContinueWatchingCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContinueWatchingCollectionViewCell.swift; sourceTree = "<group>"; };
+		522DF23D2EC6E97900D62EFF /* ContinueWatchingTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContinueWatchingTableViewCell.swift; sourceTree = "<group>"; };
+		522DF2402EC6EF9C00D62EFF /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		523474172C5CA06C0075AA84 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
 		523474262C60CD320075AA84 /* ReportVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportVC.swift; sourceTree = "<group>"; };
 		5234742D2C60D1EE0075AA84 /* ReportTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportTableViewCell.swift; sourceTree = "<group>"; };
@@ -405,6 +411,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				53547BF718571D56FC7BCA5E /* Pods_Qabeela.framework in Frameworks */,
+				522DF2412EC6EF9C00D62EFF /* StoreKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -414,6 +421,7 @@
 		4A04456ED62BBC479D8DEF30 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				522DF2402EC6EF9C00D62EFF /* StoreKit.framework */,
 				F5B691AD7B8224CC4B51EEDB /* Pods_Qabeela.framework */,
 			);
 			name = Frameworks;
@@ -438,6 +446,8 @@
 		52044DE72C3A5439006D869C /* View */ = {
 			isa = PBXGroup;
 			children = (
+				522DF23C2EC6E97900D62EFF /* ContinueWatchingCollectionViewCell.swift */,
+				522DF23D2EC6E97900D62EFF /* ContinueWatchingTableViewCell.swift */,
 				52CC60122C3410E900DC59A0 /* HomeViewController.swift */,
 			);
 			path = View;
@@ -1807,6 +1817,8 @@
 				52B064882D001AB700C1878E /* CategoriesAndVisibilityCell.swift in Sources */,
 				52B564BE2CEF19A000E32F49 /* GetTopViewController.swift in Sources */,
 				520BF83C2C4A647600673AA6 /* VideoStats.swift in Sources */,
+				522DF23E2EC6E97900D62EFF /* ContinueWatchingTableViewCell.swift in Sources */,
+				522DF23F2EC6E97900D62EFF /* ContinueWatchingCollectionViewCell.swift in Sources */,
 				52F23B9C2C4E8D610085F2EF /* SignUpTextFieldDelagateExtension.swift in Sources */,
 				529510742D3A681F00921444 /* ChangePasswordVC.swift in Sources */,
 				52C47F7E2C3670C000C6E8CD /* NetworkManager.swift in Sources */,
@@ -2070,7 +2082,7 @@
 				CODE_SIGN_ENTITLEMENTS = Qabeela/Qabeela.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -2090,7 +2102,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.digiCarriage.qabeela;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2115,7 +2127,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -2136,7 +2148,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.digiCarriage.qabeela;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

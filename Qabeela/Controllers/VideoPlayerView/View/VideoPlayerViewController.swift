@@ -362,10 +362,16 @@ class VideoPlayerViewController: QabeelaBaseViewController {
     func saveWatchedDuration(videoID: Int, duration: Double) {
         let realm = try! Realm()
         try! realm.write {
-            let progress = ContinueWatching()
-            progress.videoID = videoID
-            progress.watchedDuration = duration
-            realm.add(progress, update: .modified)
+            if duration <= 0 {
+                if let progress = realm.object(ofType: ContinueWatching.self, forPrimaryKey: videoID) {
+                    realm.delete(progress)
+                }
+            } else {
+                let progress = ContinueWatching()
+                progress.videoID = videoID
+                progress.watchedDuration = duration
+                realm.add(progress, update: .modified)
+            }
         }
     }
     

@@ -18,6 +18,9 @@ class HomeViewController: QabeelaBaseViewController {
     var paginatedReels: PaginatedReels?
     var userProfile = [UserProfile]()
     
+    var continueWatchingItems: [ContinueWatchingItem] = []
+    let continueWatchingPreferredRow = 4
+    
     var isLoadingVideos = true
     var isLoadingReels = true
     
@@ -34,6 +37,8 @@ class HomeViewController: QabeelaBaseViewController {
         
         //setup tableViews and gestures
         setup()
+        
+        fetchContinueWatchingVideos()
         
         //load videos and reels
         self.loadData()
@@ -86,6 +91,8 @@ class HomeViewController: QabeelaBaseViewController {
         
         self.tabBarController?.tabBar.isHidden = false
         
+        fetchContinueWatchingVideos()
+        
         loadVideosWatchDurations(videos: videos) { [weak self] updatedVideos in
             DispatchQueue.main.async {
                 self?.videos = updatedVideos
@@ -97,6 +104,98 @@ class HomeViewController: QabeelaBaseViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         self.tabBarController?.tabBar.isHidden = false
+    }
+    
+    func fetchContinueWatchingVideos() {
+        do {
+            let realm = try Realm()
+            let results = realm.objects(VideoHistoryObject.self)
+                .filter("videoType != 0 && watchedDuration > 0")
+                .sorted(byKeyPath: "date", ascending: false)
+            
+            continueWatchingItems = results.compactMap { history in
+                guard let videoID = history.videoID else { return nil }
+                let totalSeconds = totalSecondsFromDuration(history.duration)
+                let safeTotal = max(totalSeconds ?? 0, history.watchedDuration)
+                let progress: Float
+                if safeTotal > 0 {
+                    progress = Float(min(history.watchedDuration / safeTotal, 1.0))
+                } else {
+                    progress = 0
+                }
+                let resumeText = "Continue watching from \(formatTime(seconds: Int(history.watchedDuration)))"
+                
+                return ContinueWatchingItem(
+                    videoID: videoID,
+                    userID: history.userID,
+                    title: history.title ?? "Untitled",
+                    thumbnailURL: history.thumbnail,
+                    videoLocation: history.videoLocation,
+                    duration: history.duration,
+                    watchedDuration: history.watchedDuration,
+                    username: history.username,
+                    avatarURL: history.avatar,
+                    resumeFromText: resumeText,
+                    progress: progress
+                )
+            }
+        } catch {
+            print("Failed to load continue watching videos: \(error.localizedDescription)")
+            continueWatchingItems = []
+        }
+        
+        DispatchQueue.main.async {
+            self.videosTblView.reloadData()
+        }
+    }
+    
+    private func continueWatchingHideIDsValue() -> String? {
+        let ids = Set(continueWatchingItems.map { $0.videoID }.filter { $0 > 0 })
+        guard !ids.isEmpty else { return nil }
+        let sortedIds = ids.sorted()
+        return sortedIds.map { String($0) }.joined(separator: ", ")
+    }
+    
+    func buildHomeVideosURL(page: Int, limit: Int) -> String? {
+        guard var components = URLComponents(string: Constants().kBaseURL + "/home_videos") else {
+            return nil
+        }
+        
+        var queryItems: [URLQueryItem] = [
+            URLQueryItem(name: "page", value: "\(page)"),
+            URLQueryItem(name: "limit", value: "\(limit)")
+        ]
+        
+        if let hideIDsValue = continueWatchingHideIDsValue() {
+            queryItems.append(URLQueryItem(name: "hide_ids", value: hideIDsValue))
+        }
+        
+        components.queryItems = queryItems
+        return components.url?.absoluteString
+    }
+    
+    private func totalSecondsFromDuration(_ duration: String?) -> Double? {
+        guard let duration = duration, !duration.isEmpty else { return nil }
+        
+        let components = duration.split(separator: ":").map { Double($0) ?? 0 }
+        switch components.count {
+        case 3:
+            let hours = components[0]
+            let minutes = components[1]
+            let seconds = components[2]
+            return (hours * 3600) + (minutes * 60) + seconds
+        case 2:
+            let minutes = components[0]
+            let seconds = components[1]
+            return (minutes * 60) + seconds
+        case 1:
+            return components.first
+        default:
+            if let numeric = Double(duration) {
+                return numeric
+            }
+            return nil
+        }
     }
     
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
@@ -205,4 +304,18 @@ extension UIButton {
     func hideBadge() {
         badgeLabel?.isHidden = true
     }
+}
+
+struct ContinueWatchingItem {
+    let videoID: Int
+    let userID: Int?
+    let title: String
+    let thumbnailURL: String?
+    let videoLocation: String?
+    let duration: String?
+    let watchedDuration: Double
+    let username: String?
+    let avatarURL: String?
+    let resumeFromText: String
+    let progress: Float
 }

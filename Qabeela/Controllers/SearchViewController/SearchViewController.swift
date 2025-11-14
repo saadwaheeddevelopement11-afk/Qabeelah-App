@@ -23,6 +23,13 @@ class SearchViewController: QabeelaBaseViewController {
     var profileData: SearchProfile?
     var reelsData: [SearchVideos] = []
     var videosData: [SearchVideos] = []
+    var searchUsers: [SearchProfile] = []
+    
+    var searchCurrentPage = 1
+    var searchTotalPages = 1
+    var isFetchingSearch = false
+    let searchPageLimit = 10
+    var lastSearchQuery: String = ""
     
     var areCategoriesLoaded = false // Flag to indicate if categories are loaded
     var selectedIndex = 0 // Currently selected category index
@@ -62,13 +69,19 @@ class SearchViewController: QabeelaBaseViewController {
         profileData = nil
         reelsData.removeAll()
         videosData.removeAll()
+        searchUsers.removeAll()
         
         searchWorkItem?.cancel() // Cancel any ongoing task
 
         let query = textField.text ?? ""
+        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        lastSearchQuery = trimmedQuery
+        searchCurrentPage = 1
+        searchTotalPages = 1
 
         let workItem = DispatchWorkItem { [weak self] in
-            self?.search(query: query)
+            self?.search(query: trimmedQuery, page: 1, isLoadMore: false)
         }
 
         searchWorkItem = workItem
@@ -88,11 +101,16 @@ class SearchViewController: QabeelaBaseViewController {
         noVideosLbl.isHidden = true
         horizontalColvHeight.constant = 50
         searchTextField.text = ""
+        searchCurrentPage = 1
+        searchTotalPages = 1
+        isFetchingSearch = false
+        lastSearchQuery = ""
         
         // Clear search data
         profileData = nil
         reelsData.removeAll()
         videosData.removeAll()
+        searchUsers.removeAll()
         
         // Reload the currently selected category
         if !allCategories.isEmpty {
