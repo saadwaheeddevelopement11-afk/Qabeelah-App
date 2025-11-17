@@ -175,7 +175,18 @@ extension CommentsVC: UITableViewDelegate, UITableViewDataSource {
     
     // MARK: - UITableViewDelegate
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return UITableView.automaticDimension // Adjust based on your needs
+        return UITableView.automaticDimension
+    }
+    
+    func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+        // Add fade-in animation for cells appearing
+        cell.alpha = 0
+        cell.transform = CGAffineTransform(translationX: 0, y: 20)
+        
+        UIView.animate(withDuration: 0.3, delay: 0, options: [.curveEaseOut], animations: {
+            cell.alpha = 1
+            cell.transform = .identity
+        }, completion: nil)
     }
     
     func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
@@ -183,10 +194,14 @@ extension CommentsVC: UITableViewDelegate, UITableViewDataSource {
         guard canDelete(item: item) else { return nil }
         
         let deleteAction = UIContextualAction(style: .destructive, title: "Delete") { [weak self] _, _, completion in
-            self?.presentDeletionActionSheet(for: indexPath.row)
+            // Delay alert presentation to ensure swipe action completes first
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                self?.presentDeletionActionSheet(for: indexPath.row)
+            }
             completion(true)
         }
         deleteAction.backgroundColor = .systemRed
+        deleteAction.image = UIImage(systemName: "trash")
         return UISwipeActionsConfiguration(actions: [deleteAction])
     }
 }

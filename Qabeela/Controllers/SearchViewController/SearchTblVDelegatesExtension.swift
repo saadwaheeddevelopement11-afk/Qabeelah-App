@@ -408,7 +408,6 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
     }
     
     // MARK: - Helper Methods
-    
     private func configureProfileCell(_ cell: ProfileTableViewCell, with profile: SearchProfile, profileIndex: Int, at indexPath: IndexPath) {
         cell.selectionStyle = .none
         let avatarURL = URL(string: profile.avatar ?? "")

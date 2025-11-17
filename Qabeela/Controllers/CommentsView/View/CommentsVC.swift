@@ -12,7 +12,7 @@ protocol CommentsVCDelegate {
     func didSentComment(commentCount: Int, videoID: Int)
 }
 
-class CommentsVC: QabeelaBaseViewController {
+class CommentsVC: QabeelaBaseViewController, UIGestureRecognizerDelegate {
     
     @IBOutlet weak var popupContView: UIView!
     @IBOutlet weak var commentsTbl: UITableView!
@@ -154,33 +154,6 @@ class CommentsVC: QabeelaBaseViewController {
                     self.showToast(message: message)
                 }
                 
-                // Correct usage of DispatchQueue.main.async
-//                DispatchQueue.main.async {
-//                    // Find current index dynamically
-//                    guard let index = self.commentItems.firstIndex(where: { item in
-//                        switch item.type {
-//                        case .comment(let comment):
-//                            return comment.localId == tempCommentsId
-//                        case .reply:
-//                            return false
-//                        }
-//                    }) else {
-//                        self.commentsTbl.reloadData()
-//                        self.totalComments.text = self.formatNumbers(self.commentItems.count)
-//                        self.showToast(message: message)
-//                        return
-//                    }
-//                    
-//                    // Perform data source and UI updates together
-//                    self.commentsTbl.performBatchUpdates({
-//                        self.commentItems.remove(at: index)
-//                        self.commentsTbl.deleteRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
-//                    }, completion: { _ in
-//                        self.totalComments.text = self.formatNumbers(self.commentItems.count)
-//                    })
-//                    
-//                    self.showToast(message: message)
-//                }
                 return
             }
             
@@ -189,9 +162,43 @@ class CommentsVC: QabeelaBaseViewController {
                 let newComments = try decoder.decode([Comment].self, from: commentsData)
                 
                 DispatchQueue.main.async {
-                    self.comments = newComments
-                    self.commentsTbl.reloadData()
+                    // Update the specific comment/reply that was just posted
+                    if let updatedComment = newComments.first(where: { $0.localId == tempCommentsId || ($0.text == self.commentItems[atIndexPath.row].comment.text && $0.userId == self.commentItems[atIndexPath.row].comment.userId) }) {
+                        // Update in comments array
+                        if let index = self.comments.firstIndex(where: { $0.localId == tempCommentsId }) {
+                            self.comments[index] = updatedComment
+                        } else {
+                            self.comments = newComments
+                        }
+                        
+                        // Update commentItems
+                        if atIndexPath.row < self.commentItems.count {
+                            if self.commentItems[atIndexPath.row].type == .comment {
+                                self.commentItems[atIndexPath.row].comment = updatedComment
+                            } else if let reply = self.commentItems[atIndexPath.row].reply,
+                                      let updatedReply = updatedComment.replies?.first(where: { $0.localId == reply.localId }) {
+                                self.commentItems[atIndexPath.row].reply = updatedReply
+                            }
+                            
+                            // Animate the update
+                            self.commentsTbl.performBatchUpdates({
+                                self.commentsTbl.reloadRows(at: [atIndexPath], with: .fade)
+                            }, completion: nil)
+                        } else {
+                            // Fallback to full reload if index is out of bounds
+                            self.comments = newComments
+                            self.flattenComments(comments: self.comments)
+                            self.commentsTbl.reloadData()
+                        }
+                    } else {
+                        // If we can't find the specific comment, do a full refresh
+                        self.comments = newComments
+                        self.flattenComments(comments: self.comments)
+                        self.commentsTbl.reloadData()
+                    }
+                    
                     self.totalComments.text = self.formatNumbers(self.comments.count)
+                    self.noCommentsLbl.isHidden = !self.comments.isEmpty
                 }
                 
                 // Reset state
@@ -210,141 +217,13 @@ class CommentsVC: QabeelaBaseViewController {
         }
     }
     
-//    func parseCommentsAPIResponse(jsonData: Data, atIndexPath: IndexPath, tempCommentsId: Int, videoId: Int) {
-//        do {
-//            let decoder = JSONDecoder()
-//            decoder.keyDecodingStrategy = .convertFromSnakeCase
-//            
-//            // Decode the top-level response
-//            let topLevelResponse = try JSONSerialization.jsonObject(with: jsonData, options: []) as? [String: Any]
-//            
-//            // Check if the comment is abusive
-//            if let isAbusive = topLevelResponse?["abusive"] as? Bool, isAbusive {
-//                // Remove the temporary comment from the data source
-//                self.commentItems.removeAll { $0.localId == tempCommentsId }
-//                
-//                // Update the table view on the main thread
-//                DispatchQueue.main.async {
-//                    // Assuming 'comments' is your data source array
-////                    self.commentsTbl.reloadData()
-//                    self.commentsTbl.beginUpdates()
-//                    self.commentItems.remove(at: atIndexPath.item) // Update data source
-//                    self.commentsTbl.deleteRows(at: [atIndexPath], with: .automatic) // Update table view
-//                    self.commentsTbl.endUpdates()
-//                    
-////                    if atIndexPath.row < self.comments.count {
-////                        self.comments.remove(at: atIndexPath.row)
-////                        self.commentsTbl.deleteRows(at: [atIndexPath], with: .automatic)
-////                    } else {
-////                        // Handle the case where the index is out of bounds
-////                        print("Index out of bounds")
-////                    }
-//                    self.totalComments.text = self.formatNumbers(self.comments.count)
-//                }
-//                
-//                // Optionally, show a message to the user
-//                showToast(message: "Your comment contains abusive words and was not posted.")
-//                return
-//            }
-//            
-//            // Proceed with parsing and updating comments if not abusive
-//            if let commentsList = topLevelResponse?["comments_list"] as? [[String: Any]] {
-//                let commentsData = try JSONSerialization.data(withJSONObject: commentsList, options: [])
-//                
-//                // Decode fresh comments list
-//                let newComments = try decoder.decode([Comment].self, from: commentsData)
-//                
-//                // Replace current comments with fresh list
-//                self.comments = newComments
-//                
-//                // Update UI on the main thread
-//                DispatchQueue.main.async {
-//                    self.commentsTbl.reloadData()
-//                    self.totalComments.text = self.formatNumbers(self.comments.count)
-//                }
-//                
-//                self.isReplying = false
-//                self.replyToCommentID = nil
-//                self.mediaContVieW.isHidden = true
-//                self.selectedImage = nil
-//                
-//                commentsDelegate?.didSentComment(commentCount: self.comments.count, videoID: videoId)
-//            } else {
-//                handleFailedComment(at: atIndexPath)
-//            }
-//        } catch {
-//            self.handleDecodingError(error)
-//            handleFailedComment(at: atIndexPath)
-//        }
-//    }
-    
-//    func parseCommentsAPIResponse(jsonData: Data, atIndexPath: IndexPath, tempCommentsId: Int, videoId: Int) {
-//        do {
-//            let decoder = JSONDecoder()
-//            decoder.keyDecodingStrategy = .convertFromSnakeCase
-//
-//            let topLevelResponse = try JSONSerialization.jsonObject(with: jsonData, options: []) as? [String: Any]
-//
-//            if let commentsList = topLevelResponse?["comments_list"] as? [[String: Any]] {
-//                let commentsData = try JSONSerialization.data(withJSONObject: commentsList, options: [])
-//
-//                // Decode fresh comments list
-//                let newComments = try decoder.decode([Comment].self, from: commentsData)
-//
-//                // Replace current comments with fresh list
-//                self.comments = newComments
-//
-//                // OPTIONAL: If you want to replace just the temp comment at the specific index with the new comment, you could do:
-//                if let updatedComment = newComments.first(where: { $0.id == tempCommentsId }) {
-//                    self.comments[atIndexPath.row] = updatedComment
-//                }
-//
-//                // Update UI
-//                commentsTbl.reloadRows(at: [atIndexPath], with: .none)
-//                self.totalComments.text = self.formatNumbers(self.comments.count)
-//
-//                self.isReplying = false
-//                self.replyToCommentID = nil
-//                self.mediaContVieW.isHidden = true
-//                self.selectedImage = nil
-//
-//                commentsDelegate?.didSentComment(commentCount: self.comments.count, videoID: videoId)
-//
-//            } else {
-//                handleFailedComment(at: atIndexPath)
-//            }
-//        } catch {
-//            self.handleDecodingError(error)
-//            handleFailedComment(at: atIndexPath)
-//        }
-//    }
-
-//    private func handleFailedComment(at indexPath: IndexPath) {
-//        if let cell = self.commentsTbl.cellForRow(at: indexPath) as? CommentsVCTableVCell {
-//            cell.timeLbl.text = "Failed to send"
-//            cell.timeLbl.textColor = .red
-//            cell.likesAndReplyCont.isHidden = true
-//            // Optionally add a retry button
-//        }
-//    }
-    
     private func handleFailedComment(at indexPath: IndexPath) {
         if let cell = commentsTbl.cellForRow(at: indexPath) as? CommentsVCTableVCell {
             cell.timeLbl.text = "Failed to send"
             cell.timeLbl.textColor = .red
             cell.likesAndReplyCont.isHidden = true
-//            cell.retryButton.isHidden = false
-//            cell.retryButton.addTarget(self, action: #selector(retryCommentTapped(_:)), for: .touchUpInside)
-//            cell.retryButton.tag = indexPath.row
         }
     }
-    
-//    @objc private func retryCommentTapped(_ sender: UIButton) {
-//        let index = sender.tag
-//        guard index < commentItems.count else { return }
-//        let item = commentItems[index]
-//        resendCommentOrReply(item: item, atIndexPath: IndexPath(row: index, section: 0))
-//    }
 
     func flattenComments(comments: [Comment]) {
         commentItems.removeAll()
@@ -362,114 +241,6 @@ class CommentsVC: QabeelaBaseViewController {
             }
         }
     }
-    
-//    @IBAction func sendComment(_ sender: UIButton) {
-//
-//        self.view.endEditing(true)
-//        guard let userId = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int else { return }
-//        guard let text = commentTextField.text, !text.isEmpty else {
-//            showToast(message: "Please write something first")
-//            return
-//        }
-//
-//        // Media Type Check - Image or Video
-//        var fileLink: String? = nil
-//        var mediaType: String? = nil
-//
-//        if selectedImage != nil {
-//            fileLink = "pending-upload://image"
-//            mediaType = "image"
-//        } else if let videoURL = selectedVideoURL {
-//            // Check video size limit
-//            if !isVideoFileSizeValid(videoURL: videoURL) {
-//                showToast(message: "Video size exceeds the maximum limit (50MB). Please select a smaller video.")
-//                return
-//            }
-//            fileLink = "pending-upload://video"
-//            mediaType = "video"
-//        }
-//        
-//        let tempCommentsID = Int(Date().timeIntervalSince1970)
-//        if isReplying, let replyToCommentID = replyToCommentID {
-//            let newReply = Reply(
-//                localId: tempCommentsID,
-//                id: 0,
-//                userId: userId,
-//                videoId: currentVideoId,
-//                postId: 0,
-//                text: text,
-//                time: String(Int(Date().timeIntervalSince1970)),
-//                commentId: replyToCommentID,
-//                fileLink: fileLink,
-//                username: UserDefaults.standard.string(forKey: Constants().kUserName) ?? "",
-//                avatar: UserDefaults.standard.string(forKey: Constants().kAvatar) ?? "",
-//                isLiked: 0
-//            )
-//            
-//            // Find the parent comment and append the reply to it
-//            if let commentIndex = comments.firstIndex(where: { $0.id == replyToCommentID }) {
-//                comments[commentIndex].replies?.append(newReply)
-//                
-//                // Directly flatten only this reply into `commentItems`
-//                let flattenedReplies = flattenReplies(for: comments[commentIndex])
-//                
-//                if let lastReply = flattenedReplies.last {
-//                    commentItems.append(lastReply) // Append only the new reply to commentItems
-//                    let indexPath = IndexPath(row: commentItems.count - 1, section: 0)
-//                    
-//                    commentsTbl.beginUpdates()
-//                    commentsTbl.insertRows(at: [indexPath], with: .bottom)
-//                    commentsTbl.endUpdates()
-//                    
-//                    scrollToBottom(animated: true)
-//
-//                    // Upload logic remains the same
-//                    if let mediaType = mediaType {
-//                        getPresignUrl(type: mediaType, commentID: replyToCommentID, userId: userId, text: text, atIndexPath: indexPath, tempCommentsId: tempCommentsID)
-//                    } else {
-//                        addAComment(videoId: currentVideoId, userId: userId, text: text, commentId: replyToCommentID, filePath: "", atIndexPath: indexPath, tempCommentsId: tempCommentsID)
-//                    }
-//                }
-//            }
-//        } else {
-//            // Comment creation logic
-//            let newComment = Comment(
-//                localId: tempCommentsID,
-//                id: 0,
-//                userId: userId,
-//                videoId: currentVideoId,
-//                postId: 0,
-//                activityId: 0,
-//                text: text,
-//                time: Int(Date().timeIntervalSince1970),
-//                likes: 0,
-//                dislikes: 0,
-//                fileLink: fileLink,
-//                username: UserDefaults.standard.string(forKey: Constants().kUserName) ?? "",
-//                avatar: UserDefaults.standard.string(forKey: Constants().kAvatar) ?? "",
-//                isLiked: 0,
-//                isDisliked: 0,
-//                replies: []
-//            )
-//            
-//            comments.append(newComment)
-//            addCommentAndInsertRow(comment: newComment)
-//            
-//            let indexPath = IndexPath(row: commentItems.count - 1, section: 0)
-//            updateCellForSending(at: indexPath)
-//            
-//            if let mediaType = mediaType {
-//                getPresignUrl(type: mediaType, commentID: replyToCommentID ?? 0, userId: userId, text: text, atIndexPath: indexPath, tempCommentsId: tempCommentsID)
-//            } else {
-//                addAComment(videoId: currentVideoId, userId: userId, text: text, filePath: fileLink, atIndexPath: indexPath, tempCommentsId: tempCommentsID)
-//            }
-//        }
-//
-//        commentTextField.text = ""
-//        sendBtnImg.image = UIImage(named: "sendComment")
-//        isReplying = false
-//        replyToCommentID = nil
-//    }
     
     @IBAction func sendComment(_ sender: UIButton) {
         self.view.endEditing(true)
@@ -580,30 +351,46 @@ class CommentsVC: QabeelaBaseViewController {
         comments[parentIndex].replies?.append(reply)
 
         // Find the correct position to insert reply in `commentItems`
+        // Find the last reply for this comment, or insert right after the comment
         var insertIndex = -1
-        for (index, item) in commentItems.enumerated().reversed() {
-            if item.comment.id == parentCommentId {
-                insertIndex = index + 1 // Insert directly after the parent comment or last reply
+        var foundParentComment = false
+        
+        for (index, item) in commentItems.enumerated() {
+            if item.type == .comment && item.comment.id == parentCommentId {
+                foundParentComment = true
+                // Start looking for the last reply after this comment
+                insertIndex = index + 1
+            } else if foundParentComment && item.type == .reply && item.reply?.commentId == parentCommentId {
+                // Update insert index to be after this reply
+                insertIndex = index + 1
+            } else if foundParentComment && item.type == .comment {
+                // We've passed all replies for this comment, stop here
                 break
             }
         }
+        
+        // If parent comment not found, append at end
+        if insertIndex == -1 {
+            insertIndex = commentItems.count
+        }
 
         // Update flattened array with reply
-        if insertIndex != -1 {
-            let replyItem = CommentItem(type: .reply, comment: comments[parentIndex], reply: reply)
-            commentItems.insert(replyItem, at: insertIndex)
-
-            // Insert row in tableView
-            let indexPath = IndexPath(row: insertIndex, section: 0)
-            commentsTbl.beginUpdates()
-            commentsTbl.insertRows(at: [indexPath], with: .automatic)
-            commentsTbl.endUpdates()
-
-            // Scroll to bottom to show new reply
-            DispatchQueue.main.async {
-                self.scrollToBottom(animated: true)
-            }
-        }
+        let replyItem = CommentItem(type: .reply, comment: comments[parentIndex], reply: reply)
+        let indexPath = IndexPath(row: insertIndex, section: 0)
+        
+        // Animate insertion
+        UIView.animate(withDuration: 0.2, animations: {
+            self.commentsTbl.performBatchUpdates({
+                self.commentItems.insert(replyItem, at: insertIndex)
+                self.commentsTbl.insertRows(at: [indexPath], with: .fade)
+            }, completion: { [weak self] _ in
+                guard let self else { return }
+                // Scroll to show new reply with smooth animation
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.scrollToBottom(animated: true)
+                }
+            })
+        })
     }
     
     func addComment(_ comment: Comment) {
@@ -612,71 +399,29 @@ class CommentsVC: QabeelaBaseViewController {
 
         // Flatten into commentItems array
         let commentItem = CommentItem(type: .comment, comment: comment, reply: nil)
+        let insertIndex = commentItems.count
         commentItems.append(commentItem)
 
-        // Update tableView
-        let indexPath = IndexPath(row: commentItems.count - 1, section: 0)
-        commentsTbl.beginUpdates()
-        commentsTbl.insertRows(at: [indexPath], with: .automatic)
-        commentsTbl.endUpdates()
-
-        // Scroll to bottom to show new comment
-        scrollToBottom(animated: true)
+        // Animate insertion
+        let indexPath = IndexPath(row: insertIndex, section: 0)
+        UIView.animate(withDuration: 0.3, animations: {
+            self.commentsTbl.performBatchUpdates({
+                self.commentsTbl.insertRows(at: [indexPath], with: .fade)
+            }, completion: { [weak self] _ in
+                guard let self else { return }
+                // Scroll to bottom with smooth animation
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.scrollToBottom(animated: true)
+                }
+            })
+        })
     }
     
-    func flattenReplies(for comment: Comment) -> [CommentItem] {
-        var items: [CommentItem] = [CommentItem(type: .comment, comment: comment)]
-        if let replies = comment.replies {
-            for reply in replies {
-                items.append(CommentItem(type: .reply, comment: comment, reply: reply))
-            }
-        }
-        return items
-    }
-
     // Helper to check video file size
     func isVideoFileSizeValid(videoURL: URL) -> Bool {
         let fileSize = (try? FileManager.default.attributesOfItem(atPath: videoURL.path)[.size] as? Int64) ?? 0
         let fileSizeMB = Double(fileSize) / (1024 * 1024)
         return fileSizeMB <= 50 // 50MB limit
-    }
-
-    // Helper to refresh UI after adding comment/reply
-    func addCommentAndInsertRow(comment: Comment) {
-        comments.append(comment)
-        let newIndex = commentItems.count // Add at end
-        commentItems.append(CommentItem(type: .comment, comment: comment)) // Assuming you have a flattened CommentItem
-
-        let indexPath = IndexPath(row: newIndex, section: 0)
-        commentsTbl.beginUpdates()
-        commentsTbl.insertRows(at: [indexPath], with: .automatic)
-        commentsTbl.endUpdates()
-        scrollToBottom(animated: true)
-    }
-
-    func refreshAndInsertReply() {
-        commentItems.removeAll()
-        flattenComments(comments: comments)
-
-        let indexPath = IndexPath(row: commentItems.count - 1, section: 0)
-        commentsTbl.beginUpdates()
-        commentsTbl.insertRows(at: [indexPath], with: .bottom)
-        commentsTbl.endUpdates()
-
-        scrollToBottom(animated: true)
-        noCommentsLbl.isHidden = comments.count > 0
-    }
-
-    // Helper to update cell while sending
-    func updateCellForSending(at indexPath: IndexPath) {
-        if let cell = commentsTbl.cellForRow(at: indexPath) as? CommentsVCTableVCell {
-            cell.timeLbl.text = "Sending..."
-            cell.mdiaImageview.image = selectedImage
-            cell.likesAndReplyCont.isHidden = true
-            if let videoURL = selectedVideoURL {
-                cell.mdiaImageview.image = generateThumbnailForVideo(url: videoURL)
-            }
-        }
     }
 
     // Helper to generate thumbnail for video
@@ -781,85 +526,194 @@ class CommentsVC: QabeelaBaseViewController {
     private func configureGestureRecognizers() {
         let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleCommentLongPress(_:)))
         longPress.minimumPressDuration = 0.4
+        longPress.delaysTouchesBegan = false
+        longPress.cancelsTouchesInView = false
+        // Allow long press to work alongside table view scrolling
+        longPress.delegate = self
         commentsTbl.addGestureRecognizer(longPress)
         longPressRecognizer = longPress
     }
     
+    // MARK: - UIGestureRecognizerDelegate
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        // Allow long press to work alongside table view pan gesture
+        return true
+    }
+    
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRequireFailureOf otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        // Don't require failure of other gestures
+        return false
+    }
+    
     @objc private func handleCommentLongPress(_ gesture: UILongPressGestureRecognizer) {
         guard gesture.state == .began else { return }
+        
         let location = gesture.location(in: commentsTbl)
         guard let indexPath = commentsTbl.indexPathForRow(at: location) else { return }
+        
+        guard indexPath.row >= 0 && indexPath.row < commentItems.count else { return }
+        
         let item = commentItems[indexPath.row]
         guard canDelete(item: item) else { return }
-        presentDeletionActionSheet(for: indexPath.row)
+        
+        // Provide haptic feedback
+        let generator = UIImpactFeedbackGenerator(style: .medium)
+        generator.impactOccurred()
+        
+        // Present alert with slight delay to ensure gesture completes
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            self?.presentDeletionActionSheet(for: indexPath.row)
+        }
     }
     
     func canDelete(item: CommentItem) -> Bool {
         let currentUser = loggedInUserId
+        guard currentUser > 0 else { return false } // Ensure user is logged in
+        
         switch item.type {
         case .comment:
-            return item.comment.userId == currentUser
+            let canDeleteComment = item.comment.userId == currentUser
+            if !canDeleteComment {
+                print("⚠️ Cannot delete comment: userId mismatch. Comment userId: \(item.comment.userId ?? 0), Current user: \(currentUser)")
+            }
+            return canDeleteComment
         case .reply:
-            return item.reply?.userId == currentUser
+            guard let reply = item.reply else { return false }
+            let canDeleteReply = reply.userId == currentUser
+            if !canDeleteReply {
+                print("⚠️ Cannot delete reply: userId mismatch. Reply userId: \(reply.userId ?? 0), Current user: \(currentUser)")
+            }
+            return canDeleteReply
         }
     }
     
     func presentDeletionActionSheet(for index: Int) {
-        guard index < commentItems.count else { return }
+        // Ensure we're on the main thread and validate index
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in
+                self?.presentDeletionActionSheet(for: index)
+            }
+            return
+        }
+        
+        guard index >= 0 && index < commentItems.count else {
+            print("⚠️ Invalid index for deletion: \(index), count: \(commentItems.count)")
+            return
+        }
+        
         let item = commentItems[index]
+        
+        // Double-check that the item can be deleted
+        guard canDelete(item: item) else {
+            print("⚠️ Item at index \(index) cannot be deleted")
+            return
+        }
+        
         let title = item.type == .comment ? "Delete Comment" : "Delete Reply"
         let message = "Are you sure you want to delete this \(item.type == .comment ? "comment" : "reply")?"
         
         let alert = UIAlertController(title: title, message: message, preferredStyle: .actionSheet)
         alert.addAction(UIAlertAction(title: "Delete", style: .destructive, handler: { [weak self] _ in
-            self?.performDeletion(for: index)
+            guard let self = self, index < self.commentItems.count else { return }
+            self.performDeletion(for: index)
         }))
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         
+        // Configure popover for iPad
         if let popover = alert.popoverPresentationController {
             popover.sourceView = self.view
             popover.sourceRect = CGRect(x: self.view.bounds.midX, y: self.view.bounds.midY, width: 1, height: 1)
+            popover.permittedArrowDirections = []
         }
         
-        present(alert, animated: true)
+        // Ensure we're presenting from the current view controller
+        if presentedViewController == nil {
+            present(alert, animated: true)
+        } else {
+            // If another alert is already showing, dismiss it first
+            presentedViewController?.dismiss(animated: false) { [weak self] in
+                self?.present(alert, animated: true)
+            }
+        }
     }
+    
+    private var deletionBackup: (item: CommentItem, index: Int, comment: Comment?, reply: Reply?)?
     
     private func performDeletion(for index: Int) {
         guard index < commentItems.count else { return }
         let item = commentItems[index]
         
+        // Store backup for potential restoration
+        let backupComment = item.type == .comment ? item.comment : nil
+        let backupReply = item.type == .reply ? item.reply : nil
+        deletionBackup = (item: item, index: index, comment: backupComment, reply: backupReply)
+        
+        // Optimistically remove from UI immediately with animation
+        let indexPath = IndexPath(row: index, section: 0)
+        commentsTbl.performBatchUpdates({
+            commentItems.remove(at: index)
+            commentsTbl.deleteRows(at: [indexPath], with: .fade)
+        }, completion: { [weak self] _ in
+            guard let self else { return }
+            self.updateCommentCounts()
+        })
+        
         switch item.type {
         case .comment:
             guard let commentId = resolveCommentId(for: item) else {
+                restoreDeletedItem()
                 showToast(message: "Unable to delete comment.")
                 return
             }
-            Loader.shared.showLoader(on: popupContView)
             deleteComment(commentId: commentId) { [weak self] success in
                 guard let self else { return }
-                Loader.shared.hideLoader()
                 if success {
-                    self.removeCommentLocally(commentId: commentId, fallbackItem: item)
+                    self.removeCommentFromData(commentId: commentId, fallbackItem: item)
+                    self.deletionBackup = nil
                 } else {
-                    self.showToast(message: "Failed to delete comment.")
+                    self.restoreDeletedItem()
+                    self.showToast(message: "Failed to delete comment. Please try again.")
                 }
             }
         case .reply:
             guard let replyId = resolveReplyId(for: item) else {
+                restoreDeletedItem()
                 showToast(message: "Unable to delete reply.")
                 return
             }
-            Loader.shared.showLoader(on: popupContView)
             deleteReply(replyId: replyId) { [weak self] success in
                 guard let self else { return }
-                Loader.shared.hideLoader()
                 if success {
-                    self.removeReplyLocally(replyId: replyId, fallbackItem: item)
+                    self.removeReplyFromData(replyId: replyId, fallbackItem: item)
+                    self.deletionBackup = nil
                 } else {
-                    self.showToast(message: "Failed to delete reply.")
+                    self.restoreDeletedItem()
+                    self.showToast(message: "Failed to delete reply. Please try again.")
                 }
             }
         }
+    }
+    
+    private func restoreDeletedItem() {
+        guard let backup = deletionBackup else { return }
+        let indexPath = IndexPath(row: backup.index, section: 0)
+        
+        commentsTbl.performBatchUpdates({
+            commentItems.insert(backup.item, at: backup.index)
+            commentsTbl.insertRows(at: [indexPath], with: .fade)
+        }, completion: { [weak self] _ in
+            guard let self else { return }
+            self.updateCommentCounts()
+        })
+        
+        deletionBackup = nil
+    }
+    
+    private func updateCommentCounts() {
+        let commentCount = comments.filter { $0.id != nil && $0.id != 0 }.count
+        totalComments.text = formatNumbers(commentCount)
+        noCommentsLbl.isHidden = !commentItems.isEmpty
+        commentsDelegate?.didSentComment(commentCount: commentCount, videoID: currentVideoId)
     }
     
     private func deleteComment(commentId: Int, completion: @escaping (Bool) -> Void) {
@@ -888,8 +742,10 @@ class CommentsVC: QabeelaBaseViewController {
         return true
     }
     
-    private func removeCommentLocally(commentId: Int, fallbackItem: CommentItem?) {
+    private func removeCommentFromData(commentId: Int, fallbackItem: CommentItem?) {
         var didRemove = false
+        
+        // Remove from comments array
         comments.removeAll { comment in
             if comment.id == commentId && commentId != 0 {
                 didRemove = true
@@ -897,74 +753,44 @@ class CommentsVC: QabeelaBaseViewController {
             }
             return false
         }
-        commentItems.removeAll { item in
-            switch item.type {
-            case .comment:
-                if item.comment.id == commentId && commentId != 0 {
-                    didRemove = true
-                    return true
-                }
-                return false
-            case .reply:
-                if item.reply?.commentId == commentId && commentId != 0 {
-                    didRemove = true
-                    return true
-                }
-                return false
-            }
-        }
         
+        // Remove from commentItems (already removed from UI, just clean up data)
         if !didRemove, let fallbackComment = fallbackItem?.comment {
             if let localId = fallbackComment.localId {
                 comments.removeAll { $0.localId == localId }
-                commentItems.removeAll { compareCommentItem($0, localId: localId) }
             } else {
                 comments.removeAll { ($0.text ?? "") == (fallbackComment.text ?? "") && ($0.time ?? 0) == (fallbackComment.time ?? 0) }
-                commentItems.removeAll { compareCommentItem($0, text: fallbackComment.text, time: fallbackComment.time) }
             }
         }
         
-        DispatchQueue.main.async {
-            self.commentsTbl.reloadData()
-            self.totalComments.text = self.formatNumbers(self.comments.count)
-            self.noCommentsLbl.isHidden = !self.comments.isEmpty
-            self.commentsDelegate?.didSentComment(commentCount: self.comments.count, videoID: self.currentVideoId)
+        // Remove all replies associated with this comment
+        commentItems.removeAll { item in
+            switch item.type {
+            case .comment:
+                return item.comment.id == commentId && commentId != 0
+            case .reply:
+                return item.reply?.commentId == commentId && commentId != 0
+            }
         }
     }
     
-    private func removeReplyLocally(replyId: Int, fallbackItem: CommentItem?) {
-        var didRemove = false
+    private func removeReplyFromData(replyId: Int, fallbackItem: CommentItem?) {
+        // Remove from comments array's replies
         for index in comments.indices {
-            let originalCount = comments[index].replies?.count ?? 0
             comments[index].replies?.removeAll(where: { $0.id == replyId && replyId != 0 })
-            if (comments[index].replies?.count ?? 0) != originalCount {
-                didRemove = true
-            }
-        }
-        commentItems.removeAll {
-            if $0.reply?.id == replyId && replyId != 0 {
-                didRemove = true
-                return true
-            }
-            return false
         }
         
-        if !didRemove, let fallbackReply = fallbackItem?.reply {
+        // If not found by ID, try fallback
+        if let fallbackReply = fallbackItem?.reply {
             if let localId = fallbackReply.localId {
                 for index in comments.indices {
                     comments[index].replies?.removeAll(where: { $0.localId == localId })
                 }
-                commentItems.removeAll { compareReplyItem($0, localId: localId) }
             } else {
                 for index in comments.indices {
                     comments[index].replies?.removeAll(where: { ($0.text ?? "") == (fallbackReply.text ?? "") && ($0.time ?? "") == (fallbackReply.time ?? "") })
                 }
-                commentItems.removeAll { compareReplyItem($0, text: fallbackReply.text, time: fallbackReply.time) }
             }
-        }
-        
-        DispatchQueue.main.async {
-            self.commentsTbl.reloadData()
         }
     }
     
@@ -1041,7 +867,6 @@ class CommentsVC: QabeelaBaseViewController {
         // 🔄 Optimistic UI Update (Update like status immediately)
         if isReply {
             commentItems[sender.tag].reply?.isLiked = (type == 1) ? 1 : 0
-            //commentItems[sender.tag].reply?.likes = (type == 1) ? (commentItems[sender.tag].reply?.likes ?? 0) + 1 : max(0, (commentItems[sender.tag].reply?.likes ?? 0) - 1)
         } else {
             commentItems[sender.tag].comment.isLiked = (type == 1) ? 1 : 0
             commentItems[sender.tag].comment.likes = (type == 1) ? (commentItems[sender.tag].comment.likes ?? 0) + 1 : max(0, (commentItems[sender.tag].comment.likes ?? 0) - 1)

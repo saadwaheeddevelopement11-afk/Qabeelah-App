@@ -125,17 +125,42 @@ class AGVideoPlayerView: UIView {
     private func addBufferingObserver() {
         guard let player = playerController.player else { return }
         
+        // Remove existing observers first
+        if hasTimeControlStatusObserver {
+            safeRemoveObserver(player, forKeyPath: "timeControlStatus")
+            hasTimeControlStatusObserver = false
+        }
+        if hasBufferEmptyObserver, let item = observedPlayerItem {
+            safeRemoveObserver(item, forKeyPath: "isPlaybackBufferEmpty")
+            hasBufferEmptyObserver = false
+        }
+        
         // Observe timeControlStatus for buffering
-        player.addObserver(self, forKeyPath: "timeControlStatus", options: [.new, .old], context: nil)
+        let timeControlOptions: NSKeyValueObservingOptions = [.new, .old]
+        safeAddObserver(player, forKeyPath: "timeControlStatus", options: timeControlOptions)
+        hasTimeControlStatusObserver = true
+        observedPlayer = player
         
         // Observe AVPlayerItem playback buffer
-        player.currentItem?.addObserver(self, forKeyPath: "isPlaybackBufferEmpty", options: [.new, .old], context: nil)
+        if let item = player.currentItem {
+            let bufferOptions: NSKeyValueObservingOptions = [.new, .old]
+            safeAddObserver(item, forKeyPath: "isPlaybackBufferEmpty", options: bufferOptions)
+            hasBufferEmptyObserver = true
+            observedPlayerItem = item
+        }
     }
     
     private func removeBufferingObserver() {
-        guard let player = playerController.player else { return }
-        player.removeObserver(self, forKeyPath: "timeControlStatus")
-        player.currentItem?.removeObserver(self, forKeyPath: "isPlaybackBufferEmpty")
+        if hasTimeControlStatusObserver, let player = observedPlayer {
+            safeRemoveObserver(player, forKeyPath: "timeControlStatus")
+            hasTimeControlStatusObserver = false
+        }
+        if hasBufferEmptyObserver, let item = observedPlayerItem {
+            safeRemoveObserver(item, forKeyPath: "isPlaybackBufferEmpty")
+            hasBufferEmptyObserver = false
+        }
+        observedPlayer = nil
+        observedPlayerItem = nil
     }
     
     //Automatically switch to full-screen mode when device orientation did change to landscape.
@@ -179,6 +204,15 @@ class AGVideoPlayerView: UIView {
     fileprivate var customControlsContentView: UIView!
     fileprivate var isFullscreen = false
     
+    // Track observer state to prevent crashes
+    private var hasPlayerRateObserver = false
+    private var hasContentOverlayBoundsObserver = false
+    private var hasTimeControlStatusObserver = false
+    private var hasBufferEmptyObserver = false
+    private weak var observedContentOverlayView: UIView?
+    private weak var observedPlayer: AVPlayer?
+    private weak var observedPlayerItem: AVPlayerItem?
+    
     //MARK: Life cycle
     deinit {
         NotificationCenter.default.removeObserver(self)
@@ -200,8 +234,11 @@ class AGVideoPlayerView: UIView {
     override func willMove(toWindow newWindow: UIWindow?) {
         super.willMove(toWindow: newWindow)
         if newWindow == nil {
+            // View is being removed from window - clean up observers before deallocation
             pause()
             removeTimer()
+            removePlayerObservers()
+            removeBufferingObserver()
         } else {
             if shouldAutoplay {
                 runTimer()
@@ -306,7 +343,10 @@ extension AGVideoPlayerView {
 extension AGVideoPlayerView {
     
     fileprivate func prepareVideoPlayer() {
-        playerController.player?.removeObserver(self, forKeyPath: "rate")
+        // Remove existing observers before creating new player
+        removePlayerObservers()
+        removeBufferingObserver()
+        
         guard let url = videoUrl else {
             videoAsset = nil
             playerController.player = nil
@@ -367,15 +407,76 @@ extension AGVideoPlayerView {
 
 //MARK: Player size observing part
 extension AGVideoPlayerView {
+    
+    // Safe observer addition helper
+    private func safeAddObserver(_ object: NSObject, forKeyPath keyPath: String, options: NSKeyValueObservingOptions = []) {
+        object.addObserver(self, forKeyPath: keyPath, options: options, context: nil)
+    }
+    
+    // Safe observer removal helper using Objective-C category
+    // This safely catches NSException if observer wasn't registered
+    private func safeRemoveObserver(_ object: NSObject?, forKeyPath keyPath: String) {
+        guard let object = object else { return }
+        
+        // Try to use the Objective-C safeRemoveObserver method if available
+        let selector = NSSelectorFromString("safeRemoveObserver:forKeyPath:")
+        if object.responds(to: selector) {
+            // Use the safe Objective-C method that catches NSException
+            _ = object.perform(selector, with: self, with: keyPath)
+        } else {
+            // Fallback: use regular removeObserver (will crash if not registered)
+            // This should only happen if the Objective-C category isn't loaded
+            // In that case, we rely on proper state tracking
+            object.removeObserver(self, forKeyPath: keyPath)
+        }
+    }
+    
     fileprivate func addPlayerObservers() {
-        playerController.player?.addObserver(self, forKeyPath: "rate", options: .new, context: nil)
-        playerController.contentOverlayView?.addObserver(self, forKeyPath: "bounds", options: .new, context: nil)
+        // Remove existing observers first to prevent duplicates
+        removePlayerObservers()
+        
+        // Add player rate observer
+        if let player = playerController.player {
+            safeAddObserver(player, forKeyPath: "rate", options: .new)
+            hasPlayerRateObserver = true
+            observedPlayer = player
+        }
+        
+        // Add content overlay bounds observer
+        if let contentOverlayView = playerController.contentOverlayView {
+            safeAddObserver(contentOverlayView, forKeyPath: "bounds", options: .new)
+            hasContentOverlayBoundsObserver = true
+            observedContentOverlayView = contentOverlayView
+        }
+        
         addBufferingObserver()
     }
     
     fileprivate func removePlayerObservers() {
-        playerController.player?.removeObserver(self, forKeyPath: "rate")
-        playerController.contentOverlayView?.removeObserver(self, forKeyPath: "bounds")
+        // Remove player rate observer only if we added it
+        if hasPlayerRateObserver {
+            if let player = observedPlayer ?? playerController.player {
+                safeRemoveObserver(player, forKeyPath: "rate")
+            }
+            hasPlayerRateObserver = false
+        }
+        
+        // Remove content overlay bounds observer only if we added it
+        // This is the most problematic one since contentOverlayView can change
+        if hasContentOverlayBoundsObserver {
+            // Try to remove from stored reference first (most reliable)
+            if let contentOverlayView = observedContentOverlayView {
+                safeRemoveObserver(contentOverlayView, forKeyPath: "bounds")
+            } else if let contentOverlayView = playerController.contentOverlayView {
+                // Fallback to current contentOverlayView if stored reference is nil
+                safeRemoveObserver(contentOverlayView, forKeyPath: "bounds")
+            }
+            // Always clear the flag even if we couldn't remove (object might be deallocated)
+            hasContentOverlayBoundsObserver = false
+            observedContentOverlayView = nil
+        }
+        
+        observedPlayer = nil
     }
     
     override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey : Any]?, context: UnsafeMutableRawPointer?) {
