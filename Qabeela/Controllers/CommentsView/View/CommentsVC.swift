@@ -42,6 +42,12 @@ class CommentsVC: QabeelaBaseViewController {
     
     var commentsDelegate: CommentsVCDelegate?
     
+    private var longPressRecognizer: UILongPressGestureRecognizer?
+    
+    private var loggedInUserId: Int {
+        return UserDefaults.standard.value(forKey: Constants().kUserID) as? Int ?? 0
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -51,6 +57,7 @@ class CommentsVC: QabeelaBaseViewController {
         commentsTbl.delegate = self
         commentsTbl.dataSource = self
         commentsTbl.register(UINib(nibName: "CommentsVCTableVCell", bundle: .main), forCellReuseIdentifier: "CommentsVCTableVCell")
+        configureGestureRecognizers()
         self.getComments(videoId: currentVideoId)
         
         if let avatarURL = UserDefaults.standard.value(forKey: Constants().kAvatar) as? String {
@@ -340,6 +347,7 @@ class CommentsVC: QabeelaBaseViewController {
 //    }
 
     func flattenComments(comments: [Comment]) {
+        commentItems.removeAll()
         for comment in comments {
             // Add the comment itself
             let commentItem = CommentItem(type: .comment, comment: comment, reply: nil)
@@ -464,6 +472,7 @@ class CommentsVC: QabeelaBaseViewController {
 //    }
     
     @IBAction func sendComment(_ sender: UIButton) {
+        self.view.endEditing(true)
         guard let userId = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int else { return }
         guard let text = commentTextField.text, !text.isEmpty else {
             showToast(message: "Please write something first")
@@ -767,6 +776,248 @@ class CommentsVC: QabeelaBaseViewController {
     func scrollToBottom(animated: Bool) {
         let indexPath = IndexPath(row: commentItems.count - 1, section: 0)
         commentsTbl.scrollToRow(at: indexPath, at: .bottom, animated: animated)
+    }
+    
+    private func configureGestureRecognizers() {
+        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleCommentLongPress(_:)))
+        longPress.minimumPressDuration = 0.4
+        commentsTbl.addGestureRecognizer(longPress)
+        longPressRecognizer = longPress
+    }
+    
+    @objc private func handleCommentLongPress(_ gesture: UILongPressGestureRecognizer) {
+        guard gesture.state == .began else { return }
+        let location = gesture.location(in: commentsTbl)
+        guard let indexPath = commentsTbl.indexPathForRow(at: location) else { return }
+        let item = commentItems[indexPath.row]
+        guard canDelete(item: item) else { return }
+        presentDeletionActionSheet(for: indexPath.row)
+    }
+    
+    func canDelete(item: CommentItem) -> Bool {
+        let currentUser = loggedInUserId
+        switch item.type {
+        case .comment:
+            return item.comment.userId == currentUser
+        case .reply:
+            return item.reply?.userId == currentUser
+        }
+    }
+    
+    func presentDeletionActionSheet(for index: Int) {
+        guard index < commentItems.count else { return }
+        let item = commentItems[index]
+        let title = item.type == .comment ? "Delete Comment" : "Delete Reply"
+        let message = "Are you sure you want to delete this \(item.type == .comment ? "comment" : "reply")?"
+        
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .actionSheet)
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive, handler: { [weak self] _ in
+            self?.performDeletion(for: index)
+        }))
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        
+        if let popover = alert.popoverPresentationController {
+            popover.sourceView = self.view
+            popover.sourceRect = CGRect(x: self.view.bounds.midX, y: self.view.bounds.midY, width: 1, height: 1)
+        }
+        
+        present(alert, animated: true)
+    }
+    
+    private func performDeletion(for index: Int) {
+        guard index < commentItems.count else { return }
+        let item = commentItems[index]
+        
+        switch item.type {
+        case .comment:
+            guard let commentId = resolveCommentId(for: item) else {
+                showToast(message: "Unable to delete comment.")
+                return
+            }
+            Loader.shared.showLoader(on: popupContView)
+            deleteComment(commentId: commentId) { [weak self] success in
+                guard let self else { return }
+                Loader.shared.hideLoader()
+                if success {
+                    self.removeCommentLocally(commentId: commentId, fallbackItem: item)
+                } else {
+                    self.showToast(message: "Failed to delete comment.")
+                }
+            }
+        case .reply:
+            guard let replyId = resolveReplyId(for: item) else {
+                showToast(message: "Unable to delete reply.")
+                return
+            }
+            Loader.shared.showLoader(on: popupContView)
+            deleteReply(replyId: replyId) { [weak self] success in
+                guard let self else { return }
+                Loader.shared.hideLoader()
+                if success {
+                    self.removeReplyLocally(replyId: replyId, fallbackItem: item)
+                } else {
+                    self.showToast(message: "Failed to delete reply.")
+                }
+            }
+        }
+    }
+    
+    private func deleteComment(commentId: Int, completion: @escaping (Bool) -> Void) {
+        let urlString = Constants().kBaseURL1 + "/api/comment_delete?comment_id=\(commentId)"
+        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+            completion(self.isDeleteRequestSuccessful(response: response))
+        }
+    }
+    
+    private func deleteReply(replyId: Int, completion: @escaping (Bool) -> Void) {
+        let urlString = Constants().kBaseURL1 + "/api/comment_reply_delete?comment_reply_id=\(replyId)"
+        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+            completion(self.isDeleteRequestSuccessful(response: response))
+        }
+    }
+    
+    private func isDeleteRequestSuccessful(response: Data) -> Bool {
+        if let json = try? JSONSerialization.jsonObject(with: response, options: []) as? [String: Any] {
+            if let status = json["status"] as? Bool {
+                return status
+            }
+            if let statusCode = json["status_code"] as? Int {
+                return statusCode == 200 || statusCode == 1
+            }
+        }
+        return true
+    }
+    
+    private func removeCommentLocally(commentId: Int, fallbackItem: CommentItem?) {
+        var didRemove = false
+        comments.removeAll { comment in
+            if comment.id == commentId && commentId != 0 {
+                didRemove = true
+                return true
+            }
+            return false
+        }
+        commentItems.removeAll { item in
+            switch item.type {
+            case .comment:
+                if item.comment.id == commentId && commentId != 0 {
+                    didRemove = true
+                    return true
+                }
+                return false
+            case .reply:
+                if item.reply?.commentId == commentId && commentId != 0 {
+                    didRemove = true
+                    return true
+                }
+                return false
+            }
+        }
+        
+        if !didRemove, let fallbackComment = fallbackItem?.comment {
+            if let localId = fallbackComment.localId {
+                comments.removeAll { $0.localId == localId }
+                commentItems.removeAll { compareCommentItem($0, localId: localId) }
+            } else {
+                comments.removeAll { ($0.text ?? "") == (fallbackComment.text ?? "") && ($0.time ?? 0) == (fallbackComment.time ?? 0) }
+                commentItems.removeAll { compareCommentItem($0, text: fallbackComment.text, time: fallbackComment.time) }
+            }
+        }
+        
+        DispatchQueue.main.async {
+            self.commentsTbl.reloadData()
+            self.totalComments.text = self.formatNumbers(self.comments.count)
+            self.noCommentsLbl.isHidden = !self.comments.isEmpty
+            self.commentsDelegate?.didSentComment(commentCount: self.comments.count, videoID: self.currentVideoId)
+        }
+    }
+    
+    private func removeReplyLocally(replyId: Int, fallbackItem: CommentItem?) {
+        var didRemove = false
+        for index in comments.indices {
+            let originalCount = comments[index].replies?.count ?? 0
+            comments[index].replies?.removeAll(where: { $0.id == replyId && replyId != 0 })
+            if (comments[index].replies?.count ?? 0) != originalCount {
+                didRemove = true
+            }
+        }
+        commentItems.removeAll {
+            if $0.reply?.id == replyId && replyId != 0 {
+                didRemove = true
+                return true
+            }
+            return false
+        }
+        
+        if !didRemove, let fallbackReply = fallbackItem?.reply {
+            if let localId = fallbackReply.localId {
+                for index in comments.indices {
+                    comments[index].replies?.removeAll(where: { $0.localId == localId })
+                }
+                commentItems.removeAll { compareReplyItem($0, localId: localId) }
+            } else {
+                for index in comments.indices {
+                    comments[index].replies?.removeAll(where: { ($0.text ?? "") == (fallbackReply.text ?? "") && ($0.time ?? "") == (fallbackReply.time ?? "") })
+                }
+                commentItems.removeAll { compareReplyItem($0, text: fallbackReply.text, time: fallbackReply.time) }
+            }
+        }
+        
+        DispatchQueue.main.async {
+            self.commentsTbl.reloadData()
+        }
+    }
+    
+    private func compareCommentItem(_ item: CommentItem, localId: Int) -> Bool {
+        switch item.type {
+        case .comment:
+            return item.comment.localId == localId
+        case .reply:
+            return item.reply?.commentId == nil && item.comment.localId == localId
+        }
+    }
+    
+    private func compareCommentItem(_ item: CommentItem, text: String?, time: Int?) -> Bool {
+        switch item.type {
+        case .comment:
+            return item.comment.text == text && item.comment.time == time
+        case .reply:
+            return item.reply?.commentId == nil && item.comment.text == text && item.comment.time == time
+        }
+    }
+    
+    private func compareReplyItem(_ item: CommentItem, localId: Int) -> Bool {
+        guard case .reply = item.type else { return false }
+        return item.reply?.localId == localId
+    }
+    
+    private func compareReplyItem(_ item: CommentItem, text: String?, time: String?) -> Bool {
+        guard case .reply = item.type else { return false }
+        return item.reply?.text == text && item.reply?.time == time
+    }
+
+    private func resolveCommentId(for item: CommentItem) -> Int? {
+        if let existingId = item.comment.id, existingId != 0 {
+            return existingId
+        }
+        
+        let text = item.comment.text ?? ""
+        return comments.first(where: { ($0.id ?? 0) != 0 && $0.text == text })?.id
+    }
+    
+    private func resolveReplyId(for item: CommentItem) -> Int? {
+        guard let reply = item.reply else { return nil }
+        if let existingId = reply.id, existingId != 0 {
+            return existingId
+        }
+        
+        let text = reply.text ?? ""
+        for comment in comments {
+            if let matchedReply = comment.replies?.first(where: { ($0.id ?? 0) != 0 && $0.text == text }) {
+                return matchedReply.id
+            }
+        }
+        return nil
     }
     
     @objc func handleLikeTapped(_ sender: UIButton) {
