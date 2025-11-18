@@ -51,12 +51,31 @@ extension VideoEditorVC {
     }
     
     func convertOverlayFrame(from overlayFrame: CGRect, toVideoSize videoSize: CGSize) -> CGRect {
-        let scaleX = videoSize.width / UIScreen.main.bounds.width
-        let scaleY = videoSize.height / UIScreen.main.bounds.height
-        return CGRect(x: overlayFrame.origin.x * scaleX,
-                      y: overlayFrame.origin.y * scaleY,
-                      width: overlayFrame.size.width * scaleX,
-                      height: overlayFrame.size.height * scaleY)
+        // Use the actual video content rect inside the player view (letterboxed area),
+        // not the full view bounds, to keep positions consistent.
+        let previewBounds = videoPlayerView.bounds
+        let contentRect: CGRect
+        if let layer = playerLayer {
+            contentRect = layer.videoRect
+        } else {
+            contentRect = previewBounds
+        }
+        guard contentRect.width > 0, contentRect.height > 0 else { return .zero }
+        
+        let scaleX = videoSize.width / contentRect.width
+        let scaleY = videoSize.height / contentRect.height
+        
+        // Position of overlay inside the content rect (top-left origin)
+        let originInContentX = overlayFrame.origin.x - contentRect.origin.x
+        let originInContentY = overlayFrame.origin.y - contentRect.origin.y
+        
+        let scaledWidth = overlayFrame.size.width * scaleX
+        let scaledHeight = overlayFrame.size.height * scaleY
+        let x = originInContentX * scaleX
+        // Flip from top-left (UIKit) to bottom-left (video composition)
+        let y = (contentRect.height - originInContentY - overlayFrame.size.height) * scaleY
+        
+        return CGRect(x: x, y: y, width: scaledWidth, height: scaledHeight)
     }
     
     //MARK: - Add emoji.png overlay
@@ -94,13 +113,13 @@ extension VideoEditorVC {
         gesture.scale = 1.0
     }
     
-    // Convert emoji frame to video coordinates
+    /// Convert emoji frame from its superview into the `videoPlayerView` coordinate space.
+    /// This frame is then further converted to video pixels by `convertEmojiOverlayFrame`.
     func getEmojiFrame(on videoPlayerView: UIView, emojiView: UIImageView) -> CGRect {
-        let scaleX = videoPlayerView.bounds.width / videoPlayerView.bounds.width
-        let scaleY = videoPlayerView.bounds.height / videoPlayerView.bounds.height
-        return CGRect(x: emojiView.frame.origin.x * scaleX,
-                      y: emojiView.frame.origin.y * scaleY,
-                      width: emojiView.frame.width * scaleX,
-                      height: emojiView.frame.height * scaleY)
+        if let superview = emojiView.superview {
+            return superview.convert(emojiView.frame, to: videoPlayerView)
+        } else {
+            return emojiView.frame
+        }
     }
 }

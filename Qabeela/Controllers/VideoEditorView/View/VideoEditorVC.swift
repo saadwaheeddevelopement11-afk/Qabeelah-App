@@ -195,7 +195,7 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         if let textOverlay = textOverlay, let text = textOverlay.text, !text.isEmpty {
             let overlayLayer = createTextLayer(
                 text: text,
-                overlayFrame: textOverlay.frame,
+                overlayView: textOverlay,
                 videoSize: videoSize
             )
             parentLayer.addSublayer(overlayLayer)
@@ -238,9 +238,18 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
     }
     
     // Create Text Layer
-    private func createTextLayer(text: String, overlayFrame: CGRect, videoSize: CGSize) -> CALayer {
+    private func createTextLayer(text: String, overlayView: UIView, videoSize: CGSize) -> CALayer {
         let overlayLayer = CALayer()
-        let convertedFrame = convertOverlayFrame(from: overlayFrame, toVideoSize: videoSize)
+        
+        // Convert overlay frame from its superview coordinates into `videoPlayerView` coordinates
+        let frameInPreview: CGRect
+        if let superview = overlayView.superview {
+            frameInPreview = superview.convert(overlayView.frame, to: videoPlayerView)
+        } else {
+            frameInPreview = overlayView.frame
+        }
+        
+        let convertedFrame = convertOverlayFrame(from: frameInPreview, toVideoSize: videoSize)
         overlayLayer.frame = convertedFrame
         
         let textLayer = CATextLayer()
@@ -317,30 +326,38 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         }
     }
     
-    // Convert emoji overlay frame to video coordinates
     func convertEmojiOverlayFrame(from overlayFrame: CGRect, toVideoSize videoSize: CGSize, isPortrait: Bool) -> CGRect {
-        let scaleX = videoSize.width / UIScreen.main.bounds.width
-        let scaleY = videoSize.height / UIScreen.main.bounds.height
-        
-        var convertedFrame = CGRect(
-            x: overlayFrame.origin.x * scaleX,
-            y: overlayFrame.origin.y * scaleY,
-            width: overlayFrame.size.width * scaleX,
-            height: overlayFrame.size.height * scaleY
-        )
-        
-        if isPortrait {
-            convertedFrame = CGRect(
-                x: convertedFrame.origin.y,  // Swap X and Y
-                y: videoSize.height - convertedFrame.origin.x - convertedFrame.width,
-                width: convertedFrame.height,
-                height: convertedFrame.width
-            )
+        // Use the actual video content rect inside the player view (letterboxed area),
+        // not the full view bounds, to keep positions consistent.
+        let previewBounds = videoPlayerView.bounds
+        let contentRect: CGRect
+        if let layer = playerLayer {
+            contentRect = layer.videoRect
+        } else {
+            contentRect = previewBounds
         }
-        return convertedFrame
+        guard contentRect.width > 0, contentRect.height > 0 else { return .zero }
+        
+        let scaleX = videoSize.width / contentRect.width
+        let scaleY = videoSize.height / contentRect.height
+        
+        // Position of overlay inside the content rect (top-left origin)
+        let originInContentX = overlayFrame.origin.x - contentRect.origin.x
+        let originInContentY = overlayFrame.origin.y - contentRect.origin.y
+        
+        let scaledWidth = overlayFrame.size.width * scaleX
+        let scaledHeight = overlayFrame.size.height * scaleY
+        let x = originInContentX * scaleX
+        // Flip from top-left (UIKit) to bottom-left (video composition)
+        let y = (contentRect.height - originInContentY - overlayFrame.size.height) * scaleY
+        
+        return CGRect(x: x, y: y, width: scaledWidth, height: scaledHeight)
     }
     
     // Setup video player
+    // Exposed to extensions for correct overlay coordinate conversion
+    var playerLayer: AVPlayerLayer?
+    
     private func setupVideoPlayer() {
         guard let mediaURL = mediaURL else {
             print("Invalid media URL.")
@@ -350,8 +367,10 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         let player = AVPlayer(url: mediaURL)
         let playerLayer = AVPlayerLayer(player: player)
         playerLayer.frame = videoPlayerView.bounds
+        playerLayer.videoGravity = .resizeAspect
         videoPlayerView.layer.sublayers?.forEach { $0.removeFromSuperlayer() } // Clean previous layers
         videoPlayerView.layer.addSublayer(playerLayer)
+        self.playerLayer = playerLayer
         player.play()
         
         // Hold strong reference to player
@@ -439,7 +458,7 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         if let textOverlay = textOverlay, let text = textOverlay.text, !text.isEmpty {
             let overlayLayer = createTextLayer(
                 text: text,
-                overlayFrame: textOverlay.frame,
+                overlayView: textOverlay,
                 videoSize: videoSize
             )
             parentLayer.addSublayer(overlayLayer)
