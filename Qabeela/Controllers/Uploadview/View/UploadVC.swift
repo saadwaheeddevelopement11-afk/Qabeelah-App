@@ -340,13 +340,12 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
     }
     
     @IBAction func setVideoTypeAction(_ sender: UIButton) {
-        if videoselectedSegment == 1 {
-            videoselectedSegment = 0
-            videoTypeLbl.text = "Video"
-        } else {
-            videoselectedSegment = 1
-            videoTypeLbl.text = "Moods"
-        }
+        self.view.endEditing(true)
+        guard let vc = self.storyboard?.instantiateViewController(withIdentifier: "SelectVisibilityVC") as? SelectVisibilityVC else { return }
+        vc.selectionMode = .videoType
+        vc.videoTypeDelegate = self
+        vc.currentSelection = videoTypeLbl.text ?? "Moods"
+        self.present(vc, animated: true)
     }
     
     //MARK: - Uploading Stuff
@@ -830,6 +829,14 @@ extension UploadVC: SelectCommunityDelegate {
         print("Selected Community: \(community)")
         self.selectedCommunity = community
         selectedCommunityLbl.text = community.name
+    }
+}
+
+extension UploadVC: SelectVideoTypeDelegate {
+    func didSelectVideoType(_ type: String, segment: Int) {
+        videoselectedSegment = segment
+        videoTypeLbl.text = type
+        print("Selected Video Type: \(type), Segment: \(segment)")
     }
 }
 

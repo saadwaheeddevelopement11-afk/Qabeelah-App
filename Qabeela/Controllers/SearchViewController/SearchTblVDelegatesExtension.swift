@@ -80,9 +80,14 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
                 //Configure reels cell...
                 cell.isLoadingReels = false //self.isLoadingReels
                 // Convert SearchVideos to Reel before passing
-                let convertedReels = reelsData.map { searchVideo in
-                    Reel(
-                        videoID: searchVideo.videoID,
+                let convertedReels = reelsData.compactMap { searchVideo -> Reel? in
+                    guard let videoID = searchVideo.videoID else {
+                        print("⚠️ Warning: SearchVideo has nil videoID, skipping conversion")
+                        return nil
+                    }
+                    
+                    var reel = Reel(
+                        videoID: videoID,
                         title: searchVideo.title,
                         description: searchVideo.description,
                         videoLocation: searchVideo.videoLocation,
@@ -103,6 +108,19 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
                         currentLocation: searchVideo.currentLocation,
                         videoKey: searchVideo.videoKey
                     )
+                    
+                    // Explicitly ensure videoID is set (safeguard)
+                    reel.videoID = videoID
+                    
+                    // Debug: Verify videoID is set
+                    print("🔍 [Search Mode] Converting SearchVideo to Reel - SearchVideo.videoID: \(videoID), Reel.videoID: \(reel.videoID ?? -1)")
+                    
+                    // Verify all critical fields
+                    if reel.videoID == nil {
+                        print("⚠️ ERROR: Reel.videoID is nil after creation! This should not happen.")
+                    }
+                    
+                    return reel
                 }
                 cell.isFromSearch = true
                 cell.configure(with: convertedReels)
@@ -153,8 +171,8 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
                 
                 cell.isLoadingReels = false
                 // Convert SearchVideos to Reel before passing
-                let convertedReels = reelsData.map { searchVideo in
-                    Reel(
+                let convertedReels = reelsData.map { searchVideo -> Reel in
+                    let reel = Reel(
                         videoID: searchVideo.videoID,
                         title: searchVideo.title,
                         description: searchVideo.description,
@@ -176,6 +194,9 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
                         currentLocation: searchVideo.currentLocation,
                         videoKey: searchVideo.videoKey
                     )
+                    // Debug: Verify videoID is set (category mode)
+                    print("🔍 [Category Mode] Converting SearchVideo to Reel - SearchVideo.videoID: \(searchVideo.videoID ?? -1), Reel.videoID: \(reel.videoID ?? -1)")
+                    return reel
                 }
                 cell.isFromSearch = false
                 cell.configure(with: convertedReels)
@@ -323,75 +344,6 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
         guard let videoIndex = videoIndexForRow(indexPath.row), videoIndex == videosData.count - 1 else { return }
         loadNextSearchPageIfNeeded()
     }
-    
-//    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-//        
-//        if !isSearching {
-//            let selectedVideo = categoryVideos[indexPath.row]
-//            if let vc = storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
-//                vc.selectedVideo = selectedVideo
-//                self.navigationController?.pushViewController(vc, animated: true)
-//                
-//                guard let storedVC = storedPlayerVC else {
-//                    return
-//                }
-//
-//                // Stop PiP before restoring
-//                if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
-//                    pipController.stopPictureInPicture()
-//                }
-//            }
-//        } else {
-//            if profileData != nil && indexPath.section == 0 {
-//                print("Profile Selected with Name: \(profileData?.username ?? "nil")")
-//                if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ProfileViewController") as? ProfileViewController {
-//                    vc.otherUserID = profileData?.id ?? 0
-//                    vc.isOtherProfile = true
-//                    self.navigationController?.pushViewController(vc, animated: true)
-//                }
-//                
-//            } else {
-//                let isReelsSection = (!reelsData.isEmpty && indexPath.section == (profileData != nil ? 1 : 0))
-//                if !isReelsSection {
-//                    print("Video Selected at: \(indexPath.row) with name: \(videosData[indexPath.item].title ?? "")")
-//                    if let vc = self.storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
-//                        let convertedVideo = videosData.map { searchVideo in
-//                            Video(
-//                                videoID: searchVideo.videoID,
-//                                userID: Int(searchVideo.username ?? "") ?? 0,
-//                                username: searchVideo.username,
-//                                title: searchVideo.title,
-//                                likes: searchVideo.likes ?? 0,
-//                                dislikes: searchVideo.dislikes ?? 0,
-//                                subscribersCount: searchVideo.subscriberCount,
-//                                avatar: searchVideo.avatar,
-//                                commentsCount: searchVideo.commentCount,
-//                                allowedComments: searchVideo.allowComments,
-//                                description: searchVideo.description,
-//                                thumbnail: searchVideo.thumbnail,
-//                                videoLocation: searchVideo.videoLocation,
-//                                time: searchVideo.time,
-//                                duration: searchVideo.duration,
-//                                views: searchVideo.views,
-//                                privacy: searchVideo.privacy
-//                            )
-//                        }
-//                        vc.selectedVideo = convertedVideo[indexPath.item]
-//                        self.navigationController?.pushViewController(vc, animated: true)
-//                        
-//                        guard let storedVC = storedPlayerVC else {
-//                            return
-//                        }
-//
-//                        // Stop PiP before restoring
-//                        if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
-//                            pipController.stopPictureInPicture()
-//                        }
-//                    }
-//                }
-//            }
-//        }
-//    }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         if isSearching {
@@ -613,17 +565,37 @@ extension SearchViewController: ReelSelectionDelegate {
     
     func didSelectReel(_ reel: [Reel], selectedIndex: IndexPath) {
         
+        guard selectedIndex.item < reel.count else {
+            print("⚠️ Error: Selected index \(selectedIndex.item) is out of bounds for reels array of size \(reel.count)")
+            return
+        }
+        
         var updatedReels = reel
         
         // Move the selected reel to the first position
         let selectedReel = updatedReels.remove(at: selectedIndex.item)
         updatedReels.insert(selectedReel, at: 0)
         
-        print("Selected Reel Name: \(reel[selectedIndex.item].title ?? "nil")")
+        // Debug: Print reel information
+        print("🔍 Selected Reel Info:")
+        print("   - Title: \(selectedReel.title ?? "nil")")
+        print("   - videoID: \(selectedReel.videoID ?? -1)")
+        print("   - videoLocation: \(selectedReel.videoLocation ?? "nil")")
+        print("   - Total reels to pass: \(updatedReels.count)")
+        print("   - First reel videoID: \(updatedReels.first?.videoID ?? -1)")
+        
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "SelectedReelsPlayerViewController") as? SelectedReelsPlayerViewController {
             vc.reels = updatedReels
-            vc.playReelID = reel[selectedIndex.item].videoID
-            vc.currentPlayingIndex = selectedIndex
+            vc.playReelID = selectedReel.videoID // Use the selected reel that's now at position 0
+            vc.currentPlayingIndex = IndexPath(item: 0, section: 0) // Update index since it's now first
+            
+            // Debug: Verify what we're passing
+            print("🔍 Passing to SelectedReelsPlayerViewController:")
+            print("   - playReelID: \(vc.playReelID ?? -1)")
+            print("   - currentPlayingIndex: \(vc.currentPlayingIndex?.item ?? -1)")
+            print("   - reels count: \(vc.reels.count)")
+            print("   - First reel in array videoID: \(vc.reels.first?.videoID ?? -1)")
+            
             self.navigationController?.pushViewController(vc, animated: true)
         }
     }

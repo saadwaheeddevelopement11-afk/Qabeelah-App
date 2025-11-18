@@ -7820,10 +7820,12 @@
                     </view>
                     <connections>
                         <outlet property="confirmButton" destination="QGx-1l-gFP" id="9cS-IF-ivq"/>
+                        <outlet property="firstOptionLbl" destination="NhI-9r-H2e" id="FE7-7a-IkB"/>
                         <outlet property="privateBtn" destination="gmf-a7-UbK" id="yLd-aQ-yTz"/>
                         <outlet property="privateImgView" destination="br8-fb-1Yk" id="YOX-wq-U4P"/>
                         <outlet property="publicBtn" destination="BE2-ZJ-GyY" id="vj8-3i-m6N"/>
                         <outlet property="publicImgView" destination="TZM-lw-BNW" id="Ty4-tX-E8f"/>
+                        <outlet property="secondOptionLbl" destination="003-dF-JcN" id="JaO-wQ-hz4"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="dXC-tm-qoL" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>

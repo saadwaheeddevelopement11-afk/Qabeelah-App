@@ -18,6 +18,7 @@ class SelectedReelsPlayerViewController: QabeelaBaseViewController {
     var currentPlayingIndex: IndexPath?
     var areReelsLoaded = true
     var playReelID: Int?
+    private var hasScrolledToInitialReel = false
     
     let pageLimit = 10
     var currentPage = 2
@@ -34,6 +35,32 @@ class SelectedReelsPlayerViewController: QabeelaBaseViewController {
         // Enable the interactive pop gesture
         self.navigationController?.interactivePopGestureRecognizer?.isEnabled = true
         self.navigationController?.interactivePopGestureRecognizer?.delegate = self
+    }
+    
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        
+        // Scroll to the initial reel if we have reels and haven't scrolled yet
+        guard !hasScrolledToInitialReel, !reels.isEmpty else { return }
+        
+        let indexPathToScroll: IndexPath?
+        
+        if let playingIndex = currentPlayingIndex, playingIndex.item < reels.count {
+            indexPathToScroll = playingIndex
+        } else if let playID = playReelID, let index = reels.firstIndex(where: { $0.videoID == playID }) {
+            indexPathToScroll = IndexPath(item: index, section: 0)
+        } else {
+            // Default to first reel if no specific index or ID provided
+            indexPathToScroll = IndexPath(item: 0, section: 0)
+        }
+        
+        if let indexPath = indexPathToScroll {
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.collectionView.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
+                self.hasScrolledToInitialReel = true
+            }
+        }
     }
     
     private func setupCollectionView() {

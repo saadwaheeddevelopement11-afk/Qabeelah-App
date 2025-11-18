@@ -125,16 +125,37 @@ class AGVideoPlayerView: UIView {
     private func addBufferingObserver() {
         guard let player = playerController.player else { return }
         
-        // Remove existing observers first
+        // Remove existing observers first - try both stored and current player
         if hasTimeControlStatusObserver {
-            safeRemoveObserver(player, forKeyPath: "timeControlStatus")
+            // Try to remove from stored player first (the one that actually has the observer)
+            if let storedPlayer = observedPlayer {
+                safeRemoveObserver(storedPlayer, forKeyPath: "timeControlStatus")
+                // Only try current player if it's different
+                if player !== storedPlayer {
+                    safeRemoveObserver(player, forKeyPath: "timeControlStatus")
+                }
+            } else {
+                // No stored player, try current player
+                safeRemoveObserver(player, forKeyPath: "timeControlStatus")
+            }
             hasTimeControlStatusObserver = false
         }
-        if hasBufferEmptyObserver, let item = observedPlayerItem {
-            safeRemoveObserver(item, forKeyPath: "isPlaybackBufferEmpty")
+        
+        if hasBufferEmptyObserver {
+            // Try to remove from stored item first
+            if let storedItem = observedPlayerItem {
+                safeRemoveObserver(storedItem, forKeyPath: "isPlaybackBufferEmpty")
+            }
+            // Also try current item if it's different from stored item
+            if let currentItem = player.currentItem {
+                if observedPlayerItem === nil || currentItem !== observedPlayerItem {
+                    safeRemoveObserver(currentItem, forKeyPath: "isPlaybackBufferEmpty")
+                }
+            }
             hasBufferEmptyObserver = false
         }
         
+        // Now add observers to the current player
         // Observe timeControlStatus for buffering
         let timeControlOptions: NSKeyValueObservingOptions = [.new, .old]
         safeAddObserver(player, forKeyPath: "timeControlStatus", options: timeControlOptions)
@@ -151,14 +172,33 @@ class AGVideoPlayerView: UIView {
     }
     
     private func removeBufferingObserver() {
-        if hasTimeControlStatusObserver, let player = observedPlayer {
-            safeRemoveObserver(player, forKeyPath: "timeControlStatus")
+        // Remove timeControlStatus observer
+        if hasTimeControlStatusObserver {
+            // Try to remove from current player first (most likely to have the observer)
+            if let currentPlayer = playerController.player {
+                safeRemoveObserver(currentPlayer, forKeyPath: "timeControlStatus")
+            }
+            // Also try to remove from stored reference if it's different
+            if let storedPlayer = observedPlayer, storedPlayer !== playerController.player {
+                safeRemoveObserver(storedPlayer, forKeyPath: "timeControlStatus")
+            }
             hasTimeControlStatusObserver = false
         }
-        if hasBufferEmptyObserver, let item = observedPlayerItem {
-            safeRemoveObserver(item, forKeyPath: "isPlaybackBufferEmpty")
+        
+        // Remove buffer empty observer
+        if hasBufferEmptyObserver {
+            // Try to remove from current player item first
+            if let currentItem = playerController.player?.currentItem {
+                safeRemoveObserver(currentItem, forKeyPath: "isPlaybackBufferEmpty")
+            }
+            // Also try to remove from stored reference if it's different
+            if let storedItem = observedPlayerItem, storedItem !== playerController.player?.currentItem {
+                safeRemoveObserver(storedItem, forKeyPath: "isPlaybackBufferEmpty")
+            }
             hasBufferEmptyObserver = false
         }
+        
+        // Clear stored references
         observedPlayer = nil
         observedPlayerItem = nil
     }

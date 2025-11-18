@@ -217,7 +217,8 @@ extension SearchViewController {
             
             do {
                 let decoder = JSONDecoder()
-                decoder.keyDecodingStrategy = .convertFromSnakeCase
+                // Don't use convertFromSnakeCase since we have explicit CodingKeys in all structs
+                // decoder.keyDecodingStrategy = .convertFromSnakeCase
                 let apiResponse = try decoder.decode(SearchAPIResponse.self, from: response)
                 
                 if !isLoadMore {
@@ -261,7 +262,16 @@ extension SearchViewController {
                 if let results = apiResponse.results {
                     for section in results {
                         if section.isMood {
-                            self.reelsData.append(contentsOf: section.listVid ?? [])
+                            let reels = section.listVid ?? []
+                            // Debug: Check if videoID is present in SearchVideos
+                            for reel in reels {
+                                if reel.videoID == nil {
+                                    print("⚠️ Warning: Found SearchVideo with nil videoID - title: \(reel.title ?? "nil")")
+                                } else {
+                                    print("✅ SearchVideo has videoID: \(reel.videoID ?? -1), title: \(reel.title ?? "nil")")
+                                }
+                            }
+                            self.reelsData.append(contentsOf: reels)
                         } else {
                             self.videosData.append(contentsOf: section.listVid ?? [])
                         }
@@ -326,6 +336,16 @@ struct SearchAPIResponse: Codable {
     let profile: SearchProfile?
     let users: [SearchUser]?
     let results: [SectionData]?
+    
+    enum CodingKeys: String, CodingKey {
+        case status
+        case message
+        case searchQuery = "search_query"
+        case pagination
+        case profile
+        case users
+        case results
+    }
 }
 
 struct SearchPaginationMetadata: Codable {
@@ -335,6 +355,15 @@ struct SearchPaginationMetadata: Codable {
     let userPages: Int?
     let videoTotal: Int?
     let videoPages: Int?
+    
+    enum CodingKeys: String, CodingKey {
+        case page
+        case limit
+        case userTotal = "user_total"
+        case userPages = "user_pages"
+        case videoTotal = "video_total"
+        case videoPages = "video_pages"
+    }
 }
 
 struct SearchUser: Codable {
@@ -344,6 +373,15 @@ struct SearchUser: Codable {
     let email: String?
     let phone: String?
     let avatar: String?
+    
+    enum CodingKeys: String, CodingKey {
+        case id
+        case username
+        case channelName = "channel_name"
+        case email
+        case phone
+        case avatar
+    }
 }
 
 extension SearchProfile {
