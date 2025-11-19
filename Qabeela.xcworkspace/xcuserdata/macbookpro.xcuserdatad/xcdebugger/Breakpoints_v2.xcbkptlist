@@ -318,6 +318,36 @@
             endingLineNumber = "230"
             landmarkName = "search(query:page:isLoadMore:)"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "FD8962CD-13BD-4594-8839-0DC0AF26B0E1 - e3675b07e184927e"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #2 (Foundation.Data) -&gt; () in Qabeela.SearchViewController.search(query: Swift.String, page: Swift.Int, isLoadMore: Swift.Bool) -&gt; ()"
+                  moduleName = "Qabeela.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/macbookpro/Documents/Qabeela/Qabeela/Qabeela/Controllers/SearchViewController/SearchVCExtension.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "231"
+                  endingLineNumber = "231">
+               </Location>
+               <Location
+                  uuid = "FD8962CD-13BD-4594-8839-0DC0AF26B0E1 - e3675b07e184927e"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #2 (Foundation.Data) -&gt; () in Qabeela.SearchViewController.search(query: Swift.String, page: Swift.Int, isLoadMore: Swift.Bool) -&gt; ()"
+                  moduleName = "Qabeela.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/macbookpro/Documents/Qabeela/Qabeela/Qabeela/Controllers/SearchViewController/SearchVCExtension.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "231"
+                  endingLineNumber = "231">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -334,6 +364,36 @@
             endingLineNumber = "251"
             landmarkName = "search(query:page:isLoadMore:)"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "C954EFB3-36F0-4621-A431-1DFEFE7650DA - e3675b07e1849525"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #2 (Foundation.Data) -&gt; () in Qabeela.SearchViewController.search(query: Swift.String, page: Swift.Int, isLoadMore: Swift.Bool) -&gt; ()"
+                  moduleName = "Qabeela.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/macbookpro/Documents/Qabeela/Qabeela/Qabeela/Controllers/SearchViewController/SearchVCExtension.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "252"
+                  endingLineNumber = "252">
+               </Location>
+               <Location
+                  uuid = "C954EFB3-36F0-4621-A431-1DFEFE7650DA - e3675b07e1849525"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #2 (Foundation.Data) -&gt; () in Qabeela.SearchViewController.search(query: Swift.String, page: Swift.Int, isLoadMore: Swift.Bool) -&gt; ()"
+                  moduleName = "Qabeela.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/macbookpro/Documents/Qabeela/Qabeela/Qabeela/Controllers/SearchViewController/SearchVCExtension.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "252"
+                  endingLineNumber = "252">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -365,6 +425,38 @@
             startingLineNumber = "271"
             endingLineNumber = "271"
             landmarkName = "search(query:page:isLoadMore:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "546F021E-993C-47DB-8CAB-7335D108EB7E"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "Qabeela/Controllers/HomeView/Extension/HomeNetworkExtension.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "98"
+            endingLineNumber = "98"
+            landmarkName = "getProfileInApp()"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "1ABA4FCA-6D15-4CA7-AEA7-A40C636133D1"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "Qabeela/Controllers/HomeView/View/HomeViewController.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "53"
+            endingLineNumber = "53"
+            landmarkName = "viewDidLoad()"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>

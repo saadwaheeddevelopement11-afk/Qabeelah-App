@@ -204,49 +204,148 @@ extension DiscoverViewController {
         }
     }
     
-//    func loadCategoryVideos(categoryId: Int) {
-//        Loader.shared.showLoader(on: self.view)
-//        let urlstring = "\(Constants().kBaseURL1)/api/videos?category_id=\(categoryId)"
-//        getApiResponseWithString(api: urlstring, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
-//            Loader.shared.hideLoader()
-//            self.categoryVideos = self.parseJSON(data: response)
-//            self.noVideosLbl.isHidden = !self.categoryVideos.isEmpty
-//            self.noVideosLbl.text = "No videos found"
-//            self.searchTblView.reloadData()
-//        }
-//    }
-    
-    func search(query: String) {
+    func search(query: String, page: Int, isLoadMore: Bool) {
+        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
         
-        let stringUrl = Constants().kBaseURL + "/search_new?my_query=\(query)"
-        getApiResponseWithString(api: stringUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+        guard !trimmedQuery.isEmpty else {
+            DispatchQueue.main.async {
+                Loader.shared.hideLoader()
+                self.noVideosLbl.isHidden = true
+                self.searchTblView.reloadData()
+            }
+            return
+        }
+        
+        lastSearchQuery = trimmedQuery
+        
+        guard !isFetchingSearch else { return }
+        isFetchingSearch = true
+        
+        if !isLoadMore {
+            Loader.shared.showLoader(on: self.view)
+            profileData = nil
+            reelsData.removeAll()
+            videosData.removeAll()
+            searchUsers.removeAll()
+        }
+        
+        guard var components = URLComponents(string: Constants().kBaseURL + "/search_new_2") else {
+            Loader.shared.hideLoader()
+            isFetchingSearch = false
+            return
+        }
+        
+        components.queryItems = [
+            URLQueryItem(name: "my_query", value: trimmedQuery),
+            URLQueryItem(name: "page", value: "\(page)"),
+            URLQueryItem(name: "limit", value: "\(searchPageLimit)")
+        ]
+        
+        guard let requestUrl = components.url?.absoluteString else {
+            Loader.shared.hideLoader()
+            isFetchingSearch = false
+            return
+        }
+        
+        getApiResponseWithString(api: requestUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+            
+            defer {
+                self.isFetchingSearch = false
+            }
+            
+            if !isLoadMore {
+                Loader.shared.hideLoader()
+            }
             
             do {
-                let sectionData = try JSONDecoder().decode([SectionData].self, from: response)
-                for section in sectionData {
-                    if let profile = section.profile?.first {
-                        self.profileData = profile
-                    }
-                    if section.isMood {
-                        self.reelsData.append(contentsOf: section.listVid ?? [])
+                let decoder = JSONDecoder()
+                // Don't use convertFromSnakeCase since we have explicit CodingKeys in all structs
+                let apiResponse = try decoder.decode(DiscoverSearchAPIResponse.self, from: response)
+                
+                if !isLoadMore {
+                    self.profileData = nil
+                    self.reelsData.removeAll()
+                    self.videosData.removeAll()
+                    self.searchUsers.removeAll()
+                }
+                
+                if let users = apiResponse.users, !users.isEmpty {
+                    let mappedUsers = users.map { SearchProfile(user: $0) }
+                    if !isLoadMore {
+                        self.searchUsers = mappedUsers
                     } else {
-                        self.videosData.append(contentsOf: section.listVid ?? [])
+                        for profile in mappedUsers {
+                            guard let profileId = profile.id else {
+                                if !self.searchUsers.contains(where: { $0.username == profile.username }) {
+                                    self.searchUsers.append(profile)
+                                }
+                                continue
+                            }
+                            if !self.searchUsers.contains(where: { $0.id == profileId }) {
+                                self.searchUsers.append(profile)
+                            }
+                        }
+                    }
+                } else if !isLoadMore {
+                    self.searchUsers.removeAll()
+                }
+                
+                if let profileFromResponse = apiResponse.profile, !isLoadMore {
+                    if !self.searchUsers.contains(where: { $0.id == profileFromResponse.id }) {
+                        self.searchUsers.insert(profileFromResponse, at: 0)
                     }
                 }
                 
-                DispatchQueue.main.async {
-                    if self.videosData.isEmpty && self.reelsData.isEmpty && self.profileData == nil {
-                        self.noVideosLbl.isHidden = false
-                    } else {
-                        self.noVideosLbl.isHidden = true
+                if self.profileData == nil || !isLoadMore {
+                    self.profileData = self.searchUsers.first
+                }
+                
+                if let results = apiResponse.results {
+                    for section in results {
+                        if section.isMood {
+                            self.reelsData.append(contentsOf: section.listVid ?? [])
+                        } else {
+                            self.videosData.append(contentsOf: section.listVid ?? [])
+                        }
                     }
-                    self.noVideosLbl.text = "No search results found"
+                }
+                
+                let currentPage = apiResponse.pagination?.page ?? page
+                let userPages = apiResponse.pagination?.userPages ?? currentPage
+                let videoPages = apiResponse.pagination?.videoPages ?? currentPage
+                self.searchCurrentPage = currentPage
+                let calculatedTotalPages = max(userPages, videoPages)
+                self.searchTotalPages = max(calculatedTotalPages, 1)
+                
+                DispatchQueue.main.async {
+                    let hasResults = !self.videosData.isEmpty || !self.reelsData.isEmpty || !self.searchUsers.isEmpty || self.profileData != nil
+                    self.noVideosLbl.isHidden = hasResults
+                    self.noVideosLbl.text = hasResults ? "" : "No search results found"
                     self.searchTblView.reloadData()
                 }
             } catch {
                 self.handleDecodingError(error)
+                DispatchQueue.main.async {
+                    if self.videosData.isEmpty && self.reelsData.isEmpty && self.profileData == nil {
+                        self.noVideosLbl.isHidden = false
+                        self.noVideosLbl.text = "No search results found"
+                    }
+                    self.searchTblView.reloadData()
+                }
             }
         }
+    }
+    
+    func loadNextSearchPageIfNeeded() {
+        guard isSearching,
+              !lastSearchQuery.isEmpty,
+              searchCurrentPage < searchTotalPages,
+              !isFetchingSearch else {
+            return
+        }
+        
+        let nextPage = searchCurrentPage + 1
+        search(query: lastSearchQuery, page: nextPage, isLoadMore: true)
     }
     
     //Button to go to the Profile
@@ -262,3 +361,92 @@ extension DiscoverViewController {
         }
     }
 }
+
+// MARK: - API Response Models
+struct DiscoverSearchAPIResponse: Codable {
+    let status: Bool?
+    let message: String?
+    let searchQuery: String?
+    let pagination: DiscoverSearchPaginationMetadata?
+    let profile: SearchProfile?
+    let users: [DiscoverSearchUser]?
+    let results: [SectionData]?
+    
+    enum CodingKeys: String, CodingKey {
+        case status
+        case message
+        case searchQuery = "search_query"
+        case pagination
+        case profile
+        case users
+        case results
+    }
+}
+
+struct DiscoverSearchPaginationMetadata: Codable {
+    let page: Int?
+    let limit: Int?
+    let userTotal: Int?
+    let userPages: Int?
+    let videoTotal: Int?
+    let videoPages: Int?
+    
+    enum CodingKeys: String, CodingKey {
+        case page
+        case limit
+        case userTotal = "user_total"
+        case userPages = "user_pages"
+        case videoTotal = "video_total"
+        case videoPages = "video_pages"
+    }
+}
+
+struct DiscoverSearchUser: Codable {
+    let id: Int?
+    let username: String?
+    let channelName: String?
+    let email: String?
+    let phone: String?
+    let avatar: String?
+    
+    enum CodingKeys: String, CodingKey {
+        case id
+        case username
+        case channelName = "channel_name"
+        case email
+        case phone
+        case avatar
+    }
+}
+
+extension SearchProfile {
+    init(user: DiscoverSearchUser) {
+        let phoneValue: Int?
+        if let phone = user.phone, let phoneInt = Int(phone) {
+            phoneValue = phoneInt
+        } else {
+            phoneValue = nil
+        }
+        
+        self.init(
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            gender: nil,
+            isPassword: nil,
+            firstName: nil,
+            lastName: nil,
+            age: nil,
+            phone: phoneValue,
+            channelName: user.channelName,
+            avatar: user.avatar,
+            cover: nil,
+            likes: nil,
+            dislikes: nil,
+            commentsCount: nil,
+            views: nil,
+            followers: 0
+        )
+    }
+}
+

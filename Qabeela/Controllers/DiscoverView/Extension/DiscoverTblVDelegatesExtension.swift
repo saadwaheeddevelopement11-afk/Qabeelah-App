@@ -391,6 +391,23 @@ extension DiscoverViewController: UITableViewDelegate, UITableViewDataSource {
         return (view.bounds.height / 100) * 37
     }
     
+    func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+        // Trigger pagination when scrolling near the bottom in search mode
+        if isSearching {
+            let videosSectionIndex = {
+                var index = 0
+                if profileData != nil { index += 1 }
+                if !reelsData.isEmpty { index += 1 }
+                return index
+            }()
+            
+            // Check if we're near the bottom of the videos section
+            if indexPath.section == videosSectionIndex && indexPath.row >= videosData.count - 3 {
+                loadNextSearchPageIfNeeded()
+            }
+        }
+    }
+    
     // **Helper function to configure a video cell**
     private func configureVideoCell(_ cell: HomeVideosCell, with video: Video) {
         cell.videoNameLbl.text = video.title

@@ -25,11 +25,19 @@ class DiscoverViewController: QabeelaBaseViewController {
     var profileData: SearchProfile?
     var reelsData: [SearchVideos] = []
     var videosData: [SearchVideos] = []
+    var searchUsers: [SearchProfile] = [] // For storing multiple users from search
     
     var areCategoriesLoaded = false // Flag to indicate if categories are loaded
     var selectedIndex = 0 // Currently selected category index
     
     var searchWorkItem: DispatchWorkItem?
+    
+    // Pagination properties for search
+    var searchCurrentPage = 1
+    var searchTotalPages = 1
+    var isFetchingSearch = false
+    var searchPageLimit = 10
+    var lastSearchQuery = ""
     
     var topTitle = ""
     var communityId = 0
@@ -126,18 +134,24 @@ class DiscoverViewController: QabeelaBaseViewController {
         profileData = nil
         reelsData.removeAll()
         videosData.removeAll()
+        searchUsers.removeAll()
         
         searchWorkItem?.cancel() // Cancel any ongoing task
 
         let query = textField.text ?? ""
+        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        lastSearchQuery = trimmedQuery
+        searchCurrentPage = 1
+        searchTotalPages = 1
 
         let workItem = DispatchWorkItem { [weak self] in
-            self?.search(query: query)
+            self?.search(query: trimmedQuery, page: 1, isLoadMore: false)
         }
 
         searchWorkItem = workItem
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: workItem) // Delay of 0.5 seconds
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: workItem)
     }
     
     @objc func textFieldBeginEditing(_ textField: UITextField) {
@@ -161,6 +175,11 @@ class DiscoverViewController: QabeelaBaseViewController {
         profileData = nil
         reelsData.removeAll()
         videosData.removeAll()
+        searchUsers.removeAll()
+        lastSearchQuery = ""
+        searchCurrentPage = 1
+        searchTotalPages = 1
+        isFetchingSearch = false
         
         // Reload the currently selected category
         if !allCategories.isEmpty {

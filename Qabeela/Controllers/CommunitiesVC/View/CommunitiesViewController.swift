@@ -107,9 +107,16 @@ class CommunitiesViewController: QabeelaBaseViewController {
             do {
                 let result = try JSONDecoder().decode(CommunitiesResponse.self, from: response)
                 
+                // Get joined communities list from UserDefaults
+                let joinedCommunities = UserDefaults.standard.array(forKey: Constants().joinedCommunities) as? [Int] ?? []
+                
                 // Split data based on icon availability
-                self.circleCommunities = result.communities.filter { !$0.iconCircle.isEmpty }
-                self.squareCommunities = result.communities.filter { !$0.iconSquare.isEmpty }
+                let allCircleCommunities = result.communities.filter { !$0.iconCircle.isEmpty }
+                let allSquareCommunities = result.communities.filter { !$0.iconSquare.isEmpty }
+                
+                // Sort communities: joined first, then by joinCount descending
+                self.circleCommunities = self.sortCommunities(allCircleCommunities, joinedCommunities: joinedCommunities)
+                self.squareCommunities = self.sortCommunities(allSquareCommunities, joinedCommunities: joinedCommunities)
                 
                 DispatchQueue.main.async {
                     // Setup header after data is loaded
@@ -128,6 +135,31 @@ class CommunitiesViewController: QabeelaBaseViewController {
                 }
             }
         }
+    }
+    
+    // MARK: - Sort Communities
+    /// Sorts communities so that joined communities appear first, then remaining communities sorted by joinCount in descending order
+    private func sortCommunities(_ communities: [Community], joinedCommunities: [Int]) -> [Community] {
+        // Separate joined and non-joined communities
+        var joined: [Community] = []
+        var notJoined: [Community] = []
+        
+        for community in communities {
+            if joinedCommunities.contains(community.id) {
+                joined.append(community)
+            } else {
+                notJoined.append(community)
+            }
+        }
+        
+        // Sort joined communities by joinCount descending (optional, can be removed if not needed)
+        joined.sort { $0.joinCount > $1.joinCount }
+        
+        // Sort non-joined communities by joinCount descending
+        notJoined.sort { $0.joinCount > $1.joinCount }
+        
+        // Return joined first, then non-joined
+        return joined + notJoined
     }
 }
 

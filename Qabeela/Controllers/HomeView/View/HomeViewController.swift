@@ -52,6 +52,9 @@ class HomeViewController: QabeelaBaseViewController {
         
         let unread = NotificationManager.shared.getUnreadCount()
         notificationsBtn.showBadge(count: unread)
+        
+        // Update joined communities list in background
+        updateJoinedCommunitiesList()
     }
     
     override func onNetworkReconnect() {
@@ -92,6 +95,9 @@ class HomeViewController: QabeelaBaseViewController {
         self.tabBarController?.tabBar.isHidden = false
         
         fetchContinueWatchingVideos()
+        
+        // Update joined communities list when returning to home screen
+        updateJoinedCommunitiesList()
         
         loadVideosWatchDurations(videos: videos) { [weak self] updatedVideos in
             DispatchQueue.main.async {
@@ -261,6 +267,39 @@ class HomeViewController: QabeelaBaseViewController {
 //        let quality = shouldLimitDataUsage() ? .low : .high
 //        // Your API call here
 //    }
+    
+    // MARK: - Update Joined Communities List
+    /// Updates the joined communities list in UserDefaults by calling the API with community_id=0
+    /// This runs in the background and doesn't affect UI performance
+    func updateJoinedCommunitiesList() {
+        // Run on background queue to avoid blocking UI
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let urlString = Constants().kBaseURL + "/community_toggle_join?community_id=0"
+            
+            self?.getApiResponseWithString(
+                api: urlString,
+                querUrl: nil,
+                parameter: nil,
+                urlEncoding: nil,
+                jsonEncoding: .default,
+                method: .post,
+                header: self?.getHeaderContent()
+            ) { response in
+                do {
+                    let decoder = JSONDecoder()
+                    let communityResponse = try decoder.decode(CommunityResponse.self, from: response)
+                    
+                    // Update UserDefaults with the latest joined communities list
+                    DispatchQueue.main.async {
+                        UserDefaults.standard.set(communityResponse.communities, forKey: Constants().joinedCommunities)
+                        print("✅ Updated joined communities list: \(communityResponse.communities)")
+                    }
+                } catch {
+                    print("⚠️ Error decoding joined communities response: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
 }
 
 extension UIButton {
