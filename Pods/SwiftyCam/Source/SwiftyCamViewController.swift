@@ -25,7 +25,6 @@ open class SwiftyCamViewController: UIViewController {
 
 	// MARK: Enumeration Declaration
 
-    public var captureMode: CaptureMode = .Mood
 	/// Enumeration for Camera Selection
 
     public enum CameraSelection: String {
@@ -1051,13 +1050,6 @@ fileprivate func changeFlashSettings(device: AVCaptureDevice, mode: FlashMode) {
 
 extension SwiftyCamViewController : SwiftyCamButtonDelegate {
 
-    
-    // MARK: Enumeration Declaration
-    public enum CaptureMode {
-        case Video
-        case Mood
-    }
-    
 	/// Sets the maximum duration of the SwiftyCamButton
 
 	public func setMaxiumVideoDuration() -> Double {
@@ -1067,12 +1059,7 @@ extension SwiftyCamViewController : SwiftyCamButtonDelegate {
 	/// Set UITapGesture to take photo
 
 	public func buttonWasTapped() {
-//		takePhoto()
-        if self.isVideoRecording == true {
-            stopVideoRecording()
-        } else {
-            startVideoRecording()            
-        }
+		takePhoto()
 	}
 
 	/// Set UILongPressGesture start to begin video

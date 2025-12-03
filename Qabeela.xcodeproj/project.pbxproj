@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 70;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -40,6 +40,11 @@
 		525DFDFD2C4FB0B900B40DFD /* CategoriesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFDFC2C4FB0B900B40DFD /* CategoriesModel.swift */; };
 		525DFDFF2C4FB0EE00B40DFD /* Extension+UILabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFDFE2C4FB0ED00B40DFD /* Extension+UILabel.swift */; };
 		525DFE012C4FB12400B40DFD /* DiscoverColvDelegateExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFE002C4FB12400B40DFD /* DiscoverColvDelegateExtension.swift */; };
+		526E2F2C2ED7272700ECBFBD /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 526E2F2B2ED7272700ECBFBD /* FirebaseCrashlytics */; };
+		526E2F3A2ED72C8500ECBFBD /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 526E2F392ED72C8500ECBFBD /* FirebaseAnalytics */; };
+		526E2F3C2ED72C8500ECBFBD /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 526E2F3B2ED72C8500ECBFBD /* FirebaseAuth */; };
+		526E2F3E2ED72C8500ECBFBD /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 526E2F3D2ED72C8500ECBFBD /* FirebaseCrashlytics */; };
+		526E2F402ED72C8500ECBFBD /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 526E2F3F2ED72C8500ECBFBD /* FirebaseMessaging */; };
 		527D54E02CE5D2DE00FA4ECE /* EmailVerificationVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527D54DF2CE5D2DE00FA4ECE /* EmailVerificationVC.swift */; };
 		527D54E22CEB5E1E00FA4ECE /* anim_colorful_dots.json in Resources */ = {isa = PBXBuildFile; fileRef = 527D54E12CEB5E1E00FA4ECE /* anim_colorful_dots.json */; };
 		527D54E42CEB5EC900FA4ECE /* Loader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527D54E32CEB5EC400FA4ECE /* Loader.swift */; };
@@ -81,6 +86,7 @@
 		5287552B2C887C82009FF749 /* ReelsPlayerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5287552A2C887C82009FF749 /* ReelsPlayerViewController.swift */; };
 		5287552E2C887CF2009FF749 /* ReelsPlayerCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5287552C2C887CF2009FF749 /* ReelsPlayerCollectionViewCell.swift */; };
 		5287552F2C887CF2009FF749 /* ReelsPlayerCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5287552D2C887CF2009FF749 /* ReelsPlayerCollectionViewCell.xib */; };
+		5292FA812EDED1B900BA64C4 /* UserNotifications.framework in Resources */ = {isa = PBXBuildFile; fileRef = 529ED5842EDEC9F900049145 /* UserNotifications.framework */; };
 		529510632D2FD21B00921444 /* UserVideoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529510622D2FD21B00921444 /* UserVideoViewController.swift */; };
 		529510662D2FF29D00921444 /* NotificationsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529510652D2FF29D00921444 /* NotificationsViewController.swift */; };
 		529510692D31083800921444 /* SignUpViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529510682D31083800921444 /* SignUpViewController.swift */; };
@@ -104,6 +110,7 @@
 		529604AD2E39EFE200BAD155 /* CommunitiesResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529604AC2E39EFDE00BAD155 /* CommunitiesResponse.swift */; };
 		529604B32E3A3CFD00BAD155 /* SelectCommunitiesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529604B22E3A3CFD00BAD155 /* SelectCommunitiesViewController.swift */; };
 		529624382D59FC2700901E8F /* VideoTestPlayVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529624372D59FC2700901E8F /* VideoTestPlayVC.swift */; };
+		529ED5852EDEC9F900049145 /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 529ED5842EDEC9F900049145 /* UserNotifications.framework */; };
 		52A08B272D70773700D95B1A /* WatchHistoryTableViewCellNew.xib in Resources */ = {isa = PBXBuildFile; fileRef = 52A08B262D70773700D95B1A /* WatchHistoryTableViewCellNew.xib */; };
 		52A08B282D70773700D95B1A /* WatchHistoryTableViewCellNew.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52A08B252D70773700D95B1A /* WatchHistoryTableViewCellNew.swift */; };
 		52A08B2A2D719A6800D95B1A /* VideoPlayerTransitionAnimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52A08B292D719A5D00D95B1A /* VideoPlayerTransitionAnimator.swift */; };
@@ -186,6 +193,14 @@
 		52DC2A522D66F89F0071654C /* VideoPlayerVCExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52DC2A512D66F8980071654C /* VideoPlayerVCExtension.swift */; };
 		52DC2A542D66F9780071654C /* VideoPlayerNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52DC2A532D66F9700071654C /* VideoPlayerNetwork.swift */; };
 		52DC2A562D670EC80071654C /* CustomFontView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52DC2A552D670EBE0071654C /* CustomFontView.swift */; };
+		52DDBC162ED9864700803A40 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 52DDBC152ED9864700803A40 /* Lottie */; };
+		52DDBC192ED989BA00803A40 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 52DDBC182ED989BA00803A40 /* Alamofire */; };
+		52DDBC1B2ED98A7300803A40 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 52DDBC1A2ED98A7300803A40 /* FirebaseAnalytics */; };
+		52DDBC1D2ED98A7300803A40 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 52DDBC1C2ED98A7300803A40 /* FirebaseAuth */; };
+		52DDBC1F2ED98A7300803A40 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 52DDBC1E2ED98A7300803A40 /* FirebaseCrashlytics */; };
+		52DDBC212ED98A7300803A40 /* FirebaseInAppMessaging-Beta in Frameworks */ = {isa = PBXBuildFile; productRef = 52DDBC202ED98A7300803A40 /* FirebaseInAppMessaging-Beta */; };
+		52DDBC242ED98B6C00803A40 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 52DDBC232ED98B6C00803A40 /* GoogleSignIn */; };
+		52DDBC272ED98CB800803A40 /* SDWebImage in Frameworks */ = {isa = PBXBuildFile; productRef = 52DDBC262ED98CB800803A40 /* SDWebImage */; };
 		52E23AB52E82B0B4008014DD /* NotificationResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52E23AB42E82B0B0008014DD /* NotificationResponse.swift */; };
 		52EB48EB2D27EF91000FB451 /* CircleLoader.json in Resources */ = {isa = PBXBuildFile; fileRef = 52EB48EA2D27EF91000FB451 /* CircleLoader.json */; };
 		52EE04D12C5B66E5001D499A /* UploadedVideosByUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52EE04D02C5B66E5001D499A /* UploadedVideosByUser.swift */; };
@@ -197,11 +212,11 @@
 		52F23B9C2C4E8D610085F2EF /* SignUpTextFieldDelagateExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52F23B9B2C4E8D610085F2EF /* SignUpTextFieldDelagateExtension.swift */; };
 		52F8DC112D5C64B6006D32C9 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 52F8DC102D5C64B6006D32C9 /* GoogleService-Info.plist */; };
 		52FA8F6B2C90618800C6B2C1 /* ReelsPlayerCollectionViewDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52FA8F6A2C90618800C6B2C1 /* ReelsPlayerCollectionViewDelegate.swift */; };
-		53547BF718571D56FC7BCA5E /* Pods_Qabeela.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F5B691AD7B8224CC4B51EEDB /* Pods_Qabeela.framework */; };
+		CB716301D313BB127F8F066D /* Pods_Qabeela.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A4853B6A39B6C5914300E671 /* Pods_Qabeela.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0538EF0F30DC8576A35E75DB /* Pods-Qabeela.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Qabeela.debug.xcconfig"; path = "Target Support Files/Pods-Qabeela/Pods-Qabeela.debug.xcconfig"; sourceTree = "<group>"; };
+		363B31B21DC94090AB016A30 /* Pods-Qabeela.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Qabeela.release.xcconfig"; path = "Target Support Files/Pods-Qabeela/Pods-Qabeela.release.xcconfig"; sourceTree = "<group>"; };
 		52044DDF2C37CC0D006D869C /* QabeelaBaseViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QabeelaBaseViewController.swift; sourceTree = "<group>"; };
 		52044DE92C3A545C006D869C /* HomeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeModel.swift; sourceTree = "<group>"; };
 		52044DEB2C3A54E6006D869C /* HomeTableViewDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTableViewDelegate.swift; sourceTree = "<group>"; };
@@ -300,6 +315,7 @@
 		529604AC2E39EFDE00BAD155 /* CommunitiesResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitiesResponse.swift; sourceTree = "<group>"; };
 		529604B22E3A3CFD00BAD155 /* SelectCommunitiesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectCommunitiesViewController.swift; sourceTree = "<group>"; };
 		529624372D59FC2700901E8F /* VideoTestPlayVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoTestPlayVC.swift; sourceTree = "<group>"; };
+		529ED5842EDEC9F900049145 /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
 		52A08B252D70773700D95B1A /* WatchHistoryTableViewCellNew.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchHistoryTableViewCellNew.swift; sourceTree = "<group>"; };
 		52A08B262D70773700D95B1A /* WatchHistoryTableViewCellNew.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = WatchHistoryTableViewCellNew.xib; sourceTree = "<group>"; };
 		52A08B292D719A5D00D95B1A /* VideoPlayerTransitionAnimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlayerTransitionAnimator.swift; sourceTree = "<group>"; };
@@ -396,13 +412,21 @@
 		52F8DC102D5C64B6006D32C9 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		52F8DC122D60E6DB006D32C9 /* QabeelaRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QabeelaRelease.entitlements; sourceTree = "<group>"; };
 		52FA8F6A2C90618800C6B2C1 /* ReelsPlayerCollectionViewDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReelsPlayerCollectionViewDelegate.swift; sourceTree = "<group>"; };
-		80C310CE6005835293C9B255 /* Pods-Qabeela.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Qabeela.release.xcconfig"; path = "Target Support Files/Pods-Qabeela/Pods-Qabeela.release.xcconfig"; sourceTree = "<group>"; };
-		F5B691AD7B8224CC4B51EEDB /* Pods_Qabeela.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Qabeela.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		646D7AA88FF17817B1662AC0 /* Pods-Qabeela.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Qabeela.debug.xcconfig"; path = "Target Support Files/Pods-Qabeela/Pods-Qabeela.debug.xcconfig"; sourceTree = "<group>"; };
+		A4853B6A39B6C5914300E671 /* Pods_Qabeela.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Qabeela.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		5259B9002E5C3E1E007CC437 /* SearchViewController */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = SearchViewController; sourceTree = "<group>"; };
-		5296049E2E39E89E00BAD155 /* CommunitiesColVCell */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = CommunitiesColVCell; sourceTree = "<group>"; };
+		5259B9002E5C3E1E007CC437 /* SearchViewController */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SearchViewController;
+			sourceTree = "<group>";
+		};
+		5296049E2E39E89E00BAD155 /* CommunitiesColVCell */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CommunitiesColVCell;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -410,8 +434,22 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				53547BF718571D56FC7BCA5E /* Pods_Qabeela.framework in Frameworks */,
+				529ED5852EDEC9F900049145 /* UserNotifications.framework in Frameworks */,
+				52DDBC212ED98A7300803A40 /* FirebaseInAppMessaging-Beta in Frameworks */,
+				52DDBC192ED989BA00803A40 /* Alamofire in Frameworks */,
+				526E2F2C2ED7272700ECBFBD /* FirebaseCrashlytics in Frameworks */,
+				526E2F3C2ED72C8500ECBFBD /* FirebaseAuth in Frameworks */,
+				526E2F402ED72C8500ECBFBD /* FirebaseMessaging in Frameworks */,
+				526E2F3E2ED72C8500ECBFBD /* FirebaseCrashlytics in Frameworks */,
+				526E2F3A2ED72C8500ECBFBD /* FirebaseAnalytics in Frameworks */,
+				52DDBC1D2ED98A7300803A40 /* FirebaseAuth in Frameworks */,
+				52DDBC272ED98CB800803A40 /* SDWebImage in Frameworks */,
 				522DF2412EC6EF9C00D62EFF /* StoreKit.framework in Frameworks */,
+				52DDBC1F2ED98A7300803A40 /* FirebaseCrashlytics in Frameworks */,
+				52DDBC1B2ED98A7300803A40 /* FirebaseAnalytics in Frameworks */,
+				52DDBC162ED9864700803A40 /* Lottie in Frameworks */,
+				52DDBC242ED98B6C00803A40 /* GoogleSignIn in Frameworks */,
+				CB716301D313BB127F8F066D /* Pods_Qabeela.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -421,8 +459,9 @@
 		4A04456ED62BBC479D8DEF30 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				529ED5842EDEC9F900049145 /* UserNotifications.framework */,
 				522DF2402EC6EF9C00D62EFF /* StoreKit.framework */,
-				F5B691AD7B8224CC4B51EEDB /* Pods_Qabeela.framework */,
+				A4853B6A39B6C5914300E671 /* Pods_Qabeela.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -1617,8 +1656,8 @@
 		56AF6704A17EEC33E6D96E8F /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				0538EF0F30DC8576A35E75DB /* Pods-Qabeela.debug.xcconfig */,
-				80C310CE6005835293C9B255 /* Pods-Qabeela.release.xcconfig */,
+				646D7AA88FF17817B1662AC0 /* Pods-Qabeela.debug.xcconfig */,
+				363B31B21DC94090AB016A30 /* Pods-Qabeela.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -1630,11 +1669,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 52B366012C10790200789B05 /* Build configuration list for PBXNativeTarget "Qabeela" */;
 			buildPhases = (
-				90CDB5A275814A287929272A /* [CP] Check Pods Manifest.lock */,
+				0221FB5B0C56938E9E4CE5E2 /* [CP] Check Pods Manifest.lock */,
 				52B365E92C10790100789B05 /* Sources */,
 				52B365EA2C10790100789B05 /* Frameworks */,
 				52B365EB2C10790100789B05 /* Resources */,
-				349607214A03D8346A9B2F38 /* [CP] Embed Pods Frameworks */,
+				526E2F4D2ED731CE00ECBFBD /* ShellScript */,
+				41868BE9672AB5E77949C097 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -1665,7 +1705,6 @@
 				};
 			};
 			buildConfigurationList = 52B365E82C10790100789B05 /* Build configuration list for PBXProject "Qabeela" */;
-			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -1673,6 +1712,14 @@
 				Base,
 			);
 			mainGroup = 52B365E42C10790100789B05;
+			packageReferences = (
+				526E2F2A2ED7272700ECBFBD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				52DDBC142ED9864700803A40 /* XCRemoteSwiftPackageReference "lottie-spm" */,
+				52DDBC172ED989BA00803A40 /* XCRemoteSwiftPackageReference "Alamofire" */,
+				52DDBC222ED98B6C00803A40 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				52DDBC252ED98CB800803A40 /* XCRemoteSwiftPackageReference "SDWebImage" */,
+			);
+			preferredProjectObjectVersion = 77;
 			productRefGroup = 52B365EE2C10790100789B05 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -1687,6 +1734,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5292FA812EDED1B900BA64C4 /* UserNotifications.framework in Resources */,
 				52B366282C10823300789B05 /* Metropolis-Thin.otf in Resources */,
 				52821A382D4A102000B61D34 /* ProfileTableViewCell.xib in Resources */,
 				52B365FA2C10790200789B05 /* Assets.xcassets in Resources */,
@@ -1763,24 +1811,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		349607214A03D8346A9B2F38 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		90CDB5A275814A287929272A /* [CP] Check Pods Manifest.lock */ = {
+		0221FB5B0C56938E9E4CE5E2 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1801,6 +1832,50 @@
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
+		};
+		41868BE9672AB5E77949C097 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			inputPaths = (
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		526E2F4D2ED731CE00ECBFBD /* ShellScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"$(SRCROOT)/${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"$(SRCROOT)/${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(SRCROOT)/$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(SRCROOT)/$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+				"$(SRCROOT)/${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}.debug.dylib",
+			);
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -2074,7 +2149,7 @@
 		};
 		52B366022C10790200789B05 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 0538EF0F30DC8576A35E75DB /* Pods-Qabeela.debug.xcconfig */;
+			baseConfigurationReference = 646D7AA88FF17817B1662AC0 /* Pods-Qabeela.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -2083,8 +2158,9 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 3S2R4VGG68;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Qabeela/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Qabeelah;
@@ -2103,6 +2179,109 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.4;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-l\"c++\"",
+					"-l\"compression\"",
+					"-l\"sqlite3\"",
+					"-l\"swiftCoreGraphics\"",
+					"-l\"z\"",
+					"-framework",
+					"\"Alamofire\"",
+					"-framework",
+					"\"AppAuth\"",
+					"-framework",
+					"\"AppCheckCore\"",
+					"-framework",
+					"\"CFNetwork\"",
+					"-framework",
+					"\"CoreGraphics\"",
+					"-framework",
+					"\"CoreTelephony\"",
+					"-framework",
+					"\"CoreText\"",
+					"-framework",
+					"\"FBLPromises\"",
+					"-framework",
+					"\"FirebaseAppCheckInterop\"",
+					"-framework",
+					"\"FirebaseAuth\"",
+					"-framework",
+					"\"FirebaseAuthInterop\"",
+					"-framework",
+					"\"FirebaseCore\"",
+					"-framework",
+					"\"FirebaseCoreExtension\"",
+					"-framework",
+					"\"FirebaseCoreInternal\"",
+					"-framework",
+					"\"FirebaseInstallations\"",
+					"-framework",
+					"\"FirebaseMessaging\"",
+					"-framework",
+					"\"Foundation\"",
+					"-framework",
+					"\"GTMAppAuth\"",
+					"-framework",
+					"\"GTMSessionFetcher\"",
+					"-framework",
+					"\"GoogleDataTransport\"",
+					"-framework",
+					"\"GoogleSignIn\"",
+					"-framework",
+					"\"GoogleUtilities\"",
+					"-framework",
+					"\"IQKeyboardManagerSwift\"",
+					"-framework",
+					"\"ImageIO\"",
+					"-framework",
+					"\"LocalAuthentication\"",
+					"-framework",
+					"\"Lottie\"",
+					"-framework",
+					"\"QuartzCore\"",
+					"-framework",
+					"\"Realm\"",
+					"-framework",
+					"\"RealmSwift\"",
+					"-framework",
+					"\"RecaptchaInterop\"",
+					"-framework",
+					"\"SDWebImage\"",
+					"-framework",
+					"\"SVPinView\"",
+					"-framework",
+					"\"SafariServices\"",
+					"-framework",
+					"\"Security\"",
+					"-framework",
+					"\"SideMenu\"",
+					"-framework",
+					"\"SkeletonView\"",
+					"-framework",
+					"\"SwiftyCam\"",
+					"-framework",
+					"\"SystemConfiguration\"",
+					"-framework",
+					"\"UIKit\"",
+					"-framework",
+					"\"Wormholy\"",
+					"-framework",
+					"\"nanopb\"",
+					"-weak_framework",
+					"\"AuthenticationServices\"",
+					"-weak_framework",
+					"\"Combine\"",
+					"-weak_framework",
+					"\"DeviceCheck\"",
+					"-weak_framework",
+					"\"SwiftUI\"",
+					"-weak_framework",
+					"\"UIKit\"",
+					"-weak_framework",
+					UserNotifications,
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.digiCarriage.qabeela;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2118,7 +2297,7 @@
 		};
 		52B366032C10790200789B05 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 80C310CE6005835293C9B255 /* Pods-Qabeela.release.xcconfig */;
+			baseConfigurationReference = 363B31B21DC94090AB016A30 /* Pods-Qabeela.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -2130,7 +2309,7 @@
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 3S2R4VGG68;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Qabeela/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Qabeelah;
@@ -2149,6 +2328,107 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.4;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-l\"c++\"",
+					"-l\"compression\"",
+					"-l\"sqlite3\"",
+					"-l\"swiftCoreGraphics\"",
+					"-l\"z\"",
+					"-framework",
+					"\"Alamofire\"",
+					"-framework",
+					"\"AppAuth\"",
+					"-framework",
+					"\"AppCheckCore\"",
+					"-framework",
+					"\"CFNetwork\"",
+					"-framework",
+					"\"CoreGraphics\"",
+					"-framework",
+					"\"CoreTelephony\"",
+					"-framework",
+					"\"CoreText\"",
+					"-framework",
+					"\"FBLPromises\"",
+					"-framework",
+					"\"FirebaseAppCheckInterop\"",
+					"-framework",
+					"\"FirebaseAuth\"",
+					"-framework",
+					"\"FirebaseAuthInterop\"",
+					"-framework",
+					"\"FirebaseCore\"",
+					"-framework",
+					"\"FirebaseCoreExtension\"",
+					"-framework",
+					"\"FirebaseCoreInternal\"",
+					"-framework",
+					"\"FirebaseInstallations\"",
+					"-framework",
+					"\"FirebaseMessaging\"",
+					"-framework",
+					"\"Foundation\"",
+					"-framework",
+					"\"GTMAppAuth\"",
+					"-framework",
+					"\"GTMSessionFetcher\"",
+					"-framework",
+					"\"GoogleDataTransport\"",
+					"-framework",
+					"\"GoogleSignIn\"",
+					"-framework",
+					"\"GoogleUtilities\"",
+					"-framework",
+					"\"IQKeyboardManagerSwift\"",
+					"-framework",
+					"\"ImageIO\"",
+					"-framework",
+					"\"LocalAuthentication\"",
+					"-framework",
+					"\"Lottie\"",
+					"-framework",
+					"\"QuartzCore\"",
+					"-framework",
+					"\"Realm\"",
+					"-framework",
+					"\"RealmSwift\"",
+					"-framework",
+					"\"RecaptchaInterop\"",
+					"-framework",
+					"\"SDWebImage\"",
+					"-framework",
+					"\"SVPinView\"",
+					"-framework",
+					"\"SafariServices\"",
+					"-framework",
+					"\"Security\"",
+					"-framework",
+					"\"SideMenu\"",
+					"-framework",
+					"\"SkeletonView\"",
+					"-framework",
+					"\"SwiftyCam\"",
+					"-framework",
+					"\"SystemConfiguration\"",
+					"-framework",
+					"\"UIKit\"",
+					"-framework",
+					"\"nanopb\"",
+					"-weak_framework",
+					"\"AuthenticationServices\"",
+					"-weak_framework",
+					"\"Combine\"",
+					"-weak_framework",
+					"\"DeviceCheck\"",
+					"-weak_framework",
+					"\"SwiftUI\"",
+					"-weak_framework",
+					"\"UIKit\"",
+					"-weak_framework",
+					"\"UserNotifications\"",
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.digiCarriage.qabeela;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2185,6 +2465,117 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		526E2F2A2ED7272700ECBFBD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.6.0;
+			};
+		};
+		52DDBC142ED9864700803A40 /* XCRemoteSwiftPackageReference "lottie-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-spm.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.5.2;
+			};
+		};
+		52DDBC172ED989BA00803A40 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.10.2;
+			};
+		};
+		52DDBC222ED98B6C00803A40 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
+		52DDBC252ED98CB800803A40 /* XCRemoteSwiftPackageReference "SDWebImage" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SDWebImage/SDWebImage.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.21.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		526E2F2B2ED7272700ECBFBD /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526E2F2A2ED7272700ECBFBD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+		526E2F392ED72C8500ECBFBD /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526E2F2A2ED7272700ECBFBD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		526E2F3B2ED72C8500ECBFBD /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526E2F2A2ED7272700ECBFBD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		526E2F3D2ED72C8500ECBFBD /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526E2F2A2ED7272700ECBFBD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+		526E2F3F2ED72C8500ECBFBD /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526E2F2A2ED7272700ECBFBD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		52DDBC152ED9864700803A40 /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 52DDBC142ED9864700803A40 /* XCRemoteSwiftPackageReference "lottie-spm" */;
+			productName = Lottie;
+		};
+		52DDBC182ED989BA00803A40 /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 52DDBC172ED989BA00803A40 /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
+		52DDBC1A2ED98A7300803A40 /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526E2F2A2ED7272700ECBFBD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		52DDBC1C2ED98A7300803A40 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526E2F2A2ED7272700ECBFBD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		52DDBC1E2ED98A7300803A40 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526E2F2A2ED7272700ECBFBD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+		52DDBC202ED98A7300803A40 /* FirebaseInAppMessaging-Beta */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526E2F2A2ED7272700ECBFBD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseInAppMessaging-Beta";
+		};
+		52DDBC232ED98B6C00803A40 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 52DDBC222ED98B6C00803A40 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		52DDBC262ED98CB800803A40 /* SDWebImage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 52DDBC252ED98CB800803A40 /* XCRemoteSwiftPackageReference "SDWebImage" */;
+			productName = SDWebImage;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 52B365E52C10790100789B05 /* Project object */;
 }

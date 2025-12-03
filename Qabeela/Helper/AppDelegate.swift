@@ -9,6 +9,7 @@ import UIKit
 import IQKeyboardManagerSwift
 import Firebase
 import FirebaseMessaging
+import FirebaseCrashlytics
 import Alamofire
 import RealmSwift
 import GoogleSignIn
@@ -33,6 +34,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         configureRealmMigration()
         FirebaseApp.configure()
+        
+        // Configure Crashlytics
+        configureCrashlytics()
         
         // Check if the app was opened via notification
         if let notificationData = launchOptions?[.remoteNotification] as? [String: AnyObject] {
@@ -64,7 +68,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             application.registerForRemoteNotifications()
         }
         // Enable IQKeyboardManager
-        IQKeyboardManager.shared.enable = true
+        IQKeyboardManager.shared.isEnabled = true
         
         //It will monitor the internet status
         NetworkMonitor.shared.startMonitoring()
@@ -141,6 +145,37 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             }
         )
         Realm.Configuration.defaultConfiguration = config
+    }
+    
+    // MARK: - Configure Crashlytics
+    private func configureCrashlytics() {
+        // Enable Crashlytics collection (disabled in debug by default)
+        #if DEBUG
+        // In debug mode, you can test crashes with:
+        // Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
+        // Or leave it disabled to avoid cluttering crash reports during development
+        #else
+        // In release mode, Crashlytics is enabled by default
+        Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
+        #endif
+        
+        // Set custom keys for better crash reporting
+        // Handle both Int and String user IDs
+        if let userIdInt = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int {
+            Crashlytics.crashlytics().setUserID("\(userIdInt)")
+        } else if let userIdString = UserDefaults.standard.value(forKey: Constants().kUserID) as? String {
+            Crashlytics.crashlytics().setUserID(userIdString)
+        }
+        
+        // Log app version for crash reports
+        if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+            Crashlytics.crashlytics().setCustomValue(version, forKey: "app_version")
+        }
+        
+        // Log build number
+        if let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String {
+            Crashlytics.crashlytics().setCustomValue(build, forKey: "build_number")
+        }
     }
     
     func registerForPushNotifications() {
