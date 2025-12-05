@@ -56,8 +56,6 @@ class HomeViewController: QabeelaBaseViewController {
         // Update joined communities list in background
         updateJoinedCommunitiesList()
         
-        let numbers = [0]
-        let _ = numbers[1]
     }
     
     override func onNetworkReconnect() {

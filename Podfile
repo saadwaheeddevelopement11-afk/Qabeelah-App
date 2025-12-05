@@ -8,14 +8,16 @@ target 'Qabeela' do
   # Pods for Qabeela
   pod 'Wormholy', :configurations => ['Debug']
   pod 'IQKeyboardManagerSwift'
-  #pod 'Alamofire'
-  #pod 'Firebase/Messaging'
-  #pod 'Firebase/Auth'
-  #pod 'GoogleSignIn'
+  pod 'Alamofire'
+  pod 'Firebase/Messaging'
+  pod 'Firebase/Auth'
+  pod 'Fabric'
+  pod 'Crashlytics'
+  pod 'GoogleSignIn'
   pod 'SVPinView'
-  #pod 'SDWebImage'
+  pod 'SDWebImage'
   pod 'SkeletonView'
-  #pod 'lottie-ios'
+  pod 'lottie-ios'
   pod "SwiftyCam"
   pod 'SideMenu'
   pod 'RealmSwift'
