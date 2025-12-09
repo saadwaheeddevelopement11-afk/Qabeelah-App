@@ -55,11 +55,9 @@ class HomeViewController: QabeelaBaseViewController {
         
         // Update joined communities list in background
         updateJoinedCommunitiesList()
-        
     }
     
     override func onNetworkReconnect() {
-        
         guard self.isTopMostViewController() else {
             print("⛔️ Not topmost VC. Skipping API calls.")
             return

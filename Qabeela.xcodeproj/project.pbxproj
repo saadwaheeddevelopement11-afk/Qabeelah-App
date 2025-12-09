@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4136FE81379A648CBFE0A42C /* Pods_Qabeela.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 93D8B19F9BD7958D011A3376 /* Pods_Qabeela.framework */; };
 		52044DE02C37CC0D006D869C /* QabeelaBaseViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52044DDF2C37CC0D006D869C /* QabeelaBaseViewController.swift */; };
 		52044DEA2C3A545C006D869C /* HomeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52044DE92C3A545C006D869C /* HomeModel.swift */; };
 		52044DEC2C3A54E6006D869C /* HomeTableViewDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52044DEB2C3A54E6006D869C /* HomeTableViewDelegate.swift */; };
@@ -199,11 +200,9 @@
 		52F23B9C2C4E8D610085F2EF /* SignUpTextFieldDelagateExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52F23B9B2C4E8D610085F2EF /* SignUpTextFieldDelagateExtension.swift */; };
 		52F8DC112D5C64B6006D32C9 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 52F8DC102D5C64B6006D32C9 /* GoogleService-Info.plist */; };
 		52FA8F6B2C90618800C6B2C1 /* ReelsPlayerCollectionViewDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52FA8F6A2C90618800C6B2C1 /* ReelsPlayerCollectionViewDelegate.swift */; };
-		E52AA2AEADA5B200691AED44 /* Pods_Qabeela.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8EA0E9F2375D4706356DD4E6 /* Pods_Qabeela.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		31FDBC07BDA01E1D8A26822D /* Pods-Qabeela.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Qabeela.debug.xcconfig"; path = "Target Support Files/Pods-Qabeela/Pods-Qabeela.debug.xcconfig"; sourceTree = "<group>"; };
 		52044DDF2C37CC0D006D869C /* QabeelaBaseViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QabeelaBaseViewController.swift; sourceTree = "<group>"; };
 		52044DE92C3A545C006D869C /* HomeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeModel.swift; sourceTree = "<group>"; };
 		52044DEB2C3A54E6006D869C /* HomeTableViewDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTableViewDelegate.swift; sourceTree = "<group>"; };
@@ -399,22 +398,19 @@
 		52F8DC102D5C64B6006D32C9 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		52F8DC122D60E6DB006D32C9 /* QabeelaRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QabeelaRelease.entitlements; sourceTree = "<group>"; };
 		52FA8F6A2C90618800C6B2C1 /* ReelsPlayerCollectionViewDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReelsPlayerCollectionViewDelegate.swift; sourceTree = "<group>"; };
-		8EA0E9F2375D4706356DD4E6 /* Pods_Qabeela.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Qabeela.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		BA7B68F983EC4AD8F1466F1F /* Pods-Qabeela.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Qabeela.release.xcconfig"; path = "Target Support Files/Pods-Qabeela/Pods-Qabeela.release.xcconfig"; sourceTree = "<group>"; };
+		93D8B19F9BD7958D011A3376 /* Pods_Qabeela.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Qabeela.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		A540EB88C6D946B1C658630A /* Pods-Qabeela.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Qabeela.debug.xcconfig"; path = "Target Support Files/Pods-Qabeela/Pods-Qabeela.debug.xcconfig"; sourceTree = "<group>"; };
+		B4EB061266CAEAAE3CB3B369 /* Pods-Qabeela.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Qabeela.release.xcconfig"; path = "Target Support Files/Pods-Qabeela/Pods-Qabeela.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5259B9002E5C3E1E007CC437 /* SearchViewController */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-			);
 			path = SearchViewController;
 			sourceTree = "<group>";
 		};
 		5296049E2E39E89E00BAD155 /* CommunitiesColVCell */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-			);
 			path = CommunitiesColVCell;
 			sourceTree = "<group>";
 		};
@@ -427,7 +423,7 @@
 			files = (
 				522DF2412EC6EF9C00D62EFF /* StoreKit.framework in Frameworks */,
 				528116082EE1AAC800FB0DD9 /* UserNotifications.framework in Frameworks */,
-				E52AA2AEADA5B200691AED44 /* Pods_Qabeela.framework in Frameworks */,
+				4136FE81379A648CBFE0A42C /* Pods_Qabeela.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -439,7 +435,7 @@
 			children = (
 				529ED5842EDEC9F900049145 /* UserNotifications.framework */,
 				522DF2402EC6EF9C00D62EFF /* StoreKit.framework */,
-				8EA0E9F2375D4706356DD4E6 /* Pods_Qabeela.framework */,
+				93D8B19F9BD7958D011A3376 /* Pods_Qabeela.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -1634,8 +1630,8 @@
 		56AF6704A17EEC33E6D96E8F /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				31FDBC07BDA01E1D8A26822D /* Pods-Qabeela.debug.xcconfig */,
-				BA7B68F983EC4AD8F1466F1F /* Pods-Qabeela.release.xcconfig */,
+				A540EB88C6D946B1C658630A /* Pods-Qabeela.debug.xcconfig */,
+				B4EB061266CAEAAE3CB3B369 /* Pods-Qabeela.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -1647,12 +1643,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 52B366012C10790200789B05 /* Build configuration list for PBXNativeTarget "Qabeela" */;
 			buildPhases = (
-				9CF4F6E4C31B8D4C95205B67 /* [CP] Check Pods Manifest.lock */,
+				2193F2DF3E0A22FE3229D3B1 /* [CP] Check Pods Manifest.lock */,
 				52B365E92C10790100789B05 /* Sources */,
 				52B365EA2C10790100789B05 /* Frameworks */,
 				52B365EB2C10790100789B05 /* Resources */,
 				526E2F4D2ED731CE00ECBFBD /* ShellScript */,
-				B07051E3F6D8E4B08A3EB098 /* [CP] Embed Pods Frameworks */,
+				743203AF3C22C00DB6A620CC /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -1782,6 +1778,28 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		2193F2DF3E0A22FE3229D3B1 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Qabeela-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
 		526E2F4D2ED731CE00ECBFBD /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -1805,29 +1823,7 @@
 			shellPath = /bin/sh;
 			shellScript = "# Crashlytics run script disabled due to sandbox restrictions\n# Original script: ${PODS_ROOT}/Crashlytics/iOS/Crashlytics.framework/run\n# Note: Crashlytics is deprecated, consider migrating to FirebaseCrashlytics\necho \"Crashlytics run script skipped\"\n";
 		};
-		9CF4F6E4C31B8D4C95205B67 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Qabeela-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		B07051E3F6D8E4B08A3EB098 /* [CP] Embed Pods Frameworks */ = {
+		743203AF3C22C00DB6A620CC /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1835,9 +1831,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2116,7 +2116,7 @@
 		};
 		52B366022C10790200789B05 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 31FDBC07BDA01E1D8A26822D /* Pods-Qabeela.debug.xcconfig */;
+			baseConfigurationReference = A540EB88C6D946B1C658630A /* Pods-Qabeela.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -2128,6 +2128,50 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/Alamofire\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/AppAuth\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/AppCheckCore\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseAppCheckInterop\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseAuth\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseAuthInterop\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseCore\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseCoreExtension\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseCoreInternal\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseInstallations\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseMessaging\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/GTMAppAuth\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/GTMSessionFetcher\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/GoogleDataTransport\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/GoogleSignIn\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/GoogleUtilities\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardCore\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardManagerSwift\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardNotification\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardReturnManager\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardToolbar\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardToolbarManager\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQTextInputViewNotification\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQTextView\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/PromisesObjC\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/Realm\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/RealmSwift\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/RecaptchaInterop\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/SDWebImage\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/SVPinView\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/SideMenu\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/SkeletonView\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/SwiftyCam\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/Wormholy\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/lottie-ios\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/nanopb\"",
+					"\"${PODS_ROOT}/Crashlytics/iOS\"",
+					"\"${PODS_ROOT}/Fabric/iOS\"",
+					"\"${PODS_ROOT}/Realm/core\"",
+					"\"${PODS_ROOT}/Firebase/CoreOnly/Sources\"",
+					"\"$(PROJECT_DIR)/Pods\"",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Qabeela/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Qabeelah;
@@ -2264,7 +2308,7 @@
 		};
 		52B366032C10790200789B05 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = BA7B68F983EC4AD8F1466F1F /* Pods-Qabeela.release.xcconfig */;
+			baseConfigurationReference = B4EB061266CAEAAE3CB3B369 /* Pods-Qabeela.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -2277,6 +2321,49 @@
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/Alamofire\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/AppAuth\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/AppCheckCore\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseAppCheckInterop\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseAuth\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseAuthInterop\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseCore\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseCoreExtension\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseCoreInternal\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseInstallations\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseMessaging\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/GTMAppAuth\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/GTMSessionFetcher\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/GoogleDataTransport\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/GoogleSignIn\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/GoogleUtilities\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardCore\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardManagerSwift\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardNotification\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardReturnManager\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardToolbar\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardToolbarManager\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQTextInputViewNotification\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/IQTextView\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/PromisesObjC\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/Realm\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/RealmSwift\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/RecaptchaInterop\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/SDWebImage\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/SVPinView\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/SideMenu\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/SkeletonView\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/SwiftyCam\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/lottie-ios\"",
+					"\"${PODS_CONFIGURATION_BUILD_DIR}/nanopb\"",
+					"\"${PODS_ROOT}/Crashlytics/iOS\"",
+					"\"${PODS_ROOT}/Fabric/iOS\"",
+					"\"${PODS_ROOT}/Realm/core\"",
+					"$(PROJECT_DIR)/Pods",
+					"\"${PODS_ROOT}/Firebase/CoreOnly/Sources\"",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Qabeela/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Qabeelah;
