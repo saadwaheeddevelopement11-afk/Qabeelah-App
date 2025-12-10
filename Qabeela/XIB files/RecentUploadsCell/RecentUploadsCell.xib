@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="24412" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24405"/>
         <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
@@ -96,10 +96,10 @@
                                 <rect key="frame" x="300" y="0.0" width="80" height="132"/>
                                 <subviews>
                                     <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="1Q6-dX-wA5">
-                                        <rect key="frame" x="22.666666666666629" y="48.666666666666657" width="35" height="35"/>
+                                        <rect key="frame" x="25" y="51" width="30" height="30"/>
                                         <constraints>
-                                            <constraint firstAttribute="height" constant="35" id="XVr-Xm-vlB"/>
-                                            <constraint firstAttribute="width" constant="35" id="bVX-dk-xAL"/>
+                                            <constraint firstAttribute="height" constant="30" id="XVr-Xm-vlB"/>
+                                            <constraint firstAttribute="width" constant="30" id="bVX-dk-xAL"/>
                                         </constraints>
                                     </imageView>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="top" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="nt2-2B-d9r">
@@ -112,13 +112,26 @@
                                             <color key="titleColor" name="appRedColor"/>
                                         </state>
                                     </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="WYH-Lf-IRj">
+                                        <rect key="frame" x="4" y="107" width="72" height="25"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="25" id="IEu-Jv-jaQ"/>
+                                        </constraints>
+                                        <state key="normal" title="Button"/>
+                                        <buttonConfiguration key="configuration" style="plain" title="Button">
+                                            <fontDescription key="titleFontDescription" type="system" pointSize="14"/>
+                                        </buttonConfiguration>
+                                    </button>
                                 </subviews>
                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 <constraints>
                                     <constraint firstAttribute="trailing" secondItem="nt2-2B-d9r" secondAttribute="trailing" id="Cb5-08-9TE"/>
                                     <constraint firstItem="nt2-2B-d9r" firstAttribute="top" secondItem="gQf-tP-hqV" secondAttribute="top" id="MWo-0g-0wo"/>
                                     <constraint firstItem="1Q6-dX-wA5" firstAttribute="centerX" secondItem="gQf-tP-hqV" secondAttribute="centerX" id="RKa-oG-rea"/>
+                                    <constraint firstItem="WYH-Lf-IRj" firstAttribute="centerX" secondItem="gQf-tP-hqV" secondAttribute="centerX" id="XjA-lu-cSQ"/>
+                                    <constraint firstAttribute="bottom" secondItem="WYH-Lf-IRj" secondAttribute="bottom" id="ajq-A7-9YP"/>
                                     <constraint firstItem="nt2-2B-d9r" firstAttribute="leading" secondItem="gQf-tP-hqV" secondAttribute="leading" id="iwY-cH-q2o"/>
+                                    <constraint firstItem="WYH-Lf-IRj" firstAttribute="width" secondItem="gQf-tP-hqV" secondAttribute="width" multiplier="0.9" id="l0c-dV-DKY"/>
                                     <constraint firstAttribute="width" constant="80" id="q0l-3m-7hN"/>
                                     <constraint firstItem="1Q6-dX-wA5" firstAttribute="centerY" secondItem="gQf-tP-hqV" secondAttribute="centerY" id="zoR-6t-hhb"/>
                                 </constraints>
@@ -142,6 +155,7 @@
             <connections>
                 <outlet property="cancelBtn" destination="nt2-2B-d9r" id="sop-lu-rl1"/>
                 <outlet property="descriptionLbl" destination="Uy9-G9-dqz" id="f0n-j0-Jyw"/>
+                <outlet property="retryBtn" destination="WYH-Lf-IRj" id="OKv-yb-zLo"/>
                 <outlet property="statusImg" destination="1Q6-dX-wA5" id="Z9p-sh-nEa"/>
                 <outlet property="statusLbl" destination="dhk-Dx-0iy" id="UDe-xS-BOv"/>
                 <outlet property="thumbnailImg" destination="oHa-Uv-CfS" id="pJI-hl-nqA"/>

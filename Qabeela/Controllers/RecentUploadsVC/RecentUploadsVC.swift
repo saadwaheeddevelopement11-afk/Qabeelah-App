@@ -248,6 +248,81 @@ class RecentUploadsVC: QabeelaBaseViewController {
         guard let record = allRecordsMedia?[sender.tag] else { return }
         uploadDelegate?.didRequestCancelUpload(for: record)
     }
+    
+    @objc func retryUpload(_ sender: UIButton) {
+        guard let record = allRecordsMedia?[sender.tag] else { return }
+        
+        // Check if file still exists
+        guard let filePath = getFilePath(for: record) else {
+            showToast(message: "Original file not found. Cannot retry upload.")
+            return
+        }
+        
+        // Show confirmation alert
+        let alert = UIAlertController(
+            title: "Retry Upload",
+            message: "Do you want to retry uploading this \(record.videoType == 1 ? "mood" : "video")?",
+            preferredStyle: .alert
+        )
+        
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Retry", style: .default) { [weak self] _ in
+            self?.performRetryUpload(for: record, filePath: filePath)
+        })
+        
+        present(alert, animated: true)
+    }
+    
+    private func getFilePath(for record: MediaRecord) -> String? {
+        // First try to get from record's filePath
+        if !record.filePath.isEmpty {
+            // Remove file:// prefix if present
+            var path = record.filePath.replacingOccurrences(of: "file://", with: "")
+            if FileManager.default.fileExists(atPath: path) {
+                return path
+            }
+            // Try with original path
+            if FileManager.default.fileExists(atPath: record.filePath) {
+                return record.filePath
+            }
+        }
+        return nil
+    }
+    
+    private func performRetryUpload(for record: MediaRecord, filePath: String) {
+        // Update status to uploading
+        let realm = try! Realm()
+        try! realm.write {
+            record.uploadStatus = UploadStatuses.pendingUpload.rawValue
+        }
+        
+        // Reload the table to show uploading state
+        recentsTblView.reloadData()
+        
+        // Get thumbnail URL
+        guard let thumbnailURL = URL(string: record.thumbnail) else {
+            showToast(message: "Thumbnail URL not found")
+            try! realm.write {
+                record.uploadStatus = UploadStatuses.failToUpload.rawValue
+            }
+            return
+        }
+        
+        // Start upload using UploadService
+        UploadService.shared.startUploadProcess(
+            for: record,
+            filePath: filePath,
+            thumbnailURL: thumbnailURL
+        ) { [weak self] (success: Bool) in
+            DispatchQueue.main.async {
+                if success {
+                    self?.showToast(message: "Upload started successfully")
+                } else {
+                    self?.showToast(message: "Failed to start upload")
+                }
+            }
+        }
+    }
 }
 
 extension RecentUploadsVC: UITableViewDelegate, UITableViewDataSource {
@@ -309,6 +384,20 @@ extension RecentUploadsVC: UITableViewDelegate, UITableViewDataSource {
         cell.cancelBtn.isHidden = !(mediaRecord.uploadStatus == 1)
         cell.cancelBtn.tag = indexPath.row
         cell.cancelBtn.addTarget(self, action: #selector(cancelUpload(_:)), for: .touchUpInside)
+        
+        // Configure retry button (only show for failed uploads)
+        cell.retryBtn.isHidden = !(mediaRecord.uploadStatus == UploadStatuses.failToUpload.rawValue)
+        cell.retryBtn.tag = indexPath.row
+        cell.retryBtn.addTarget(self, action: #selector(retryUpload(_:)), for: .touchUpInside)
+        
+        // Style retry button
+        if !cell.retryBtn.isHidden {
+            cell.retryBtn.setTitle("Retry", for: .normal)
+            cell.retryBtn.backgroundColor = .clear
+            cell.retryBtn.setTitleColor(UIColor.appRed, for: .normal)
+            cell.retryBtn.layer.cornerRadius = 4
+        }
+        
         return cell
     }
     

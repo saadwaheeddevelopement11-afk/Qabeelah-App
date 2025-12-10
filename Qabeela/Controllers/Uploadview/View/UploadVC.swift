@@ -380,7 +380,8 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
             item.videoType = isShort ? 1 : 0
             item.thumbnailData = thumbnailData
             item.thumbnail = thumbnailURL.absoluteString
-            item.filePath = ""
+            // Store the actual file path for retry functionality
+            item.filePath = mediaURL?.absoluteString ?? ""
             item.uploadStatus = 1
             item.createdAt = Date()
             self.saveToLocalDatabase(item)
