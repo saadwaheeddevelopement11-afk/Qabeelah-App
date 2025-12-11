@@ -100,7 +100,7 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
         likesCountLbl.text = "\(reel.likes)"
         disLikesCountLbl.text = "\(reel.dislikes)"
         commentsCountLbl.text = "\(reel.commentsCount ?? 0)"
-        userProfileImg.sd_setImage(with: URL(string: "https://reels.ideationtec.live/\(reel.avatar ?? "")"), placeholderImage: UIImage(named: "profilePlaceholder"))
+        userProfileImg.sd_setImage(with: URL(string: reel.avatar ?? ""), placeholderImage: UIImage(named: "profilePlaceholder"))
         if let userID = reel.userID {
             // Retrieve the subscription list from UserDefaults
             let subscribedProfiles = getSubscriptionList()

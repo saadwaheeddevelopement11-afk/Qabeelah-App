@@ -7,6 +7,7 @@
 
 import UIKit
 import RealmSwift
+import Lottie
 
 enum selection {
     case videos
@@ -273,6 +274,33 @@ class RecentUploadsVC: QabeelaBaseViewController {
         present(alert, animated: true)
     }
     
+    // MARK: - Animation Helper
+    
+    /// Adds a Lottie animation directly to the status image view
+    private func addLottieAnimation(to imageView: UIImageView, fileName: String) {
+        // Remove any existing animations first
+        imageView.subviews.forEach { $0.removeFromSuperview() }
+        
+        // Create Lottie animation view
+        let animationView = LottieAnimationView(name: fileName)
+        animationView.frame = imageView.bounds
+        animationView.contentMode = .scaleAspectFit
+        animationView.loopMode = .loop
+        animationView.play()
+        
+        // Add to image view
+        imageView.addSubview(animationView)
+        
+        // Set up constraints to fill the image view
+        animationView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            animationView.topAnchor.constraint(equalTo: imageView.topAnchor),
+            animationView.leadingAnchor.constraint(equalTo: imageView.leadingAnchor),
+            animationView.trailingAnchor.constraint(equalTo: imageView.trailingAnchor),
+            animationView.bottomAnchor.constraint(equalTo: imageView.bottomAnchor)
+        ])
+    }
+    
     private func getFilePath(for record: MediaRecord) -> String? {
         // First try to get from record's filePath
         if !record.filePath.isEmpty {
@@ -347,30 +375,27 @@ extension RecentUploadsVC: UITableViewDelegate, UITableViewDataSource {
         // Populate the cell
         cell.titlelbl.text = mediaRecord.title
         cell.descriptionLbl.text = mediaRecord.videoDescription
-        cell.statusImg.subviews.forEach { $0.removeFromSuperview() } // Remove existing Lottie animations
-        Loader.shared.hideLoader() // Ensure previous animations are stopped
+        
+        // Clean up any existing animations or images
+        cell.statusImg.subviews.forEach { $0.removeFromSuperview() }
         cell.statusImg.image = nil
         
         switch mediaRecord.uploadStatus {
         case 1:
             cell.statusLbl.text = mediaRecord.videoType == 1 ? "Mood Uploading" : "Video Uploading"
-            // Add lottie animation
-            Loader.shared.showLoader(on: cell.statusImg, lottieFileName: "inProgress", viewSize: CGSize(width: cell.statusImg.bounds.width, height: cell.statusImg.bounds.height))
+            // Add lottie animation directly to the cell's statusImg
+            addLottieAnimation(to: cell.statusImg, fileName: "inProgress")
         case 2:
             cell.statusLbl.text = mediaRecord.videoType == 1 ? "Mood Uploaded" : "Video Uploaded"
-            Loader.shared.hideLoader()
             cell.statusImg.image = UIImage(named: "greenTick")
         case 3:
             cell.statusLbl.text = mediaRecord.videoType == 1 ? "Mood Uploading failed" : "Video Uploading failed"
-            Loader.shared.hideLoader()
             cell.statusImg.image = UIImage(named: "cross")
         case 5:
             cell.statusLbl.text = mediaRecord.videoType == 1 ? "Mood Cancelled Uploading" : "Video Cancelled Uploading"
-            Loader.shared.hideLoader()
             cell.statusImg.image = UIImage(named: "cross")
         default:
             cell.statusLbl.text = "unknown"
-            Loader.shared.hideLoader()
             cell.statusImg.image = UIImage(named: "cross")
         }
         

@@ -25,9 +25,9 @@ extension VideoPlayerViewController: UITableViewDelegate, UITableViewDataSource 
         cell.videoDuration.text = formatDuration(video.duration ?? "")
         // Use SDWebImage to load and cache the image
         let imageUrl = URL(string: "\(video.thumbnail ?? "")")
-        cell.videoThumbnail?.sd_setImage(with: imageUrl, completed: nil)
+        cell.videoThumbnail?.setSafeThumbnail(from: imageUrl)
         let avatarUrl = URL(string: "\(video.avatar ?? "")")
-        cell.profileImg?.sd_setImage(with: avatarUrl, placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
+        cell.profileImg?.setSafeAvatar(from: avatarUrl)
         cell.nameLbl.text = video.username ?? ""
         
         cell.profileBtnTapped.tag = indexPath.item

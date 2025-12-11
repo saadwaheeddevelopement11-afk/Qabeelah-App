@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SDWebImage
 
 extension SearchViewController {
     
@@ -176,15 +177,26 @@ extension SearchViewController {
         
         lastSearchQuery = trimmedQuery
         
-        guard !isFetchingSearch else { return }
+        // Cancel any previous search request
+        if let previousTask = currentSearchTask {
+            previousTask.cancel()
+        }
+        
+        guard !isFetchingSearch else { 
+            print("⚠️ Search already in progress, skipping duplicate request")
+            return 
+        }
         isFetchingSearch = true
         
         if !isLoadMore {
             Loader.shared.showLoader(on: self.view)
+            // Aggressively clear previous data to free memory
             profileData = nil
             reelsData.removeAll()
             videosData.removeAll()
             searchUsers.removeAll()
+            // Clear image cache when starting new search
+            SDImageCache.shared.clearMemory()
         }
         
         guard var components = URLComponents(string: Constants().kBaseURL + "/search_new_2") else {
@@ -205,7 +217,23 @@ extension SearchViewController {
             return
         }
         
-        getApiResponseWithString(api: requestUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+        // Check if this search query is still valid (user might have typed more)
+        let currentQuery = self.lastSearchQuery
+        guard currentQuery == trimmedQuery else {
+            print("⚠️ Search query changed, cancelling request for: \(trimmedQuery)")
+            self.isFetchingSearch = false
+            return
+        }
+        
+        getApiResponseWithString(api: requestUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { [weak self] response in
+            guard let self = self else { return }
+            
+            // Check again if query is still valid
+            guard self.lastSearchQuery == trimmedQuery else {
+                print("⚠️ Search query changed during request, ignoring response")
+                self.isFetchingSearch = false
+                return
+            }
             
             defer {
                 self.isFetchingSearch = false
@@ -245,6 +273,10 @@ extension SearchViewController {
                             }
                         }
                     }
+                    // Memory optimization: Trim if exceeds limit
+                    if self.searchUsers.count > 50 {
+                        self.searchUsers.removeFirst(self.searchUsers.count - 50)
+                    }
                 } else if !isLoadMore {
                     self.searchUsers.removeAll()
                 }
@@ -263,17 +295,18 @@ extension SearchViewController {
                     for section in results {
                         if section.isMood {
                             let reels = section.listVid ?? []
-                            // Debug: Check if videoID is present in SearchVideos
-                            for reel in reels {
-                                if reel.videoID == nil {
-                                    print("⚠️ Warning: Found SearchVideo with nil videoID - title: \(reel.title ?? "nil")")
-                                } else {
-                                    print("✅ SearchVideo has videoID: \(reel.videoID ?? -1), title: \(reel.title ?? "nil")")
-                                }
-                            }
+                            // Removed debug prints to reduce memory overhead
                             self.reelsData.append(contentsOf: reels)
+                            // Memory optimization: Trim if exceeds limit
+                            if self.reelsData.count > 100 {
+                                self.reelsData.removeFirst(self.reelsData.count - 100)
+                            }
                         } else {
                             self.videosData.append(contentsOf: section.listVid ?? [])
+                            // Memory optimization: Trim if exceeds limit
+                            if self.videosData.count > 200 {
+                                self.videosData.removeFirst(self.videosData.count - 200)
+                            }
                         }
                     }
                 }
@@ -289,6 +322,9 @@ extension SearchViewController {
                     let hasResults = !self.videosData.isEmpty || !self.reelsData.isEmpty || !self.searchUsers.isEmpty || self.profileData != nil
                     self.noVideosLbl.isHidden = hasResults
                     self.noVideosLbl.text = hasResults ? "" : "No search results found"
+                    
+                    // Use reloadData() when section count might change
+                    // performBatchUpdates requires section count to remain the same
                     self.searchTblView.reloadData()
                 }
             } catch {
@@ -308,7 +344,8 @@ extension SearchViewController {
         guard isSearching,
               !lastSearchQuery.isEmpty,
               !isFetchingSearch,
-              searchCurrentPage < searchTotalPages else { return }
+              searchCurrentPage < searchTotalPages,
+              searchCurrentPage < maxSearchPages else { return } // Memory optimization: Limit pages
         
         let nextPage = searchCurrentPage + 1
         search(query: lastSearchQuery, page: nextPage, isLoadMore: true)
@@ -381,6 +418,25 @@ struct SearchUser: Codable {
         case email
         case phone
         case avatar
+    }
+    
+    // Custom decoder to handle phone as String, Int, or null
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decodeIfPresent(Int.self, forKey: .id)
+        username = try container.decodeIfPresent(String.self, forKey: .username)
+        channelName = try container.decodeIfPresent(String.self, forKey: .channelName)
+        email = try container.decodeIfPresent(String.self, forKey: .email)
+        avatar = try container.decodeIfPresent(String.self, forKey: .avatar)
+        
+        // Handle phone as String, Int, or null
+        if let phoneString = try? container.decodeIfPresent(String.self, forKey: .phone) {
+            phone = phoneString
+        } else if let phoneInt = try? container.decodeIfPresent(Int.self, forKey: .phone) {
+            phone = "\(phoneInt)"
+        } else {
+            phone = nil
+        }
     }
 }
 

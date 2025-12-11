@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SDWebImage
 
 extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
     
@@ -146,11 +147,25 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
                 cell.videoNameLbl.text = video.title
                 cell.videoInfoLbl.text = "  •  \(video.views ?? 0) views  •  \(self.timeAgo(from: video.time ?? 0))"
                 cell.videoDuration.text = formatDuration(video.duration ?? "")
-                // Use SDWebImage to load and cache the image
+                
+                // Cancel any previous image loading to prevent memory buildup
+                cell.videoThumbnail?.sd_cancelCurrentImageLoad()
+                cell.profileImg?.sd_cancelCurrentImageLoad()
+                
+                // Set placeholder only if image is not already loaded (prevents flicker on scroll)
+                // Don't clear existing images - let SDWebImage handle it with placeholders
+                if cell.profileImg?.image == nil {
+                    cell.profileImg?.image = UIImage(named: "profilePlaceholder")
+                }
+                
+                // Use SDWebImage with transformers for smooth, memory-efficient loading
+                // Resize large images (11MB+) to prevent memory crashes
                 let imageUrl = URL(string: "\(video.thumbnail ?? "")")
-                cell.videoThumbnail?.sd_setImage(with: imageUrl, completed: nil)
-                let avatarUrl = URL(string: "\(video.avatar ?? "")")
-                cell.profileImg?.sd_setImage(with: avatarUrl, placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
+                
+                // Use safe image loading with memory-efficient downsampling
+                cell.videoThumbnail?.setSafeThumbnail(from: imageUrl)
+                cell.profileImg?.setSafeAvatar(from: URL(string: video.avatar ?? ""))
+                
                 cell.nameLbl.text = video.username ?? ""
                 
                 cell.profileBtnTapped.tag = videoIndex
@@ -213,11 +228,20 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
                 cell.videoNameLbl.text = video.title
                 cell.videoInfoLbl.text = "  •  \(video.views ?? 0) views  •  \(self.timeAgo(from: video.time ?? 0))"
                 cell.videoDuration.text = formatDuration(video.duration ?? "")
-                // Use SDWebImage to load and cache the image
-                let imageUrl = URL(string: "\(video.thumbnail ?? "")")
-                cell.videoThumbnail?.sd_setImage(with: imageUrl, completed: nil)
-                let avatarUrl = URL(string: "\(video.avatar ?? "")")
-                cell.profileImg?.sd_setImage(with: avatarUrl, placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
+                
+                // Cancel any previous image loading to prevent memory buildup
+                cell.videoThumbnail?.sd_cancelCurrentImageLoad()
+                cell.profileImg?.sd_cancelCurrentImageLoad()
+                
+                // Set placeholder only if image is not already loaded (prevents flicker on scroll)
+                // Don't clear existing images - let SDWebImage handle it with placeholders
+                if cell.profileImg?.image == nil {
+                    cell.profileImg?.image = UIImage(named: "profilePlaceholder")
+                }
+                
+                // Use safe image loading with memory-efficient downsampling
+                cell.videoThumbnail?.setSafeThumbnail(from: URL(string: "\(video.thumbnail ?? "")"))
+                cell.profileImg?.setSafeAvatar(from: URL(string: "\(video.avatar ?? "")"))
                 cell.nameLbl.text = video.username ?? ""
                 
                 cell.profileBtnTapped.tag = indexPath.item
@@ -345,6 +369,17 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
         loadNextSearchPageIfNeeded()
     }
     
+    func tableView(_ tableView: UITableView, didEndDisplaying cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+        // Cancel image loading when cell is no longer visible to free memory
+        if let videoCell = cell as? HomeVideosCell {
+            videoCell.videoThumbnail?.sd_cancelCurrentImageLoad()
+            videoCell.profileImg?.sd_cancelCurrentImageLoad()
+        }
+        if let profileCell = cell as? ProfileTableViewCell {
+            profileCell.profileImg.sd_cancelCurrentImageLoad()
+        }
+    }
+    
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         if isSearching {
             if profileData != nil && indexPath.section == 0 {
@@ -362,8 +397,16 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
     // MARK: - Helper Methods
     private func configureProfileCell(_ cell: ProfileTableViewCell, with profile: SearchProfile, profileIndex: Int, at indexPath: IndexPath) {
         cell.selectionStyle = .none
-        let avatarURL = URL(string: profile.avatar ?? "")
-        cell.profileImg.sd_setImage(with: avatarURL, placeholderImage: UIImage(named: "profilePlaceholder"))
+        
+        // Cancel any previous image loading to prevent memory buildup
+        cell.profileImg.sd_cancelCurrentImageLoad()
+        
+        // Set placeholder immediately to prevent flickering
+        cell.profileImg.image = UIImage(named: "profilePlaceholder")
+                
+        // Use safe image loading with memory-efficient downsampling
+        cell.profileImg.setSafeAvatar(from: URL(string: profile.avatar ?? ""))
+        
         cell.profileNameTitle.text = profile.username
         cell.followersLbl.text = "\(formatNumbers(profile.followers ?? 0)) Followers"
         
@@ -390,13 +433,22 @@ extension SearchViewController: UITableViewDelegate, UITableViewDataSource {
         cell.ProfileBtn.addTarget(self, action: #selector(followBtnTapped(_:)), for: .touchUpInside)
     }
     
+    // Note: downsampleImage function removed - now using SDImageResizingTransformer
+    // which is more efficient and integrated with SDWebImage's caching system
+
+    
     private func configureVideoCell(_ cell: HomeVideosCell, with video: Video) {
         cell.videoNameLbl.text = video.title
         cell.videoInfoLbl.text = "  •  \(video.views ?? 0) views  •  \(self.timeAgo(from: video.time ?? 0))"
         cell.videoDuration.text = formatDuration(video.duration ?? "")
         
-        cell.videoThumbnail?.sd_setImage(with: URL(string: video.thumbnail ?? ""), completed: nil)
-        cell.profileImg?.sd_setImage(with: URL(string: video.avatar ?? ""), placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
+        // Cancel any previous image loading to prevent memory buildup
+        cell.videoThumbnail?.sd_cancelCurrentImageLoad()
+        cell.profileImg?.sd_cancelCurrentImageLoad()
+        
+        // Use safe image loading with memory-efficient downsampling
+        cell.videoThumbnail?.setSafeThumbnail(from: URL(string: video.thumbnail ?? ""))
+        cell.profileImg?.setSafeAvatar(from: URL(string: video.avatar ?? ""))
         cell.nameLbl.text = video.username
     }
     

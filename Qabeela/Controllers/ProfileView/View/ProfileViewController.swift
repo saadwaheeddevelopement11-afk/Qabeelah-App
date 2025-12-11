@@ -198,18 +198,10 @@ class ProfileViewController: QabeelaBaseViewController {
     }
     
     func loadImage(from url: URL, into imageView: UIImageView, completion: @escaping () -> Void) {
-        let task = URLSession.shared.dataTask(with: url) { data, response, error in
-            if let data = data, let image = UIImage(data: data) {
-                DispatchQueue.main.async {
-                    imageView.image = image
-                    completion()
-                }
-            } else {
-                print("Failed to load image: \(error?.localizedDescription ?? "Unknown error")")
-                completion()
-            }
+        // Use safe image loading with memory-efficient downsampling
+        imageView.setSafeAvatar(from: url) { _ in
+            completion()
         }
-        task.resume()
     }
     
     func getProfileInfo(completion: @escaping () -> Void) {
@@ -228,7 +220,7 @@ class ProfileViewController: QabeelaBaseViewController {
                     self.followersLbl.text = "\(self.formatNumbers(self.userProfile.first?.followers ?? 0)) Followers"
                     self.likesLbl.text = "\(self.formatNumbers(self.userProfile.first?.likes ?? 0)) Likes"
                     self.accountNameLbl.text = "@\(self.userProfile.first?.channelName ?? "")"
-                    self.profileImg.sd_setImage(with: URL(string: self.userProfile.first?.avatar ?? ""))
+                    self.profileImg.setSafeAvatar(from: URL(string: self.userProfile.first?.avatar ?? ""))
                     self.firstNameLbl.text = self.userProfile.first?.username ?? ""
                     let subscribedProfiles = self.getSubscriptionList()
                     let userID = self.userProfile.first?.id ?? 0
@@ -260,7 +252,7 @@ class ProfileViewController: QabeelaBaseViewController {
                     self.followersLbl.text = "\(self.formatNumbers(self.userProfile.first?.followers ?? 0)) Followers"
                     self.likesLbl.text = "\(self.formatNumbers(self.userProfile.first?.likes ?? 0)) Likes"
                     self.accountNameLbl.text = "@\(self.userProfile.first?.channelName ?? "")"
-                    self.profileImg.sd_setImage(with: URL(string: self.userProfile.first?.avatar ?? ""))
+                    self.profileImg.setSafeAvatar(from: URL(string: self.userProfile.first?.avatar ?? ""))
                     self.firstNameLbl.text = self.userProfile.first?.username ?? ""
                 }
             }

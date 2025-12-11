@@ -65,7 +65,7 @@ extension DiscoverViewController: UITableViewDelegate, UITableViewDataSource {
                 // Profile cell
                 guard let cell = tableView.dequeueReusableCell(withIdentifier: "ProfileTableViewCell", for: indexPath) as? ProfileTableViewCell else {return UITableViewCell()}
                 // Configure profile cell...
-                cell.profileImg.sd_setImage(with: URL(string: profileData?.avatar ?? ""))
+                cell.profileImg.setSafeAvatar(from: URL(string: profileData?.avatar ?? ""))
                 cell.profileNameTitle.text = profileData?.username
                 cell.followersLbl.text = "\(self.formatNumbers(profileData?.followers ?? 0)) Followers"
                 
@@ -146,7 +146,7 @@ extension DiscoverViewController: UITableViewDelegate, UITableViewDataSource {
                 let imageUrl = URL(string: "\(video.thumbnail ?? "")")
                 cell.videoThumbnail?.sd_setImage(with: imageUrl, completed: nil)
                 let avatarUrl = URL(string: "\(video.avatar ?? "")")
-                cell.profileImg?.sd_setImage(with: avatarUrl, placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
+                cell.profileImg?.setSafeAvatar(from: avatarUrl)
                 cell.nameLbl.text = video.username ?? ""
                 
                 cell.profileBtnTapped.tag = indexPath.item
@@ -208,7 +208,7 @@ extension DiscoverViewController: UITableViewDelegate, UITableViewDataSource {
                 let imageUrl = URL(string: "\(video.thumbnail ?? "")")
                 cell.videoThumbnail?.sd_setImage(with: imageUrl, completed: nil)
                 let avatarUrl = URL(string: "\(video.avatar ?? "")")
-                cell.profileImg?.sd_setImage(with: avatarUrl, placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
+                cell.profileImg?.setSafeAvatar(from: avatarUrl)
                 cell.nameLbl.text = video.username ?? ""
                 
                 cell.profileBtnTapped.tag = indexPath.item
@@ -415,7 +415,7 @@ extension DiscoverViewController: UITableViewDelegate, UITableViewDataSource {
         cell.videoDuration.text = formatDuration(video.duration ?? "")
         
         cell.videoThumbnail?.sd_setImage(with: URL(string: video.thumbnail ?? ""), completed: nil)
-        cell.profileImg?.sd_setImage(with: URL(string: video.avatar ?? ""), placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
+        cell.profileImg?.setSafeAvatar(from: URL(string: video.avatar ?? ""))
         cell.nameLbl.text = video.username
     }
     

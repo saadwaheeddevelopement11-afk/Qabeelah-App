@@ -113,6 +113,11 @@ class EditProfileVC: QabeelaBaseViewController, UIImagePickerControllerDelegate,
         self.getProfileInfo()
     }
     
+    deinit {
+        // Clean up temporary files when view controller is deallocated
+        cleanupTempImageFile()
+    }
+    
     override func onNetworkReconnect() {
         
         print("Reconnedcted to network, at \(self)")
@@ -234,16 +239,138 @@ class EditProfileVC: QabeelaBaseViewController, UIImagePickerControllerDelegate,
     }
     
     func loadImage(from url: URL, into imageView: UIImageView) {
-        let task = URLSession.shared.dataTask(with: url) { data, response, error in
-            if let data = data, let image = UIImage(data: data) {
-                DispatchQueue.main.async {
-                    imageView.image = image
+        // Use safe image loading with memory-efficient downsampling
+        imageView.setSafeAvatar(from: url)
+    }
+    
+    // MARK: - Image Compression
+    
+    /// Compress and resize image to target maximum size in MB
+    /// - Parameters:
+    ///   - image: Original image to compress
+    ///   - maxSizeMB: Maximum file size in MB (default: 1.0)
+    /// - Returns: Compressed image data, or nil if compression fails
+    private func compressImage(_ image: UIImage, maxSizeMB: Double = 1.0) -> UIImage? {
+        let maxSizeBytes = Int(maxSizeMB * 1024 * 1024) // Convert MB to bytes
+        let maxDimension: CGFloat = 1200 // Maximum width or height (reasonable for profile images)
+        
+        // First, resize the image if it's too large
+        var resizedImage = image
+        if image.size.width > maxDimension || image.size.height > maxDimension {
+            resizedImage = resizeImage(image, maxDimension: maxDimension) ?? image
+        }
+        
+        // Try different compression qualities to get under 1MB
+        var compressionQuality: CGFloat = 0.8
+        var imageData = resizedImage.jpegData(compressionQuality: compressionQuality)
+        
+        // If still too large, reduce quality progressively
+        while let data = imageData, data.count > maxSizeBytes && compressionQuality > 0.1 {
+            compressionQuality -= 0.1
+            imageData = resizedImage.jpegData(compressionQuality: compressionQuality)
+        }
+        
+        // If still too large, resize more aggressively
+        if let data = imageData, data.count > maxSizeBytes {
+            var smallerDimension = maxDimension
+            while let data = imageData, data.count > maxSizeBytes && smallerDimension > 400 {
+                smallerDimension -= 200
+                if let smallerImage = resizeImage(resizedImage, maxDimension: smallerDimension) {
+                    resizedImage = smallerImage
+                    compressionQuality = 0.8
+                    imageData = resizedImage.jpegData(compressionQuality: compressionQuality)
+                } else {
+                    break
                 }
-            } else {
-                print("Failed to load image: \(error?.localizedDescription ?? "Unknown error")")
             }
         }
-        task.resume()
+        
+        // Convert back to UIImage
+        if let finalData = imageData, let finalImage = UIImage(data: finalData) {
+            print("✅ Image compressed: Original size ~\(Int(image.size.width))x\(Int(image.size.height)), Final size: \(finalData.count / 1024)KB")
+            return finalImage
+        }
+        
+        return nil
+    }
+    
+    /// Resize image to maximum dimension while maintaining aspect ratio
+    private func resizeImage(_ image: UIImage, maxDimension: CGFloat) -> UIImage? {
+        let size = image.size
+        var newSize: CGSize
+        
+        if size.width > size.height {
+            // Landscape
+            if size.width > maxDimension {
+                let ratio = maxDimension / size.width
+                newSize = CGSize(width: maxDimension, height: size.height * ratio)
+            } else {
+                return image // No resize needed
+            }
+        } else {
+            // Portrait or square
+            if size.height > maxDimension {
+                let ratio = maxDimension / size.height
+                newSize = CGSize(width: size.width * ratio, height: maxDimension)
+            } else {
+                return image // No resize needed
+            }
+        }
+        
+        // Resize the image
+        UIGraphicsBeginImageContextWithOptions(newSize, false, 1.0)
+        image.draw(in: CGRect(origin: .zero, size: newSize))
+        let resizedImage = UIGraphicsGetImageFromCurrentImageContext()
+        UIGraphicsEndImageContext()
+        
+        return resizedImage
+    }
+    
+    /// Save compressed image to temporary file
+    private func saveCompressedImageToTempFile(_ image: UIImage) -> URL? {
+        guard let imageData = image.jpegData(compressionQuality: 0.8) else {
+            print("Failed to convert image to JPEG data")
+            return nil
+        }
+        
+        // Create temporary file URL
+        let tempDirectory = FileManager.default.temporaryDirectory
+        let fileName = "compressed_profile_\(UUID().uuidString).jpg"
+        let fileURL = tempDirectory.appendingPathComponent(fileName)
+        
+        do {
+            try imageData.write(to: fileURL)
+            print("✅ Compressed image saved to temporary file: \(fileURL.path)")
+            return fileURL
+        } catch {
+            print("❌ Failed to save compressed image: \(error.localizedDescription)")
+            return nil
+        }
+    }
+    
+    /// Get file size in MB
+    private func getFileSizeInMB(for url: URL) -> Double {
+        do {
+            let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+            if let fileSize = attributes[.size] as? Int64 {
+                return Double(fileSize) / (1024 * 1024) // Convert to MB
+            }
+        } catch {
+            print("Error getting file size: \(error.localizedDescription)")
+        }
+        return 0.0
+    }
+    
+    /// Clean up temporary compressed image file
+    private func cleanupTempImageFile() {
+        if let tempURL = mediaURL, tempURL.path.contains("compressed_profile_") {
+            do {
+                try FileManager.default.removeItem(at: tempURL)
+                print("✅ Cleaned up temporary image file: \(tempURL.path)")
+            } catch {
+                print("⚠️ Failed to cleanup temporary file: \(error.localizedDescription)")
+            }
+        }
     }
     
     @IBAction func editProfileImgAction(_ sender: UIButton) {
@@ -316,17 +443,30 @@ class EditProfileVC: QabeelaBaseViewController, UIImagePickerControllerDelegate,
     
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
         if let selectedImage = info[.originalImage] as? UIImage {
-            avatarImage = selectedImage
-            profileImg.image = selectedImage
-            
-            // Retrieve the media URL if available
-            if let imageURL = info[.imageURL] as? URL {
-                print("Image URL: \(imageURL)")
-                // You can use this URL for further processing or upload
-                mediaURL = imageURL
+            // Compress and resize image to max 1MB before upload
+            if let compressedImage = compressImage(selectedImage, maxSizeMB: 1.0) {
+                avatarImage = compressedImage
+                profileImg.image = compressedImage
+                
+                // Save compressed image to temporary file
+                if let compressedImageURL = saveCompressedImageToTempFile(compressedImage) {
+                    mediaURL = compressedImageURL
+                    print("Compressed image saved to: \(compressedImageURL.path)")
+                    print("Compressed image size: \(getFileSizeInMB(for: compressedImageURL)) MB")
+                } else {
+                    showToast(message: "Failed to prepare image for upload")
+                    picker.dismiss(animated: true, completion: nil)
+                    return
+                }
             } else {
-                print("No image URL available.")
-                mediaURL = URL(string: "")
+                // Fallback to original if compression fails
+                avatarImage = selectedImage
+                profileImg.image = selectedImage
+                if let imageURL = info[.imageURL] as? URL {
+                    mediaURL = imageURL
+                } else {
+                    mediaURL = URL(string: "")
+                }
             }
             self.getPresignUrl()
         }
@@ -411,10 +551,14 @@ class EditProfileVC: QabeelaBaseViewController, UIImagePickerControllerDelegate,
             
             if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 {
                 print("Uploaded successfully.")
+                // Clean up temporary compressed image file after successful upload
+                self.cleanupTempImageFile()
                 completion(true)
             } else {
                 let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
                 self.showToast(message: "Upload failed with status code: \(statusCode).")
+                // Clean up temporary file even on failure
+                self.cleanupTempImageFile()
                 completion(false)
             }
         }

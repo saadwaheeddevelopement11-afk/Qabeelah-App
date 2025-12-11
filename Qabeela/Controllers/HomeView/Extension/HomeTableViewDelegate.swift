@@ -156,14 +156,15 @@ extension HomeViewController: UITableViewDelegate, UITableViewDataSource {
         cell.videoDuration.text = formatDuration(video.duration ?? "")
         cell.nameLbl.text = video.username
         
+        // Use safe image loading with memory-efficient downsampling
         if let thumbnail = video.thumbnail, let url = URL(string: thumbnail) {
-            cell.videoThumbnail.sd_setImage(with: url)
+            cell.videoThumbnail.setSafeThumbnail(from: url)
         } else {
             cell.videoThumbnail.image = UIImage(named: "videoPlaceholder")
         }
         
         if let avatar = video.avatar, let url = URL(string: avatar) {
-            cell.profileImg.sd_setImage(with: url, placeholderImage: UIImage(named: "profilePlaceholder"))
+            cell.profileImg.setSafeAvatar(from: url)
         } else {
             cell.profileImg.image = UIImage(named: "profilePlaceholder")
         }

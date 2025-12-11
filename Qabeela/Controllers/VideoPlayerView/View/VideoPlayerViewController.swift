@@ -549,12 +549,13 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         }
         
         // Set Thumbnail & Profile Image
+        // Use safe image loading with memory-efficient downsampling
         if let imageUrl = URL(string: selectedVideo?.thumbnail ?? "") {
-            videoThumbnail.sd_setImage(with: imageUrl, completed: nil)
+            videoThumbnail.setSafeThumbnail(from: imageUrl)
         }
         if let avatarUrl = URL(string: selectedVideo?.avatar ?? "") {
-            profileImg.sd_setImage(with: avatarUrl, placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
-            commentsProfileImg.sd_setImage(with: avatarUrl, placeholderImage: UIImage(named: "profilePlaceholder"), completed: nil)
+            profileImg.setSafeAvatar(from: avatarUrl)
+            commentsProfileImg.setSafeAvatar(from: avatarUrl)
         }
         
         userNameLbl.text = selectedVideo?.username ?? ""
