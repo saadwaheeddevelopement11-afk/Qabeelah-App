@@ -80,6 +80,7 @@ class VideoPlayerViewController: QabeelaBaseViewController {
     
     var player: AVPlayer?
     var playerLayer: AVPlayerLayer!
+    var bufferProgressBar: UIProgressView? // shows buffered range behind playback bar
     var pipController: AVPictureInPictureController?
     var playerItem: AVPlayerItem!
     var playerViewController: AVPlayerViewController!
@@ -103,6 +104,8 @@ class VideoPlayerViewController: QabeelaBaseViewController {
     var fullScreenConstraints: [NSLayoutConstraint] = []
     
     var isPlayerReady = false
+    var isObservingPlayer = false
+    private let maxPlaybackResolution = CGSize(width: 1920, height: 1080) // cap resolution for heavy videos
     
     var isFetchingRelatedVideos = false
     var currentVideoID: Int? // Track currently loaded video
@@ -116,6 +119,24 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         videosTblView.dataSource = self
         videosTblView.register(UINib(nibName: "HomeVideosCell", bundle: .main), forCellReuseIdentifier: "HomeVideosCell")
         videoSlider.setThumbImage(UIImage(named: "Ellipse 19"), for: .normal)
+        
+        // Add a buffer progress bar behind the main progress bar
+        let bufferBar = UIProgressView(progressViewStyle: .default)
+        bufferBar.translatesAutoresizingMaskIntoConstraints = false
+        bufferBar.progressTintColor = UIColor.white.withAlphaComponent(0.9)
+        bufferBar.trackTintColor = UIColor.clear
+        bufferBar.progress = 0
+        if let container = progressBar.superview {
+            container.insertSubview(bufferBar, belowSubview: progressBar)
+            NSLayoutConstraint.activate([
+                bufferBar.leadingAnchor.constraint(equalTo: progressBar.leadingAnchor),
+                bufferBar.trailingAnchor.constraint(equalTo: progressBar.trailingAnchor),
+                bufferBar.centerYAnchor.constraint(equalTo: progressBar.centerYAnchor),
+                bufferBar.heightAnchor.constraint(equalTo: progressBar.heightAnchor)
+            ])
+            self.bufferProgressBar = bufferBar
+        }
+        
         setupAudioSession()
         addGestureRecognizer()
         
@@ -471,6 +492,7 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         videoThumbnail.isHidden = false
         
         //Stop and release the previous player instance
+        removeAVPlayerObservers()
         if let existingPlayer = player {
             existingPlayer.pause()
             existingPlayer.replaceCurrentItem(with: nil)
@@ -489,12 +511,29 @@ class VideoPlayerViewController: QabeelaBaseViewController {
             return
         }
         
-        playerItem = AVPlayerItem(url: url)
+        // Configure asset to allow constrained networks and cap resolution for huge files
+        let assetOptions: [String: Any] = [
+            AVURLAssetAllowsCellularAccessKey: true,
+            AVURLAssetAllowsConstrainedNetworkAccessKey: true,
+            AVURLAssetAllowsExpensiveNetworkAccessKey: true
+        ]
+        let asset = AVURLAsset(url: url, options: assetOptions)
+
+        playerItem = AVPlayerItem(asset: asset)
+        playerItem.preferredForwardBufferDuration = 8 // allow a bit more buffer for long videos
+        playerItem.preferredPeakBitRate = 4_000_000 // ~4 Mbps target to help HD without overloading
+        playerItem.preferredMaximumResolution = maxPlaybackResolution
+        if #available(iOS 10.0, *) {
+            playerItem.canUseNetworkResourcesForLiveStreamingWhilePaused = true
+        }
+
         if player?.currentItem != nil {
             player?.replaceCurrentItem(with: playerItem)
         } else {
             player = AVPlayer(playerItem: playerItem)
         }
+
+        player?.automaticallyWaitsToMinimizeStalling = true
         
         setupAVPlayerObservers()
         
@@ -989,8 +1028,8 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         hideControlsTimer?.invalidate()
         bufferingTimer?.invalidate()
         playbackTimer?.invalidate()
-        
-        player?.currentItem?.removeObserver(self, forKeyPath: "status")
+
+        removeAVPlayerObservers()
         NotificationCenter.default.removeObserver(self)
     }
     

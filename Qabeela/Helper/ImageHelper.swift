@@ -1,107 +1,119 @@
-//
-//  ImageHelper.swift
-//  Qabeela
-//
-//  Created for safe image downsampling
-//
-
 import UIKit
-import ImageIO
 import SDWebImage
+import ImageIO
+import ObjectiveC
 
-/// Generic image helper for safe downsampling of large images
-/// Uses ImageIO downsampling which is memory-efficient (doesn't load full image into memory)
-class ImageHelper {
-    
-    /// Maximum dimensions for different image types
-    struct MaxDimensions {
-        static let profileAvatar: CGFloat = 400  // 400x400 for profile avatars
-        static let videoThumbnail: CGFloat = 800 // 800x800 for video thumbnails
-        static let coverImage: CGFloat = 1200     // 1200x1200 for cover images
-    }
-}
-
-// MARK: - UIImageView Extension for Safe Image Loading
 extension UIImageView {
-    
-    /// Safely load and downsample image from URL with memory-efficient downsampling
-    /// Downsamples BEFORE decoding to prevent memory crashes with large images
-    /// - Parameters:
-    ///   - url: Image URL
-    ///   - size: Target size for downsampling
-    ///   - placeholder: Placeholder image
-    ///   - completion: Optional completion handler
-    func setDownsampledImage(url: URL?, size: CGSize, placeholder: UIImage? = nil, completion: ((UIImage?) -> Void)? = nil) {
+    func setDownsampledImage(url: URL?, size: CGSize, placeholder: UIImage? = nil) {
+        loadAndCache(url: url, size: size, placeholder: placeholder, completion: nil)
+    }
+
+    private func loadAndCache(
+        url: URL?,
+        size: CGSize,
+        placeholder: UIImage?,
+        completion: ((UIImage?) -> Void)?
+    ) {
         guard let url = url else {
             self.image = placeholder
             completion?(nil)
             return
         }
-        
+
+        // Track the url expected for this image view to avoid wrong-image-on-reuse.
+        self.q_expectedURL = url
+
+        let cacheKey = cacheKeyFor(url: url, size: size)
+
+        // If already cached (downsampled), use it immediately.
+        if let cached = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
+            self.image = cached
+            completion?(cached)
+            return
+        }
+
         self.sd_cancelCurrentImageLoad()
         self.image = placeholder
-        
+
         SDWebImageManager.shared.loadImage(
             with: url,
-            options: [.highPriority, .refreshCached, .avoidDecodeImage], // IMPORTANT: avoidDecodeImage prevents full image decode
+            options: [.highPriority, .avoidDecodeImage], // keep raw data, we downsample ourselves
             progress: nil
-        ) { [weak self] image, data, error, cacheType, finished, url in
-            guard let self = self else { 
-                completion?(nil)
-                return 
-            }
+        ) { [weak self] image, data, error, cacheType, finished, loadedURL in
+            guard let self = self else { return }
+
+            // If this image view has been reused for another URL, ignore this callback.
+            guard self.q_expectedURL == url else { return }
+
             guard let data = data else {
-                self.image = placeholder
-                completion?(nil)
+                DispatchQueue.main.async {
+                    self.image = placeholder
+                    completion?(nil)
+                }
                 return
             }
-            
-            // Downsample BEFORE decoding - this is the key to memory efficiency!
+
             let downsampled = self.downsample(data: data, to: size)
+
             DispatchQueue.main.async {
+                if let downsampled = downsampled {
+                    // Store the downsampled image for reuse to prevent reloading on scroll.
+                    SDImageCache.shared.store(downsampled, forKey: cacheKey, toDisk: true, completion: nil)
+                }
                 self.image = downsampled ?? placeholder
                 completion?(downsampled)
             }
         }
     }
-    
-    /// Memory-efficient downsampling using ImageIO
-    /// This prevents loading the full image into memory
+
     private func downsample(data: Data, to size: CGSize) -> UIImage? {
         let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
         guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions) else { return nil }
-        
         let scale = UIScreen.main.scale
         let maxDimension = max(size.width, size.height) * scale
-        
         let downsampleOptions = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceShouldCacheImmediately: true,
             kCGImageSourceThumbnailMaxPixelSize: maxDimension
         ] as CFDictionary
-        
-        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, downsampleOptions) else {
-            return nil
-        }
-        
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, downsampleOptions) else { return nil }
         return UIImage(cgImage: cgImage)
     }
-    
-    /// Safely load profile avatar (max 400x400)
-    func setSafeAvatar(from url: URL?, placeholder: UIImage? = UIImage(named: "profilePlaceholder"), completion: ((UIImage?) -> Void)? = nil) {
-        let size = CGSize(width: ImageHelper.MaxDimensions.profileAvatar, height: ImageHelper.MaxDimensions.profileAvatar)
-        setDownsampledImage(url: url, size: size, placeholder: placeholder, completion: completion)
+
+    private func cacheKeyFor(url: URL, size: CGSize) -> String {
+        let width = Int(size.width)
+        let height = Int(size.height)
+        return "\(url.absoluteString)_\(width)x\(height)"
     }
-    
-    /// Safely load video thumbnail (max 800x800)
+
+    // Convenience methods for common image types
+    func setSafeAvatar(from url: URL?, placeholder: UIImage? = nil, completion: ((UIImage?) -> Void)? = nil) {
+        let avatarSize = CGSize(width: 400, height: 400)
+        loadAndCache(url: url, size: avatarSize, placeholder: placeholder, completion: completion)
+    }
+
     func setSafeThumbnail(from url: URL?, placeholder: UIImage? = nil, completion: ((UIImage?) -> Void)? = nil) {
-        let size = CGSize(width: ImageHelper.MaxDimensions.videoThumbnail, height: ImageHelper.MaxDimensions.videoThumbnail)
-        setDownsampledImage(url: url, size: size, placeholder: placeholder, completion: completion)
+        let thumbnailSize = CGSize(width: 800, height: 800)
+        loadAndCache(url: url, size: thumbnailSize, placeholder: placeholder, completion: completion)
     }
-    
-    /// Safely load cover image (max 1200x1200)
+
     func setSafeCover(from url: URL?, placeholder: UIImage? = nil, completion: ((UIImage?) -> Void)? = nil) {
-        let size = CGSize(width: ImageHelper.MaxDimensions.coverImage, height: ImageHelper.MaxDimensions.coverImage)
-        setDownsampledImage(url: url, size: size, placeholder: placeholder, completion: completion)
+        let coverSize = CGSize(width: 1200, height: 1200)
+        loadAndCache(url: url, size: coverSize, placeholder: placeholder, completion: completion)
     }
 }
+
+// MARK: - Associated storage to track expected URL per image view
+private var q_expectedURLKey: UInt8 = 0
+
+private extension UIImageView {
+    var q_expectedURL: URL? {
+        get {
+            return objc_getAssociatedObject(self, &q_expectedURLKey) as? URL
+        }
+        set {
+            objc_setAssociatedObject(self, &q_expectedURLKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+}
+

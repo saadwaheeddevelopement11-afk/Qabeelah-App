@@ -19,12 +19,30 @@ extension VideoPlayerViewController {
         // Observe buffering status
         player.currentItem?.addObserver(self, forKeyPath: "playbackBufferEmpty", options: [.new, .old], context: nil)
         player.currentItem?.addObserver(self, forKeyPath: "playbackLikelyToKeepUp", options: [.new, .old], context: nil)
+        player.currentItem?.addObserver(self, forKeyPath: "loadedTimeRanges", options: [.new], context: nil)
 
         // Observe playback completion
         NotificationCenter.default.addObserver(self, selector: #selector(videoDidEnd), name: .AVPlayerItemDidPlayToEndTime, object: player.currentItem)
+        NotificationCenter.default.addObserver(self, selector: #selector(videoFailed(_:)), name: .AVPlayerItemFailedToPlayToEndTime, object: player.currentItem)
 
         // Periodically check playback time to save progress
         addPeriodicTimeObserver()
+
+        isObservingPlayer = true
+    }
+
+    func removeAVPlayerObservers() {
+        guard isObservingPlayer, let currentItem = player?.currentItem else { return }
+
+        currentItem.removeObserver(self, forKeyPath: "status")
+        currentItem.removeObserver(self, forKeyPath: "playbackBufferEmpty")
+        currentItem.removeObserver(self, forKeyPath: "playbackLikelyToKeepUp")
+        currentItem.removeObserver(self, forKeyPath: "loadedTimeRanges")
+
+        NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: currentItem)
+        NotificationCenter.default.removeObserver(self, name: .AVPlayerItemFailedToPlayToEndTime, object: currentItem)
+
+        isObservingPlayer = false
     }
     
     // Handle Video Playback Completion
@@ -39,14 +57,8 @@ extension VideoPlayerViewController {
         print("AVPlayerDelegate: ENDED")
         bufferingAnimation.isHidden = true
         bufferingAnimation.stop()
-        
-        if isPlaying {
-            playPauseIcon.image = UIImage(named: "PlayIcon")
-        } else {
-            playPauseIcon.image = UIImage(named: "pauseIcon")
-        }
-        
-        isPlaying.toggle()
+        isPlaying = false
+        playPauseIcon.image = UIImage(named: "PlayIcon")
         
         if let videoID = selectedVideo?.videoID {
             saveWatchedDuration(videoID: videoID, duration: 0)
@@ -61,6 +73,10 @@ extension VideoPlayerViewController {
             startCountdown()
         }
     }
+
+    @objc private func videoFailed(_ notification: Notification) {
+        logPlayerError(context: "FailedToPlayToEnd")
+    }
     
     // Handle KVO Observers
     override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey : Any]?, context: UnsafeMutableRawPointer?) {
@@ -69,9 +85,11 @@ extension VideoPlayerViewController {
         if keyPath == "status" {
             if playerItem.status == .readyToPlay {
                 print("AVPlayerDelegate: READY TO PLAY")
+                player?.automaticallyWaitsToMinimizeStalling = false
                 setupSlider()
                 isPlaying = true
                 playPauseIcon.image = UIImage(named: "pauseIcon") // Update icon when ready
+                player?.play()
                 
                 if let watchedDuration = selectedVideo?.watchedDuration, watchedDuration > 0 {
                     let seekTime = CMTime(seconds: watchedDuration, preferredTimescale: 1)
@@ -90,6 +108,7 @@ extension VideoPlayerViewController {
                 print("AVPlayerDelegate: ERROR")
                 isPlaying = false
                 playPauseIcon.image = UIImage(named: "PlayIcon") // Update icon on error
+                logPlayerError(context: "statusFailed")
             }
         }
         
@@ -110,6 +129,39 @@ extension VideoPlayerViewController {
                     playPauseIcon.image = UIImage(named: "pauseIcon") // Keep play state updated
                 }
             }
+        }
+
+        if keyPath == "loadedTimeRanges" {
+            updateBufferProgress()
+        }
+    }
+
+    func logPlayerError(context: String) {
+        if let error = player?.currentItem?.error {
+            print("AVPlayerDelegate: \(context) error -> \(error.localizedDescription)")
+            if let underlying = (error as NSError).userInfo[NSUnderlyingErrorKey] as? NSError {
+                print("AVPlayerDelegate underlying -> \(underlying.localizedDescription)")
+            }
+        }
+
+        if let errorLog = player?.currentItem?.errorLog() {
+            for (idx, event) in errorLog.events.enumerated() {
+                let code = event.errorStatusCode
+                let domain = event.errorDomain ?? "nil"
+                let comment = event.errorComment ?? "nil"
+                let uri = event.uri ?? "nil"
+                print("AVPlayerDelegate \(context) errorLog[\(idx)] statusCode=\(code) domain=\(domain) comment=\(comment) uri=\(uri)")
+            }
+        }
+
+        if let accessLog = player?.currentItem?.accessLog() {
+            for (idx, event) in accessLog.events.enumerated() {
+                print("AVPlayerDelegate \(context) accessLog[\(idx)] indicatedBitrate=\(event.indicatedBitrate)bps transferDuration=\(event.transferDuration) segments=\(event.numberOfMediaRequests) serverAddress=\(event.serverAddress ?? "nil") playbackStalls=\(event.numberOfStalls)")
+            }
+        }
+
+        if player?.currentItem?.error == nil && (player?.currentItem?.errorLog() == nil) {
+            print("AVPlayerDelegate: \(context) unknown error")
         }
     }
     
@@ -177,11 +229,30 @@ extension VideoPlayerViewController {
             self.currentVideoTime.text = self.formatTime(seconds: Int(currentTime))
             self.totalVideoDuration.text = self.formatTime(seconds: Int(duration))
 
-            self.progressBar.setProgress(progress, animated: true)
-            self.videoSlider.value = Float(time.seconds)
-//            print("Progress Time: \(Float(time.seconds))")
+            self.bufferProgressBar?.setProgress(self.bufferProgress(), animated: true) // buffered amount (secondary, white)
+            self.progressBar.setProgress(progress, animated: true) // playback progress
+            self.videoSlider.maximumValue = Float(duration)
+            self.videoSlider.value = Float(currentTime)
+            //print("Progress Time: \(Float(time.seconds))")
             self.isPlaying = true
         }
+    }
+
+    // Buffer progress for showing a buffered (white) track on the progress bar
+    func bufferProgress() -> Float {
+        guard let timeRange = player?.currentItem?.loadedTimeRanges.first?.timeRangeValue else {
+            return 0
+        }
+        let bufferedTime = CMTimeGetSeconds(timeRange.start + timeRange.duration)
+        if let duration = player?.currentItem?.duration.seconds, duration.isFinite, duration > 0 {
+            return Float(bufferedTime / duration)
+        }
+        return 0
+    }
+
+    func updateBufferProgress() {
+        let buffer = bufferProgress()
+        bufferProgressBar?.setProgress(buffer, animated: true)
     }
 
     // Show Buffering Animation

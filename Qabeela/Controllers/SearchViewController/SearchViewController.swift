@@ -61,19 +61,8 @@ class SearchViewController: QabeelaBaseViewController {
         
         initialization()
         configureImageCache()
-        configureTableViewForSmoothScrolling()
         loadCategories()
         noVideosLbl.isHidden = true
-    }
-    
-    /// Configure table view for smooth scrolling
-    private func configureTableViewForSmoothScrolling() {
-        // Optimize table view for smooth scrolling
-        searchTblView.estimatedRowHeight = 0 // Disable estimated height for better performance
-        searchTblView.rowHeight = UITableView.automaticDimension
-        
-        // SDWebImage handles prefetching automatically with transformers
-        // No need for manual prefetching which can cause flickering
     }
     
     override func viewWillDisappear(_ animated: Bool) {

@@ -322,9 +322,6 @@ extension SearchViewController {
                     let hasResults = !self.videosData.isEmpty || !self.reelsData.isEmpty || !self.searchUsers.isEmpty || self.profileData != nil
                     self.noVideosLbl.isHidden = hasResults
                     self.noVideosLbl.text = hasResults ? "" : "No search results found"
-                    
-                    // Use reloadData() when section count might change
-                    // performBatchUpdates requires section count to remain the same
                     self.searchTblView.reloadData()
                 }
             } catch {
