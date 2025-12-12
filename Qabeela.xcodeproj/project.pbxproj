@@ -1808,7 +1808,7 @@
 		};
 		526E2F4D2ED731CE00ECBFBD /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
+			buildActionMask = 8;
 			files = (
 			);
 			inputFileListPaths = (
@@ -1825,9 +1825,9 @@
 			);
 			outputPaths = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
+			runOnlyForDeploymentPostprocessing = 1;
 			shellPath = /bin/sh;
-			shellScript = "# Crashlytics run script disabled due to sandbox restrictions\n# Original script: ${PODS_ROOT}/Crashlytics/iOS/Crashlytics.framework/run\n# Note: Crashlytics is deprecated, consider migrating to FirebaseCrashlytics\necho \"Crashlytics run script skipped\"\n";
+			shellScript = "# Crashlytics run script disabled due to sandbox restrictions\n# Original script: ${PODS_ROOT}/Crashlytics/iOS/Crashlytics.framework/run\n# Note: Crashlytics is deprecated, consider migrating to FirebaseCrashlytics\necho \"Crashlytics run script skipped\"\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
 		};
 		743203AF3C22C00DB6A620CC /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;

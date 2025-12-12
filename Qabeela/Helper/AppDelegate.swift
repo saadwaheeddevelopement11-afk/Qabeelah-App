@@ -9,7 +9,8 @@ import UIKit
 import IQKeyboardManagerSwift
 import Firebase
 import FirebaseMessaging
-import Crashlytics
+import FirebaseCrashlytics
+import FirebaseAnalytics
 import Alamofire
 import RealmSwift
 import GoogleSignIn
@@ -34,8 +35,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         configureRealmMigration()
         FirebaseApp.configure()
-        
-        // Configure Crashlytics
+        configureAnalytics()
         configureCrashlytics()
         
         // Check if the app was opened via notification
@@ -149,30 +149,28 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     // MARK: - Configure Crashlytics
     private func configureCrashlytics() {
-        // DISABLED: Crashlytics is completely disabled to prevent crashes
-        // The old Crashlytics SDK (Fabric) doesn't support programmatic disabling,
-        // so we simply don't call any Crashlytics methods
+        // Enable Firebase Crashlytics collection
+        Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
         
-        // All Crashlytics functionality is disabled:
-        /*
-        // Set custom keys for better crash reporting
-        // Handle both Int and String user IDs
+        // Attach user context if available
         if let userIdInt = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int {
-            Crashlytics().setUserIdentifier("\(userIdInt)")
+            Crashlytics.crashlytics().setUserID("\(userIdInt)")
         } else if let userIdString = UserDefaults.standard.value(forKey: Constants().kUserID) as? String {
-            Crashlytics().setUserIdentifier(userIdString)
+            Crashlytics.crashlytics().setUserID(userIdString)
         }
         
-        // Log app version for crash reports
+        // App version info
         if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
-            Crashlytics().setValue(version, forKey: "app_version")
+            Crashlytics.crashlytics().setCustomValue(version, forKey: "app_version")
         }
-        
-        // Log build number
         if let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String {
-            Crashlytics.setValue(build, forKey: "build_number")
+            Crashlytics.crashlytics().setCustomValue(build, forKey: "build_number")
         }
-        */
+    }
+
+    // MARK: - Configure Analytics
+    private func configureAnalytics() {
+        Analytics.setAnalyticsCollectionEnabled(true)
     }
     
     func registerForPushNotifications() {
