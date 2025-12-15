@@ -320,7 +320,7 @@ extension DiscoverViewController {
                 DispatchQueue.main.async {
                     let hasResults = !self.videosData.isEmpty || !self.reelsData.isEmpty || !self.searchUsers.isEmpty || self.profileData != nil
                     self.noVideosLbl.isHidden = hasResults
-                    self.noVideosLbl.text = hasResults ? "" : "No search results found"
+                    self.noVideosLbl.text = hasResults ? "" : "No search results found for \"\(trimmedQuery)\""
                     self.searchTblView.reloadData()
                 }
             } catch {
@@ -328,7 +328,7 @@ extension DiscoverViewController {
                 DispatchQueue.main.async {
                     if self.videosData.isEmpty && self.reelsData.isEmpty && self.profileData == nil {
                         self.noVideosLbl.isHidden = false
-                        self.noVideosLbl.text = "No search results found"
+                        self.noVideosLbl.text = "No search results found for \"\(trimmedQuery)\""
                     }
                     self.searchTblView.reloadData()
                 }
