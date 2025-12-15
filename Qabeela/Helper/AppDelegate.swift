@@ -26,13 +26,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         
-        for family in UIFont.familyNames {
-            print("Family: \(family)")
-            for fontName in UIFont.fontNames(forFamilyName: family) {
-                print("   Font: \(fontName)")
-            }
-        }
-        
+//        for family in UIFont.familyNames {
+//            print("Family: \(family)")
+//            for fontName in UIFont.fontNames(forFamilyName: family) {
+//                print("   Font: \(fontName)")
+//            }
+//        }
+//        
         configureRealmMigration()
         FirebaseApp.configure()
         configureAnalytics()

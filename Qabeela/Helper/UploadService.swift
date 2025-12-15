@@ -232,6 +232,7 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
                         },
                         completion: { success in
                             if success {
+                                let formattedDuration = self.formatDurationToHHMMSS(duration)
                                 self.addVideo(
                                     title: title,
                                     description: description,
@@ -242,7 +243,7 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
                                     privacy: privacy,
                                     videoLocation: presignResponse.url_for_db,
                                     thumbnailLocation: thumbnailLocation.absoluteString,
-                                    duration: "\(duration)",
+                                    duration: formattedDuration,
                                     item: item,
                                     completion: completion
                                 )
@@ -449,6 +450,21 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
     }
     
     // MARK: - Helper Methods
+    
+    // Helper function to format duration as hh:mm:ss if >= 1 hour, otherwise mm:ss
+    private func formatDurationToHHMMSS(_ durationInSeconds: Double) -> String {
+        let hours = Int(durationInSeconds) / 3600
+        let minutes = (Int(durationInSeconds) % 3600) / 60
+        let seconds = Int(durationInSeconds) % 60
+        
+        if hours > 0 {
+            // Include hours if duration is 1 hour or more
+            return String(format: "%02d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            // Exclude hours for durations less than 1 hour
+            return String(format: "%02d:%02d", minutes, seconds)
+        }
+    }
     
     private func updateUploadStatus(recordId: Int, videoId: Int = 0, status: UploadStatuses) {
         let realm = try! Realm()

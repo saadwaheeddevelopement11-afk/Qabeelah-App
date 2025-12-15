@@ -46,7 +46,7 @@
 		527D54E42CEB5EC900FA4ECE /* Loader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527D54E32CEB5EC400FA4ECE /* Loader.swift */; };
 		527D54E62CEC78D400FA4ECE /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527D54E52CEC78CC00FA4ECE /* UserProfile.swift */; };
 		527D54E82CEDB5FD00FA4ECE /* LikedVideosManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527D54E72CEDB5F700FA4ECE /* LikedVideosManager.swift */; };
-		528116082EE1AAC800FB0DD9 /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 529ED5842EDEC9F900049145 /* UserNotifications.framework */; };
+		528116082EE1AAC800FB0DD9 /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 529ED5842EDEC9F900049145 /* UserNotifications.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		528219F82D40C09B00B61D34 /* SelectedReelsPlayerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 528219F72D40C07100B61D34 /* SelectedReelsPlayerViewController.swift */; };
 		528219FA2D40C10800B61D34 /* SelectedReelsPlayerCollectionViewDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 528219F92D40C0FA00B61D34 /* SelectedReelsPlayerCollectionViewDelegate.swift */; };
 		528219FD2D4221A300B61D34 /* SeeMoreViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 528219FC2D4221A300B61D34 /* SeeMoreViewController.swift */; };
@@ -83,7 +83,6 @@
 		5287552B2C887C82009FF749 /* ReelsPlayerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5287552A2C887C82009FF749 /* ReelsPlayerViewController.swift */; };
 		5287552E2C887CF2009FF749 /* ReelsPlayerCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5287552C2C887CF2009FF749 /* ReelsPlayerCollectionViewCell.swift */; };
 		5287552F2C887CF2009FF749 /* ReelsPlayerCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5287552D2C887CF2009FF749 /* ReelsPlayerCollectionViewCell.xib */; };
-		5292FA812EDED1B900BA64C4 /* UserNotifications.framework in Resources */ = {isa = PBXBuildFile; fileRef = 529ED5842EDEC9F900049145 /* UserNotifications.framework */; };
 		529510632D2FD21B00921444 /* UserVideoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529510622D2FD21B00921444 /* UserVideoViewController.swift */; };
 		529510662D2FF29D00921444 /* NotificationsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529510652D2FF29D00921444 /* NotificationsViewController.swift */; };
 		529510692D31083800921444 /* SignUpViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529510682D31083800921444 /* SignUpViewController.swift */; };
@@ -1713,7 +1712,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				5292FA812EDED1B900BA64C4 /* UserNotifications.framework in Resources */,
 				52B366282C10823300789B05 /* Metropolis-Thin.otf in Resources */,
 				52821A382D4A102000B61D34 /* ProfileTableViewCell.xib in Resources */,
 				52B365FA2C10790200789B05 /* Assets.xcassets in Resources */,

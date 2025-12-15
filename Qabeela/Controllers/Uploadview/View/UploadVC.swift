@@ -461,7 +461,8 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
                 self.processSuccessfulUpload(response.presigned_url, item: item) { success in
                     if success {
                         //Do Something
-                        self.addVideo(title: title, description: description, isShort: isShort, tag: tags, category: category, allowComments: allowComments, privacy: privacy, videoLocation: response.url_for_db, thumbnailLocation: thumbnailLocation.absoluteString, duration: "\(duration)", item: item)
+                        let formattedDuration = self.formatDurationToHHMMSS(duration)
+                        self.addVideo(title: title, description: description, isShort: isShort, tag: tags, category: category, allowComments: allowComments, privacy: privacy, videoLocation: response.url_for_db, thumbnailLocation: thumbnailLocation.absoluteString, duration: formattedDuration, item: item)
                     } else {
                         print("Failed to upload.")
                         DispatchQueue.main.async {
@@ -587,6 +588,21 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         // Store the task for possible cancellation
         uploadTasks[recordId] = task
         task.resume()
+    }
+    
+    // Helper function to format duration as hh:mm:ss if >= 1 hour, otherwise mm:ss
+    private func formatDurationToHHMMSS(_ durationInSeconds: Double) -> String {
+        let hours = Int(durationInSeconds) / 3600
+        let minutes = (Int(durationInSeconds) % 3600) / 60
+        let seconds = Int(durationInSeconds) % 60
+        
+        if hours > 0 {
+            // Include hours if duration is 1 hour or more
+            return String(format: "%02d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            // Exclude hours for durations less than 1 hour
+            return String(format: "%02d:%02d", minutes, seconds)
+        }
     }
     
     func addVideo(title: String, description: String, isShort: Bool, tag: String, category: Int, allowComments: Bool, privacy: Int, videoLocation: String, thumbnailLocation: String, duration: String, item: MediaRecord) {

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="24412" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24405"/>
         <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
@@ -65,7 +65,7 @@
                                     <constraint firstAttribute="bottom" secondItem="xXN-ev-ef7" secondAttribute="bottom" id="L6z-FQ-oLo"/>
                                     <constraint firstAttribute="height" constant="23" id="Ull-Sk-QmH"/>
                                     <constraint firstItem="xXN-ev-ef7" firstAttribute="top" secondItem="k3j-aH-ArJ" secondAttribute="top" id="VAm-2c-uRb"/>
-                                    <constraint firstAttribute="width" constant="50" id="bvM-qU-cNd"/>
+                                    <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="50" id="bvM-qU-cNd"/>
                                     <constraint firstAttribute="trailing" secondItem="xXN-ev-ef7" secondAttribute="trailing" constant="2" id="f5d-6L-Ypj"/>
                                 </constraints>
                                 <userDefinedRuntimeAttributes>
