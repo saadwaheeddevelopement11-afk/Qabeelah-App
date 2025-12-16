@@ -608,9 +608,33 @@ class VideoPlayerViewController: QabeelaBaseViewController {
             tagsLbl.text = ""
         }
         
-//        if let videoID = selectedVideo?.videoID {
-//            setView(videoId: videoID)
-//        }
+        // Track video view after a short delay to ensure user is actually watching
+        // This runs silently in the background without disturbing the UI
+        if let videoID = selectedVideo?.videoID {
+            // Delay view tracking by 3 seconds to ensure user is actually watching
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
+                // Only track if video is still playing and user hasn't navigated away
+                guard let self = self,
+                      self.selectedVideo?.videoID == videoID else { return }
+                
+                // Check if player is ready (either isPlayerReady flag or player status)
+                let playerIsReady = self.isPlayerReady || 
+                                   (self.player?.currentItem?.status == .readyToPlay)
+                
+                if playerIsReady {
+                    self.setView(videoId: videoID)
+                } else {
+                    // If player not ready yet, wait a bit more and try again
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
+                        guard let self = self,
+                              self.selectedVideo?.videoID == videoID else { return }
+                        // Try one more time - track view even if player status is uncertain
+                        // This ensures views are tracked even if isPlayerReady flag has issues
+                        self.setView(videoId: videoID)
+                    }
+                }
+            }
+        }
         self.updatefollowStatus()
     }
     

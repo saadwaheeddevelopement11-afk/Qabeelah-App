@@ -85,6 +85,7 @@ extension VideoPlayerViewController {
         if keyPath == "status" {
             if playerItem.status == .readyToPlay {
                 print("AVPlayerDelegate: READY TO PLAY")
+                isPlayerReady = true // Set player ready when status is readyToPlay
                 player?.automaticallyWaitsToMinimizeStalling = false
                 setupSlider()
                 isPlaying = true

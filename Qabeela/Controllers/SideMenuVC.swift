@@ -85,6 +85,7 @@ class SideMenuVC: QabeelaBaseViewController {
     }
     
     func deactivateAccount(phn: Int) {
+        
         self.dismiss(animated: true) { [weak self] in
             guard let self = self else { return }
             
@@ -94,11 +95,11 @@ class SideMenuVC: QabeelaBaseViewController {
                 message: "Are you sure you want to deactivate your account? This action cannot be undone.",
                 preferredStyle: .alert
             )
-            
+            let token = UserDefaults.standard.value(forKey: Constants().kAccessToken) as? String ?? ""
             // Confirm action
             let confirmAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
                 Loader.shared.showLoader(on: self.view)
-                let urlString = Constants().kBaseURL1 + "/api/deactivate_account?phone=\(phn)"
+                let urlString = Constants().kBaseURL1 + "/api/deactivate_account?token=\(token)"//phone=\(phn)"
                 self.getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .post, header: self.getHeaderContent()) { response in
                     print(response)
                     Loader.shared.hideLoader()

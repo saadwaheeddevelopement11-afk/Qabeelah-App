@@ -100,20 +100,47 @@ extension VideoPlayerViewController {
         }
     }
     
-//    func setView(videoId: Int) {
-//        
-//        let url = "https://apis.qabeelah.com/api/set_views?video_id=\(videoId)"
-//        self.getApiResponseWithString(api: url, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .post, header: getHeaderContent()) { response in
-//            do {
-//                let videoStats = try JSONDecoder().decode(VideoStats.self, from: response)
-//                DispatchQueue.main.async {
-//                    self.updateUI(with: videoStats)
-//                }
-//            } catch {
-//                self.handleDecodingError(error)
-//            }
-//        }
-//    }
+    /// Optimized function to track video views silently in the background
+    /// This runs on a background queue and doesn't block or disturb the UI
+    func setView(videoId: Int) {
+        // Validate video ID
+        guard videoId > 0 else {
+            print("⚠️ Invalid video ID for view tracking: \(videoId)")
+            return
+        }
+        
+        // Run on background queue with low priority to not disturb UI
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            guard let self = self else { return }
+            
+            // Construct URL using the base URL constant
+            let urlString = Constants().kBaseURL1 + "/api/set_views?video_id=\(videoId)"
+            
+            // Get headers on background thread
+            let headers = self.getHeaderContent()
+            
+            // Make the API call silently - no UI updates, no error messages
+            self.getApiResponseWithString(
+                api: urlString,
+                querUrl: nil,
+                parameter: nil,
+                urlEncoding: nil,
+                jsonEncoding: .default,
+                method: .post,
+                header: headers
+            ) { response in
+                // Silently handle response - no UI updates needed
+                // Just log for debugging purposes
+                do {
+                    let videoStats = try JSONDecoder().decode(VideoStats.self, from: response)
+                    print("✅ View tracked successfully for video ID: \(videoId), new views: \(videoStats.new_views ?? 0)")
+                } catch {
+                    // Silent error handling - don't disturb user with errors
+                    print("⚠️ Failed to decode view tracking response for video ID: \(videoId) - \(error.localizedDescription)")
+                }
+            }
+        }
+    }
     
     func FollowAPI(sender: UIButton) {
         // Construct API URL
