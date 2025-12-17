@@ -78,76 +78,9 @@ class SideMenuVC: QabeelaBaseViewController {
     }
     
     @IBAction func deleteYourAccountBtn(_ sender: UIButton) {
-        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "PrivacyTermsViewController") as? PrivacyTermsViewController {
-            vc.url = .DeleteAccount
+        // Navigate to delete account verification screen
+        if let vc = self.storyboard?.instantiateViewController(withIdentifier: "DeleteAccountVerificationVC") as? DeleteAccountVerificationVC {
             self.navigationController?.pushViewController(vc, animated: true)
-        }
-    }
-    
-    func deactivateAccount(phn: Int) {
-        
-        self.dismiss(animated: true) { [weak self] in
-            guard let self = self else { return }
-            
-            // Show confirmation alert
-            let alertController = UIAlertController(
-                title: "Confirm Deactivation",
-                message: "Are you sure you want to deactivate your account? This action cannot be undone.",
-                preferredStyle: .alert
-            )
-            let token = UserDefaults.standard.value(forKey: Constants().kAccessToken) as? String ?? ""
-            // Confirm action
-            let confirmAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
-                Loader.shared.showLoader(on: self.view)
-                let urlString = Constants().kBaseURL1 + "/api/deactivate_account?token=\(token)"//phone=\(phn)"
-                self.getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .post, header: self.getHeaderContent()) { response in
-                    print(response)
-                    Loader.shared.hideLoader()
-                    self.handleAccountDeactivationResponse(data: response)
-                }
-            }
-            
-            // Cancel action
-            let cancelAction = UIAlertAction(title: "Cancel", style: .cancel, handler: nil)
-            
-            // Add actions
-            alertController.addAction(confirmAction)
-            alertController.addAction(cancelAction)
-            
-            // Present the alert from the root view controller
-            if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-               let rootVC = scene.windows.first?.rootViewController {
-                rootVC.present(alertController, animated: true, completion: nil)
-            }
-        }
-    }
-
-    func handleAccountDeactivationResponse(data: Data) {
-        do {
-            // Decode the response into the model
-            let response = try JSONDecoder().decode(DeactivateAccountResponse.self, from: data)
-            
-            if response.status == 200 {
-                // Success case
-                print("Success: \(response.detail)")
-                UIApplication.shared.topViewController()?.showToast(message: response.detail)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    self.performLogout()
-                }
-            } else {
-                // Failure case
-                print("Failed: \(response.detail)")
-                DispatchQueue.main.async {
-                    UIApplication.shared.topViewController()?.showToast(message: response.detail)
-                }
-            }
-        } catch {
-            // Handle decoding error
-            print("Error decoding response: \(error.localizedDescription)")
-            
-            DispatchQueue.main.async {
-                UIApplication.shared.topViewController()?.showToast(message: "Unexpected response from the server.")
-            }
         }
     }
     
@@ -169,7 +102,4 @@ class SideMenuVC: QabeelaBaseViewController {
     }
 }
 
-struct DeactivateAccountResponse: Decodable {
-    let status: Int
-    let detail: String
-}
+// Moved to DeleteAccountConfirmationVC.swift

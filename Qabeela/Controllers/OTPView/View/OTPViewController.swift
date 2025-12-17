@@ -21,6 +21,7 @@ class OTPViewController: QabeelaBaseViewController {
     
     var isLoggedInWithPhone = false
     var comingFromResetPassword = false
+    var comingFromDeleteAccount = false
     
     override func viewDidLoad() {
         super.viewDidLoad()

@@ -49,6 +49,16 @@ extension OTPViewController {
             
             if status == true {
                 
+                // Handle delete account verification flow
+                guard self.comingFromDeleteAccount == false else {
+                    // Navigate to delete account confirmation screen
+                    let storyboard = UIStoryboard(name: "MainTabBar", bundle: .main)
+                    if let vc = storyboard.instantiateViewController(withIdentifier: "DeleteAccountConfirmationVC") as? DeleteAccountConfirmationVC {
+                        self.navigationController?.pushViewController(vc, animated: true)
+                    }
+                    return
+                }
+                
                 guard self.comingFromResetPassword == false else {
                     let accessToken = json?["access_token"] as? String ?? ""
                     if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ConfirmPasswordVC") as? ConfirmPasswordVC {

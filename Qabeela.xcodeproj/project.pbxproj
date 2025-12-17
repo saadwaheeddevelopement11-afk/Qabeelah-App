@@ -34,6 +34,8 @@
 		5234742F2C60D1EE0075AA84 /* ReportTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5234742D2C60D1EE0075AA84 /* ReportTableViewCell.swift */; };
 		523474302C60D1EE0075AA84 /* ReportTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5234742E2C60D1EE0075AA84 /* ReportTableViewCell.xib */; };
 		5245225C2D508BBE00AD2BA2 /* VideoEditorToolsExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5245225B2D508BA000AD2BA2 /* VideoEditorToolsExtension.swift */; };
+		5248D6E42EF16D4F00A393EB /* DeleteAccountVerificationVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5248D6E32EF16D4F00A393EB /* DeleteAccountVerificationVC.swift */; };
+		5248D6E62EF16D6300A393EB /* DeleteAccountConfirmationVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5248D6E52EF16D6300A393EB /* DeleteAccountConfirmationVC.swift */; };
 		525732732C4A8ACF00EFEF3C /* Comment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525732722C4A8ACF00EFEF3C /* Comment.swift */; };
 		5259B5A82E56FCA6007CC437 /* CommunitiesInfoVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5259B5A72E56FCA6007CC437 /* CommunitiesInfoVC.swift */; };
 		5259EA402D194B9A0066B40A /* UploadProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5259EA3F2D194B930066B40A /* UploadProgressView.swift */; };
@@ -231,6 +233,8 @@
 		5234742D2C60D1EE0075AA84 /* ReportTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportTableViewCell.swift; sourceTree = "<group>"; };
 		5234742E2C60D1EE0075AA84 /* ReportTableViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ReportTableViewCell.xib; sourceTree = "<group>"; };
 		5245225B2D508BA000AD2BA2 /* VideoEditorToolsExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoEditorToolsExtension.swift; sourceTree = "<group>"; };
+		5248D6E32EF16D4F00A393EB /* DeleteAccountVerificationVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountVerificationVC.swift; sourceTree = "<group>"; };
+		5248D6E52EF16D6300A393EB /* DeleteAccountConfirmationVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountConfirmationVC.swift; sourceTree = "<group>"; };
 		525732722C4A8ACF00EFEF3C /* Comment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Comment.swift; sourceTree = "<group>"; };
 		5259B5A72E56FCA6007CC437 /* CommunitiesInfoVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitiesInfoVC.swift; sourceTree = "<group>"; };
 		5259EA3F2D194B930066B40A /* UploadProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadProgressView.swift; sourceTree = "<group>"; };
@@ -1171,6 +1175,8 @@
 		52B3662A2C10856100789B05 /* Controllers */ = {
 			isa = PBXGroup;
 			children = (
+				5248D6E52EF16D6300A393EB /* DeleteAccountConfirmationVC.swift */,
+				5248D6E32EF16D4F00A393EB /* DeleteAccountVerificationVC.swift */,
 				5259B9002E5C3E1E007CC437 /* SearchViewController */,
 				5259B5A32E56FC4F007CC437 /* CommunitiesInfoVC */,
 				529604AE2E3A3CC600BAD155 /* SelectCommunityVC */,
@@ -1879,6 +1885,7 @@
 				52A08B282D70773700D95B1A /* WatchHistoryTableViewCellNew.swift in Sources */,
 				52044DEA2C3A545C006D869C /* HomeModel.swift in Sources */,
 				5259B5A82E56FCA6007CC437 /* CommunitiesInfoVC.swift in Sources */,
+				5248D6E42EF16D4F00A393EB /* DeleteAccountVerificationVC.swift in Sources */,
 				5259EA402D194B9A0066B40A /* UploadProgressView.swift in Sources */,
 				529604B32E3A3CFD00BAD155 /* SelectCommunitiesViewController.swift in Sources */,
 				520BF8442C4A712300673AA6 /* CommentsVC.swift in Sources */,
@@ -1945,6 +1952,7 @@
 				529510FB2D3F6F4200921444 /* RecentUploadsCell.swift in Sources */,
 				52A08B2A2D719A6800D95B1A /* VideoPlayerTransitionAnimator.swift in Sources */,
 				5228ECA82D117CF600CADB5E /* CategoriesSelectionTblVCell.swift in Sources */,
+				5248D6E62EF16D6300A393EB /* DeleteAccountConfirmationVC.swift in Sources */,
 				52044DEF2C3BD507006D869C /* ReelsModel.swift in Sources */,
 				52044DEC2C3A54E6006D869C /* HomeTableViewDelegate.swift in Sources */,
 				52B0647E2CF70E5100C1878E /* VideoPlayerView.swift in Sources */,
