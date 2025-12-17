@@ -16,6 +16,7 @@ class RecentUploadsCell: UITableViewCell {
     @IBOutlet weak var statusImg: UIImageView!
     @IBOutlet weak var cancelBtn: UIButton!
     @IBOutlet weak var retryBtn: UIButton!
+    @IBOutlet weak var percentageLbl: UILabel!
 
     override func awakeFromNib() {
         super.awakeFromNib()

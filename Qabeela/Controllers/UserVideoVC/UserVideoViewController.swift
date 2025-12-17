@@ -9,6 +9,7 @@ import UIKit
 //import MobileVLCKit
 import Lottie
 import AVKit
+import RealmSwift
 
 protocol UserVideoDelegate {
     func didSaveChangesSuccessfully()
@@ -245,18 +246,29 @@ class UserVideoViewController: QabeelaBaseViewController {
         }
     }
     
+    private var timeObserver: Any?
+    private var isScrubbing = false
+    
     func addPeriodicTimeObserver() {
         guard let player = player else { return }
 
-        // Observe every 1 second
-        let time = CMTimeMakeWithSeconds(1.0, preferredTimescale: 600)
-        player.addPeriodicTimeObserver(forInterval: time, queue: .main) { [weak self] time in
-            guard let self = self, let playerItem = self.player?.currentItem else { return }
+        // Remove existing observer if any
+        if let observer = timeObserver {
+            player.removeTimeObserver(observer)
+            timeObserver = nil
+        }
+
+        // Observe every 0.5 second for smoother updates
+        let time = CMTimeMakeWithSeconds(0.5, preferredTimescale: 600)
+        timeObserver = player.addPeriodicTimeObserver(forInterval: time, queue: .main) { [weak self] time in
+            guard let self = self, 
+                  let playerItem = self.player?.currentItem,
+                  !self.isScrubbing else { return }
 
             let duration = CMTimeGetSeconds(playerItem.duration)
             let currentTime = CMTimeGetSeconds(player.currentTime())
 
-            guard duration.isFinite else { return } // Avoid NaN issues
+            guard duration.isFinite, duration > 0 else { return } // Avoid NaN issues
 
             let progress = Float(currentTime / duration)
 
@@ -287,11 +299,39 @@ class UserVideoViewController: QabeelaBaseViewController {
     
     deinit {
         playbackTimer?.invalidate()
+        bufferingTimer?.invalidate()
+        
+        // Remove time observer
+        if let observer = timeObserver {
+            player?.removeTimeObserver(observer)
+            timeObserver = nil
+        }
+        
+        // Remove player observers
+        NotificationCenter.default.removeObserver(self)
+        player?.removeObserver(self, forKeyPath: "status")
+        player?.removeObserver(self, forKeyPath: "timeControlStatus")
+        
         print("timer Invalidated")
     }
     
     @IBAction func playPauseButtonTapped(_ sender: UIButton) {
-        guard let player = player else { return }
+        guard let player = player, let playerItem = player.currentItem else { return }
+
+        // Check if video has finished playing
+        let currentTime = CMTimeGetSeconds(player.currentTime())
+        let duration = CMTimeGetSeconds(playerItem.duration)
+        
+        // If video has ended, seek to beginning before playing
+        if currentTime >= duration - 0.5 && duration.isFinite {
+            let seekTime = CMTime(seconds: 0, preferredTimescale: 600)
+            player.seek(to: seekTime, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+                guard let self = self else { return }
+                self.player?.play()
+                self.playPauseIcon.image = UIImage(named: "pauseIcon")
+            }
+            return
+        }
 
         if player.timeControlStatus == .playing {
             player.pause()
@@ -342,6 +382,9 @@ class UserVideoViewController: QabeelaBaseViewController {
                     print("Delete Video Response: \(json)")
                     
                     if let status = json["status"] as? Bool, status {
+                        // Delete from watch history (both videos and reels)
+                        self.deleteFromWatchHistory()
+                        
                         self.userVideoDelegate?.didDeleteVideo()
                         self.dismiss(animated: true)
                     } else {
@@ -404,26 +447,51 @@ class UserVideoViewController: QabeelaBaseViewController {
     }
   
     func setupSlider() {
-        // Configure the slider
-        videoSlider.minimumValue = 0
+        // Configure the slider - use 0.0 to 1.0 for progress
+        videoSlider.minimumValue = 0.0
+        videoSlider.maximumValue = 1.0
+        videoSlider.value = 0.0
+        
+        // Add targets for proper slider handling
+        videoSlider.addTarget(self, action: #selector(sliderTouchDown(_:)), for: .touchDown)
+        videoSlider.addTarget(self, action: #selector(sliderTouchUp(_:)), for: [.touchUpInside, .touchUpOutside])
         videoSlider.addTarget(self, action: #selector(sliderValueChanged(_:)), for: .valueChanged)
-
-        // Set slider maximum value to the video duration
-        if let duration = player?.currentItem?.duration.seconds, duration.isFinite {
-            videoSlider.maximumValue = Float(duration)
-            print("Maximum Duration value: \(duration)")
-        }
+        
+        print("Slider configured with range 0.0 to 1.0")
+    }
+    
+    @objc func sliderTouchDown(_ sender: UISlider) {
+        // Pause player when user starts scrubbing
+        isScrubbing = true
+        player?.pause()
+    }
+    
+    @objc func sliderTouchUp(_ sender: UISlider) {
+        // Seek to the new position when user releases slider
+        isScrubbing = false
+        sliderValueChanged(sender)
     }
     
     @objc func sliderValueChanged(_ sender: UISlider) {
-        guard let player = player else { return }
-
-        let targetTime = CMTime(seconds: Double(sender.value), preferredTimescale: 600)
-        print("Target Time: \(targetTime.seconds)")
-
-        player.seek(to: targetTime, toleranceBefore: .zero, toleranceAfter: .zero) { _ in
-            if player.timeControlStatus != .playing {
-                player.play() // Resume playback after seeking
+        guard let player = player, let playerItem = player.currentItem else { return }
+        
+        let duration = CMTimeGetSeconds(playerItem.duration)
+        guard duration.isFinite, duration > 0 else { return }
+        
+        // Convert slider value (0.0-1.0) to time in seconds
+        let targetTime = Double(sender.value) * duration
+        let seekTime = CMTime(seconds: targetTime, preferredTimescale: 600)
+        
+        // Update time labels immediately for better UX
+        currentVideoTime.text = formatTime(seconds: Int(targetTime))
+        progressBar.setProgress(sender.value, animated: false)
+        
+        // Seek to the target time
+        player.seek(to: seekTime, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] finished in
+            guard let self = self, finished else { return }
+            // Resume playback after seeking (only if not in touch up handler)
+            if !self.isScrubbing {
+                self.player?.play()
             }
         }
     }
@@ -536,9 +604,11 @@ extension UserVideoViewController {
                 setupSlider()
                 bufferingAnimation.isHidden = true
                 bufferingAnimation.stop()
+                playPauseIcon.image = UIImage(named: "pauseIcon")
                 
             case .paused:
                 print("AVPlayer: PAUSED")
+                playPauseIcon.image = UIImage(named: "PlayIcon")
                 
             case .waitingToPlayAtSpecifiedRate:
                 print("AVPlayer: BUFFERING")
@@ -560,11 +630,54 @@ extension UserVideoViewController {
         bufferingTimer = nil
         bufferingAnimation.isHidden = true
         bufferingAnimation.stop()
+        
+        // Update play button icon when video ends
+        playPauseIcon.image = UIImage(named: "PlayIcon")
+        
+        // Reset slider to end position
+        videoSlider.value = 1.0
+        progressBar.setProgress(1.0, animated: false)
     }
     
     @objc func hideBufferingIndicatorIfNeeded() {
         bufferingAnimation.isHidden = true
         bufferingAnimation.stop()
+    }
+    
+    // MARK: - Watch History Cleanup
+    
+    /// Deletes the video/reel from watch history and continue watching when video is deleted
+    private func deleteFromWatchHistory() {
+        let videoId: Int?
+        
+        if selectedVideo != nil {
+            videoId = selectedVideo?.videoID
+        } else {
+            videoId = selectedReel?.videoID
+        }
+        
+        guard let videoId = videoId, videoId > 0 else {
+            print("⚠️ Invalid video ID for watch history cleanup")
+            return
+        }
+        
+        let realm = try! Realm()
+        
+        // Delete from VideoHistoryObject (watch history) - works for both videos and reels
+        if let watchHistoryItem = realm.object(ofType: VideoHistoryObject.self, forPrimaryKey: videoId) {
+            try! realm.write {
+                realm.delete(watchHistoryItem)
+                print("✅ Deleted video/reel ID \(videoId) from watch history")
+            }
+        }
+        
+        // Delete from ContinueWatching (continue watching section)
+        if let continueWatchingItem = realm.object(ofType: ContinueWatching.self, forPrimaryKey: videoId) {
+            try! realm.write {
+                realm.delete(continueWatchingItem)
+                print("✅ Deleted video/reel ID \(videoId) from continue watching")
+            }
+        }
     }
 }
 

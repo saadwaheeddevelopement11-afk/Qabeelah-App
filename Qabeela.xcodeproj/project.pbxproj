@@ -36,6 +36,7 @@
 		5245225C2D508BBE00AD2BA2 /* VideoEditorToolsExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5245225B2D508BA000AD2BA2 /* VideoEditorToolsExtension.swift */; };
 		5248D6E42EF16D4F00A393EB /* DeleteAccountVerificationVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5248D6E32EF16D4F00A393EB /* DeleteAccountVerificationVC.swift */; };
 		5248D6E62EF16D6300A393EB /* DeleteAccountConfirmationVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5248D6E52EF16D6300A393EB /* DeleteAccountConfirmationVC.swift */; };
+		5248D6E82EF26DB200A393EB /* VideoFileManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5248D6E72EF26DB200A393EB /* VideoFileManager.swift */; };
 		525732732C4A8ACF00EFEF3C /* Comment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525732722C4A8ACF00EFEF3C /* Comment.swift */; };
 		5259B5A82E56FCA6007CC437 /* CommunitiesInfoVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5259B5A72E56FCA6007CC437 /* CommunitiesInfoVC.swift */; };
 		5259EA402D194B9A0066B40A /* UploadProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5259EA3F2D194B930066B40A /* UploadProgressView.swift */; };
@@ -43,6 +44,8 @@
 		525DFDFD2C4FB0B900B40DFD /* CategoriesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFDFC2C4FB0B900B40DFD /* CategoriesModel.swift */; };
 		525DFDFF2C4FB0EE00B40DFD /* Extension+UILabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFDFE2C4FB0ED00B40DFD /* Extension+UILabel.swift */; };
 		525DFE012C4FB12400B40DFD /* DiscoverColvDelegateExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFE002C4FB12400B40DFD /* DiscoverColvDelegateExtension.swift */; };
+		527393A82EF28DFE00357C91 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527393A72EF28DFE00357C91 /* SceneDelegate.swift */; };
+		527393AA2EF2CED800357C91 /* ViewTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527393A92EF2CED800357C91 /* ViewTracker.swift */; };
 		527D54E02CE5D2DE00FA4ECE /* EmailVerificationVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527D54DF2CE5D2DE00FA4ECE /* EmailVerificationVC.swift */; };
 		527D54E22CEB5E1E00FA4ECE /* anim_colorful_dots.json in Resources */ = {isa = PBXBuildFile; fileRef = 527D54E12CEB5E1E00FA4ECE /* anim_colorful_dots.json */; };
 		527D54E42CEB5EC900FA4ECE /* Loader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527D54E32CEB5EC400FA4ECE /* Loader.swift */; };
@@ -235,6 +238,7 @@
 		5245225B2D508BA000AD2BA2 /* VideoEditorToolsExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoEditorToolsExtension.swift; sourceTree = "<group>"; };
 		5248D6E32EF16D4F00A393EB /* DeleteAccountVerificationVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountVerificationVC.swift; sourceTree = "<group>"; };
 		5248D6E52EF16D6300A393EB /* DeleteAccountConfirmationVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountConfirmationVC.swift; sourceTree = "<group>"; };
+		5248D6E72EF26DB200A393EB /* VideoFileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoFileManager.swift; sourceTree = "<group>"; };
 		525732722C4A8ACF00EFEF3C /* Comment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Comment.swift; sourceTree = "<group>"; };
 		5259B5A72E56FCA6007CC437 /* CommunitiesInfoVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitiesInfoVC.swift; sourceTree = "<group>"; };
 		5259EA3F2D194B930066B40A /* UploadProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadProgressView.swift; sourceTree = "<group>"; };
@@ -242,6 +246,8 @@
 		525DFDFC2C4FB0B900B40DFD /* CategoriesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesModel.swift; sourceTree = "<group>"; };
 		525DFDFE2C4FB0ED00B40DFD /* Extension+UILabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Extension+UILabel.swift"; sourceTree = "<group>"; };
 		525DFE002C4FB12400B40DFD /* DiscoverColvDelegateExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverColvDelegateExtension.swift; sourceTree = "<group>"; };
+		527393A72EF28DFE00357C91 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		527393A92EF2CED800357C91 /* ViewTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewTracker.swift; sourceTree = "<group>"; };
 		52796E5C2EEC2BCA00C90B81 /* Alamofire.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Alamofire.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		527D54DF2CE5D2DE00FA4ECE /* EmailVerificationVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailVerificationVC.swift; sourceTree = "<group>"; };
 		527D54E12CEB5E1E00FA4ECE /* anim_colorful_dots.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = anim_colorful_dots.json; sourceTree = "<group>"; };
@@ -1175,6 +1181,7 @@
 		52B3662A2C10856100789B05 /* Controllers */ = {
 			isa = PBXGroup;
 			children = (
+				5248D6E72EF26DB200A393EB /* VideoFileManager.swift */,
 				5248D6E52EF16D6300A393EB /* DeleteAccountConfirmationVC.swift */,
 				5248D6E32EF16D4F00A393EB /* DeleteAccountVerificationVC.swift */,
 				5259B9002E5C3E1E007CC437 /* SearchViewController */,
@@ -1584,6 +1591,8 @@
 		52F23B902C4E87BD0085F2EF /* Helper */ = {
 			isa = PBXGroup;
 			children = (
+				527393A92EF2CED800357C91 /* ViewTracker.swift */,
+				527393A72EF28DFE00357C91 /* SceneDelegate.swift */,
 				520C26D82E8BBA4700F6694D /* NotificationManager.swift */,
 				52A1B2C3D4E5F6A7B8C9D0E2 /* UploadService.swift */,
 				52B2C3D4E5F6A7B8C9D0E1F3 /* ImageHelper.swift */,
@@ -1918,6 +1927,7 @@
 				52EE04D42C5B95A6001D499A /* SelectGenderVC.swift in Sources */,
 				5284725B2D6463F300C14C4C /* HomeNetworkExtension.swift in Sources */,
 				529510632D2FD21B00921444 /* UserVideoViewController.swift in Sources */,
+				527393AA2EF2CED800357C91 /* ViewTracker.swift in Sources */,
 				52D916302C3FAB6C0089A273 /* SwiftyRecordButton.swift in Sources */,
 				52B564B52CEE045100E32F49 /* WatchHistoryViewController.swift in Sources */,
 				52821A0D2D47712C00B61D34 /* EditingToolsViewController.swift in Sources */,
@@ -1931,6 +1941,7 @@
 				52821A062D460D2A00B61D34 /* FollowersFollowingViewController.swift in Sources */,
 				52F23B922C4E87DA0085F2EF /* Constants.swift in Sources */,
 				52C47F7B2C366F5100C6E8CD /* UIViewController + Alamofire.swift in Sources */,
+				5248D6E82EF26DB200A393EB /* VideoFileManager.swift in Sources */,
 				528219FD2D4221A300B61D34 /* SeeMoreViewController.swift in Sources */,
 				52A08B302D8935E700D95B1A /* ProfileOptionsVC.swift in Sources */,
 				52D916352C3FAE970089A273 /* UploadVC.swift in Sources */,
@@ -1986,6 +1997,7 @@
 				528219FA2D40C10800B61D34 /* SelectedReelsPlayerCollectionViewDelegate.swift in Sources */,
 				528472592D644DA900C14C4C /* PrivacyTermsViewController.swift in Sources */,
 				527D54E82CEDB5FD00FA4ECE /* LikedVideosManager.swift in Sources */,
+				527393A82EF28DFE00357C91 /* SceneDelegate.swift in Sources */,
 				5234742F2C60D1EE0075AA84 /* ReportTableViewCell.swift in Sources */,
 				520BF84C2C4A77EC00673AA6 /* CommentsVCTableVCell.swift in Sources */,
 				5228EC9F2D114DC400CADB5E /* PlaceholderTextView.swift in Sources */,
@@ -2144,7 +2156,7 @@
 				CODE_SIGN_ENTITLEMENTS = Qabeela/Qabeela.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -2209,7 +2221,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5;
+				MARKETING_VERSION = 1.6;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-l\"c++\"",
@@ -2339,7 +2351,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -2403,7 +2415,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5;
+				MARKETING_VERSION = 1.6;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-l\"c++\"",

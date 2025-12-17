@@ -102,10 +102,17 @@ extension VideoPlayerViewController {
     
     /// Optimized function to track video views silently in the background
     /// This runs on a background queue and doesn't block or disturb the UI
+    /// Only tracks view if the video hasn't been viewed by this user before
     func setView(videoId: Int) {
         // Validate video ID
         guard videoId > 0 else {
             print("⚠️ Invalid video ID for view tracking: \(videoId)")
+            return
+        }
+        
+        // Check if video has already been viewed by this user
+        if ViewTracker.shared.hasVideoBeenViewed(videoId: videoId) {
+            print("ℹ️ Video ID \(videoId) already viewed by this user. Skipping view tracking.")
             return
         }
         
@@ -134,6 +141,9 @@ extension VideoPlayerViewController {
                 do {
                     let videoStats = try JSONDecoder().decode(VideoStats.self, from: response)
                     print("✅ View tracked successfully for video ID: \(videoId), new views: \(videoStats.new_views ?? 0)")
+                    
+                    // Mark video as viewed after successful API call
+                    ViewTracker.shared.markVideoAsViewed(videoId: videoId)
                 } catch {
                     // Silent error handling - don't disturb user with errors
                     print("⚠️ Failed to decode view tracking response for video ID: \(videoId) - \(error.localizedDescription)")

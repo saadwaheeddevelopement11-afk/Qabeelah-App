@@ -9,6 +9,15 @@ import UIKit
 
 extension ProfileViewController: UICollectionViewDelegate, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     
+    // Allow horizontal swipe gestures to work alongside vertical scrolling
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        // Allow swipe gestures to work with collection view scrolling
+        if gestureRecognizer is UISwipeGestureRecognizer && otherGestureRecognizer is UIPanGestureRecognizer {
+            return true
+        }
+        return false
+    }
+    
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         
         if segmentedControl.selectedSegmentIndex == 0 {
@@ -21,19 +30,43 @@ extension ProfileViewController: UICollectionViewDelegate, UICollectionViewDataS
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         
         guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "DiscoverVideosCell", for: indexPath) as? DiscoverVideosCell else {return UICollectionViewCell()}
+        
+        // Remove existing gesture recognizers to prevent duplicates
+        cell.gestureRecognizers?.forEach { cell.removeGestureRecognizer($0) }
+        
+        // Remove existing target from button to prevent duplicate actions
+        cell.infoBtn.removeTarget(nil, action: nil, for: .allEvents)
+        
+        // Bounds check to prevent crashes
         if segmentedControl.selectedSegmentIndex == 0 {
+            guard indexPath.item < uploadedVideosByUser.count else {
+                return cell
+            }
             let video = uploadedVideosByUser[indexPath.item]
             let urlString = video.thumbnail ?? ""
             let videoThumbnailURL = URL(string: urlString)
-            cell.thumbnailImg.sd_setImage(with: videoThumbnailURL)
+            // Optimize image loading with options to reduce memory usage
+            cell.thumbnailImg.sd_setImage(
+                with: videoThumbnailURL,
+                placeholderImage: UIImage(named: "placeholder"),
+                options: [.lowPriority, .retryFailed, .scaleDownLargeImages]
+            )
             cell.commentsCountLbl.text = formatNumbers(video.commentsCount ?? 0)
             cell.viewsCountLbl.text = formatNumbers(video.views ?? 0)
             cell.lockImg.isHidden = video.privacy != 1
         } else {
+            guard indexPath.item < uploadedReelsByUser.count else {
+                return cell
+            }
             let reel = uploadedReelsByUser[indexPath.item]
             let urlString = reel.thumbnail ?? ""
             let reelThumbnailURL = URL(string: urlString)
-            cell.thumbnailImg.sd_setImage(with: reelThumbnailURL)
+            // Optimize image loading with options to reduce memory usage
+            cell.thumbnailImg.sd_setImage(
+                with: reelThumbnailURL,
+                placeholderImage: UIImage(named: "placeholder"),
+                options: [.lowPriority, .retryFailed, .scaleDownLargeImages]
+            )
             cell.commentsCountLbl.text = formatNumbers(reel.commentsCount ?? 0)
             cell.viewsCountLbl.text = formatNumbers(reel.views ?? 0)
             cell.lockImg.isHidden = reel.privacy != 1
@@ -48,7 +81,7 @@ extension ProfileViewController: UICollectionViewDelegate, UICollectionViewDataS
             cell.infoBtn.tag = indexPath.item
             cell.infoBtn.addTarget(self, action: #selector(infoButtonForVideosTapped(_:)), for: .touchUpInside)
             
-            // Add long press gesture recognizer to the cell
+            // Add long press gesture recognizer to the cell (only once)
             let longPressGesture = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
             cell.addGestureRecognizer(longPressGesture)
         }
@@ -57,7 +90,12 @@ extension ProfileViewController: UICollectionViewDelegate, UICollectionViewDataS
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         
+        // Bounds check to prevent crashes
         if segmentedControl.selectedSegmentIndex == 0 {
+            guard indexPath.item < uploadedVideosByUser.count else {
+                print("⚠️ Index out of bounds for videos: \(indexPath.item)")
+                return
+            }
             
             if let vc = self.storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
                 let selectedVideo = uploadedVideosByUser[indexPath.item]
@@ -73,6 +111,11 @@ extension ProfileViewController: UICollectionViewDelegate, UICollectionViewDataS
                 }
             }
         } else {
+            guard indexPath.item < uploadedReelsByUser.count else {
+                print("⚠️ Index out of bounds for reels: \(indexPath.item)")
+                return
+            }
+            
             if let vc = self.storyboard?.instantiateViewController(withIdentifier: "SelectedReelsPlayerViewController") as? SelectedReelsPlayerViewController {
                 
                 var updatedReels = uploadedReelsByUser

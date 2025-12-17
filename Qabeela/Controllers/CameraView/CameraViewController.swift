@@ -45,6 +45,30 @@ class CameraViewController: SwiftyCamViewController, UIImagePickerControllerDele
     // Add max duration for reels (60 seconds)
     let maxReelDuration: TimeInterval = 60.0
     
+    // Track active operations for cleanup
+    private var activeImageGenerators: [AVAssetImageGenerator] = []
+    
+    deinit {
+        // Clean up timer
+        timer?.invalidate()
+        timer = nil
+        
+        // Cancel all active image generators
+        for generator in activeImageGenerators {
+            generator.cancelAllCGImageGeneration()
+        }
+        activeImageGenerators.removeAll()
+        
+        // Deactivate audio session
+        do {
+            try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        } catch {
+            print("Error deactivating audio session: \(error.localizedDescription)")
+        }
+        
+        print("CameraViewController deinitialized")
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -68,7 +92,25 @@ class CameraViewController: SwiftyCamViewController, UIImagePickerControllerDele
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         
+        // Stop timer if view is disappearing
+        stopTimer()
+        
         self.tabBarController?.tabBar.isHidden = false
+    }
+    
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        
+        // Cancel all active image generators on memory warning
+        for generator in activeImageGenerators {
+            generator.cancelAllCGImageGeneration()
+        }
+        activeImageGenerators.removeAll()
+        
+        // Clear thumbnail if not needed
+        if capturedMediaURL == nil {
+            thumbnailImg.image = nil
+        }
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -390,16 +432,21 @@ extension CameraViewController: SwiftyCamViewControllerDelegate {
     //MARK: - Camera delegate functions
     func swiftyCam(_ swiftyCam: SwiftyCamViewController, didTake photo: UIImage) {
         
-        // Resize the photo to a thumbnail
-        let thumbnailSize = CGSize(width: 100, height: 100)
-        UIGraphicsBeginImageContextWithOptions(thumbnailSize, false, UIScreen.main.scale)
-        photo.draw(in: CGRect(origin: .zero, size: thumbnailSize))
-        let thumbnailImage = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        
-        // Display the thumbnail of the captured photo
-        DispatchQueue.main.async {
-            self.thumbnailImg.image = thumbnailImage
+        // Resize the photo to a thumbnail on background queue to avoid blocking UI
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            
+            // Resize the photo to a thumbnail
+            let thumbnailSize = CGSize(width: 100, height: 100)
+            UIGraphicsBeginImageContextWithOptions(thumbnailSize, false, UIScreen.main.scale)
+            photo.draw(in: CGRect(origin: .zero, size: thumbnailSize))
+            let thumbnailImage = UIGraphicsGetImageFromCurrentImageContext()
+            UIGraphicsEndImageContext()
+            
+            // Display the thumbnail of the captured photo on main queue
+            DispatchQueue.main.async {
+                self.thumbnailImg.image = thumbnailImage
+            }
         }
         
         // Create a unique identifier for the temporary file
@@ -474,7 +521,11 @@ extension CameraViewController: SwiftyCamViewControllerDelegate {
             completion(true)
         } else {
             // Additional check for audio format
-            asset.loadValuesAsynchronously(forKeys: ["tracks"]) {
+            asset.loadValuesAsynchronously(forKeys: ["tracks"]) { [weak self] in
+                guard self != nil else {
+                    completion(false)
+                    return
+                }
                 var error: NSError? = nil
                 let status = asset.statusOfValue(forKey: "tracks", error: &error)
                 
@@ -522,8 +573,16 @@ extension CameraViewController: SwiftyCamViewControllerDelegate {
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: 100, height: 100)
         
+        // Track generator for cleanup
+        activeImageGenerators.append(generator)
+        
         // Generate the thumbnail
-        generator.generateCGImagesAsynchronously(forTimes: [NSValue(time: CMTimeMake(value: 1, timescale: 1))]) { (_, image, _, _, error) in
+        generator.generateCGImagesAsynchronously(forTimes: [NSValue(time: CMTimeMake(value: 1, timescale: 1))]) { [weak self] (_, image, _, _, error) in
+            // Remove generator from tracking
+            if let self = self, let index = self.activeImageGenerators.firstIndex(where: { $0 === generator }) {
+                self.activeImageGenerators.remove(at: index)
+            }
+            
             if let image = image {
                 completion(UIImage(cgImage: image))
             } else {

@@ -54,6 +54,18 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
     var communities: [Community] = []
     
     private var uploadTasks = [Int: URLSessionUploadTask]() // Track upload tasks by record ID
+    private var uploadProgressHandlers = [Int: (Int) -> Void]()
+    private var uploadSessions = [Int: URLSession]() // Track URLSession instances to invalidate them
+    
+    deinit {
+        // Clean up all URL sessions
+        for (_, session) in uploadSessions {
+            session.invalidateAndCancel()
+        }
+        uploadSessions.removeAll()
+        uploadTasks.removeAll()
+        uploadProgressHandlers.removeAll()
+    }
         
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -91,13 +103,36 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         self.tabBarController?.tabBar.isHidden = true
     }
     
-    func showUploadProgressPopup(thumbnail: UIImage, title: String) -> UploadProgressView {
-        let popup = UploadProgressView(frame: CGRect(x: 40, y: UIScreen.main.bounds.height / 2 - 100, width: UIScreen.main.bounds.width - 80, height: 150))
-        popup.thumbnailImageView.image = thumbnail
-        popup.titleLabel.text = title
-        UIApplication.shared.keyWindow?.addSubview(popup)
-        return popup
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        
+        // Don't clean up if we're just pushing to another view controller
+        // Only clean up if we're actually leaving (e.g., popping)
+        if isMovingFromParent || isBeingDismissed {
+            // Cancel all uploads and clean up sessions
+            for (recordId, _) in uploadTasks {
+                if let session = uploadSessions[recordId] {
+                    session.invalidateAndCancel()
+                }
+            }
+            uploadSessions.removeAll()
+            uploadTasks.removeAll()
+            uploadProgressHandlers.removeAll()
+        }
     }
+    
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        
+        // Clean up completed upload sessions
+        let completedRecordIds = uploadSessions.keys.filter { !uploadTasks.keys.contains($0) }
+        for recordId in completedRecordIds {
+            if let session = uploadSessions.removeValue(forKey: recordId) {
+                session.invalidateAndCancel()
+            }
+        }
+    }
+    
     
     private func checkForInterruptedUploads() {
         let realm = try! Realm()
@@ -109,9 +144,18 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
             if record.createdAt.timeIntervalSinceNow < -10800 {
                 try! realm.write {
                     record.uploadStatus = UploadStatuses.failToUpload.rawValue
+                    // Ensure expiration date is set
+                    if record.expirationDate == nil {
+                        record.expirationDate = Date().addingTimeInterval(7 * 24 * 60 * 60)
+                    }
                 }
+                // Ensure video is saved for retry
+                ensureVideoSavedForRetry(item: record)
             }
         }
+        
+        // Clean up expired videos
+        VideoFileManager.shared.cleanupExpiredVideos()
     }
     
     private func setupPlaceholder() {
@@ -384,7 +428,24 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
             item.filePath = mediaURL?.absoluteString ?? ""
             item.uploadStatus = 1
             item.createdAt = Date()
+            // Set expiration date (1 week from now)
+            item.expirationDate = Date().addingTimeInterval(7 * 24 * 60 * 60)
+            
+            // Save video file to persistent storage for retry
+            if let mediaURL = mediaURL {
+                if let persistentPath = VideoFileManager.shared.saveVideoForRetry(sourceURL: mediaURL, recordId: item.id) {
+                    item.persistentFilePath = persistentPath
+                }
+            }
+            
             self.saveToLocalDatabase(item)
+            
+            // Notify that upload is starting
+            NotificationCenter.default.post(
+                name: .uploadProgressUpdated,
+                object: nil,
+                userInfo: ["recordId": item.id, "message": "Initializing upload..."]
+            )
             
             self.navigateToRecentUploadVC()
             
@@ -450,6 +511,13 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
     //MARK: - Upload Video
     func getPresignUrl(title: String, description: String, isShort: Bool, tags: String, category: Int, allowComments: Bool, privacy: Int, thumbnailLocation: URL, duration: Double, item: MediaRecord) {
         
+        // Notify that we're initializing the upload
+        NotificationCenter.default.post(
+            name: .uploadProgressUpdated,
+            object: nil,
+            userInfo: ["recordId": item.id, "message": "Initializing upload..."]
+        )
+        
         let urlString = Constants().kBaseURL1 + "/generate-presigned-url/?file_type=video"
         getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
             print(response as Any)
@@ -467,6 +535,8 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
                         print("Failed to upload.")
                         DispatchQueue.main.async {
                             self.updateLocalDatabase(videoId: 0, recordId: item.id, status: .failToUpload)
+                            // Ensure video is saved for retry on failure
+                            self.ensureVideoSavedForRetry(item: item)
                         }
                     }
                 }
@@ -479,14 +549,24 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
     func processSuccessfulUpload(_ apiResponse: String, item: MediaRecord, completion: @escaping (Bool) -> Void) {
         
         print("Selected Video Path: \(String(describing: mediaURL))")
-        uploadFileToS3(url: apiResponse, path: mediaURL?.absoluteString ?? "", recordId: item.id) { intValue in
-            print("Some Int Value: \(intValue)")
-        } completion: { success in
+        uploadFileToS3(url: apiResponse, path: mediaURL?.absoluteString ?? "", recordId: item.id) { percentage in
+            print("Video upload progress: \(percentage)%")
+            // Post notification for progress update (RecentUploadsVC will listen to this)
+            NotificationCenter.default.post(
+                name: .uploadProgressUpdated,
+                object: nil,
+                userInfo: ["recordId": item.id, "percentage": percentage]
+            )
+        } completion: { [weak self] success in
             if success {
-                completion(true)
-            } else {
-                completion(false)
+                // Notify that we're finalizing the upload
+                NotificationCenter.default.post(
+                    name: .uploadProgressUpdated,
+                    object: nil,
+                    userInfo: ["recordId": item.id, "message": "Finalizing upload..."]
+                )
             }
+            completion(success)
         }
     }
     
@@ -497,21 +577,17 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
     
     // MARK: - URLSessionTaskDelegate for progress tracking
     func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+        guard totalBytesExpectedToSend > 0 else { return }
         let progress = Double(totalBytesSent) / Double(totalBytesExpectedToSend)
         let percentage = Int(progress * 100)
-        
+
         // Print progress for all tasks
         print("📊 Upload progress: \(percentage)% (\(totalBytesSent)/\(totalBytesExpectedToSend) bytes)")
-        
-        // If you want to track specific tasks by recordId, you can find which task this belongs to:
-        if let (recordId, uploadTask) = uploadTasks.first(where: { $0.value == task }) {
-            print("📁 Record ID: \(recordId) - Progress: \(percentage)%")
-            
-            // You can also call your progress callback if needed
-            DispatchQueue.main.async {
-                // This will update whatever callback you pass to uploadFileToS3
-                // progressCallback(percentage)
-            }
+
+        // Call stored progress callback
+        if let (recordId, _) = uploadTasks.first(where: { $0.value == task }),
+           let handler = uploadProgressHandlers[recordId] {
+            handler(percentage)
         }
     }
     
@@ -547,7 +623,13 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         
         // Create a custom URL session with a delegate to track progress
         let sessionConfig = URLSessionConfiguration.default
+        sessionConfig.timeoutIntervalForRequest = 300
+        sessionConfig.timeoutIntervalForResource = 3600
+        sessionConfig.urlCache = nil // Disable caching to save memory
         let uploadSession = URLSession(configuration: sessionConfig, delegate: self, delegateQueue: OperationQueue.main)
+        
+        // Store session to invalidate later
+        uploadSessions[recordId] = uploadSession
         
         // Prepare the request
         guard let uploadURL = URL(string: url) else {
@@ -563,9 +645,14 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         // Create the upload task using `upload(for:fromFile:)`
         let task = uploadSession.uploadTask(with: request, fromFile: fileURL) { data, response, error in
             
-            // Remove the task from tracking when complete
+            // Remove the task and progress handler from tracking when complete
             DispatchQueue.main.async {
                 self.uploadTasks.removeValue(forKey: recordId)
+                self.uploadProgressHandlers.removeValue(forKey: recordId)
+                // Invalidate and remove the session to free memory
+                if let session = self.uploadSessions.removeValue(forKey: recordId) {
+                    session.invalidateAndCancel()
+                }
             }
             
             if let error = error {
@@ -585,7 +672,8 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
             }
         }
         
-        // Store the task for possible cancellation
+        // Store the task and progress handler for possible use
+        uploadProgressHandlers[recordId] = progressCallback
         uploadTasks[recordId] = task
         task.resume()
     }
@@ -630,6 +718,8 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
             if let error = error {
                 print("Error: \(error.localizedDescription)")
                 self.updateLocalDatabase(videoId: 0, recordId: item.id, status: .failToUpload)
+                // Ensure video is saved for retry on failure
+                self.ensureVideoSavedForRetry(item: item)
                 return
             }
             
@@ -652,12 +742,16 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
                         print("Failed to parse response or missing 'ID'")
                         DispatchQueue.main.async {
                             self.updateLocalDatabase(videoId: 0, recordId: item.id, status: .failToUpload)
+                            // Ensure video is saved for retry on failure
+                            self.ensureVideoSavedForRetry(item: item)
                         }
                     }
                 } catch {
                     self.handleDecodingError(error)
                     DispatchQueue.main.async {
                         self.updateLocalDatabase(videoId: 0, recordId: item.id, status: .failToUpload)
+                        // Ensure video is saved for retry on failure
+                        self.ensureVideoSavedForRetry(item: item)
                     }
                 }
             }
@@ -722,9 +816,28 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
                 if let status = status {
                     videoEntry.serverId = videoId
                     videoEntry.uploadStatus = status.rawValue
+                    
+                    // If upload is successful, delete the persistent video file
+                    if status == .uploaded {
+                        VideoFileManager.shared.deleteVideoFileOnSuccess(for: recordId)
+                        videoEntry.persistentFilePath = ""
+                    }
                 }
             }
             print("Video entry updated in local database.")
+        }
+    }
+    
+    /// Ensures video file is saved to persistent storage for retry
+    private func ensureVideoSavedForRetry(item: MediaRecord) {
+        // Only save if not already saved
+        if item.persistentFilePath.isEmpty, let mediaURL = mediaURL {
+            if let persistentPath = VideoFileManager.shared.saveVideoForRetry(sourceURL: mediaURL, recordId: item.id) {
+                let realm = try! Realm()
+                try! realm.write {
+                    item.persistentFilePath = persistentPath
+                }
+            }
         }
     }
 

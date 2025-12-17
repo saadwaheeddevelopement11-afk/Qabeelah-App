@@ -30,16 +30,8 @@ class DataBaseHelper {
     private var realm: Realm
     
     private init() {
-        // Define your schema version
-        let config = Realm.Configuration(
-            schemaVersion: 2,  // Increment schema version
-            migrationBlock: { migration, oldSchemaVersion in
-                if oldSchemaVersion < 2 {
-                    // Optionally remove duplicates or handle migration logic here
-                }
-            }
-        )
-        Realm.Configuration.defaultConfiguration = config
+        // Realm configuration is set in AppDelegate.configureRealmMigration()
+        // Just use the default configuration
         
         // Initialize the Realm within a do-catch block to handle errors gracefully
         do {
@@ -75,9 +67,11 @@ class MediaRecord: Object {
     @objc dynamic var videoType: Int = 1 // 0 for image, 1 for video
     @objc dynamic var thumbnailData: Data?
     @objc dynamic var thumbnail: String = ""
-    @objc dynamic var filePath: String = "" // For local
+    @objc dynamic var filePath: String = "" // For local (original path)
+    @objc dynamic var persistentFilePath: String = "" // For persistent storage (saved for retry)
     @objc dynamic var uploadStatus: Int = 1 // Upload status
     @objc dynamic var createdAt = Date()
+    @objc dynamic var expirationDate: Date? // Expiration date for video file (1 week from creation)
     let tags = List<String>()
     
     override static func primaryKey() -> String? {

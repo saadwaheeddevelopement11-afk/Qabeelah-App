@@ -51,8 +51,14 @@ class ProfileViewController: QabeelaBaseViewController {
     weak var followDelegate: ProfileFollowDelegate?
     
     private var refreshControl = UIRefreshControl()
+    private var isRefreshing = false // Prevent multiple simultaneous refreshes
     
     var goBackToHome = false
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+        print("ProfileViewController deinitialized")
+    }
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -71,6 +77,14 @@ class ProfileViewController: QabeelaBaseViewController {
         
         segmentedControl.addTarget(self, action: #selector(segmentedControlValueChanged(_:)), for: .valueChanged)
         
+        // Add swipe gestures to switch between Videos and Reels (Moods)
+        let leftSwipe = UISwipeGestureRecognizer(target: self, action: #selector(handleSegmentSwipe(_:)))
+        leftSwipe.direction = .left
+        let rightSwipe = UISwipeGestureRecognizer(target: self, action: #selector(handleSegmentSwipe(_:)))
+        rightSwipe.direction = .right
+        videosColv.addGestureRecognizer(leftSwipe)
+        videosColv.addGestureRecognizer(rightSwipe)
+        
         if isOtherProfile {
             editProfileBtn.isHidden = true
             backButton.isHidden = false
@@ -88,6 +102,53 @@ class ProfileViewController: QabeelaBaseViewController {
             self.loadData()
             let joinedCommunities = UserDefaults.standard.array(forKey: Constants().joinedCommunities) as? [Int] ?? []
             communitiesCountLbl.text = "\(joinedCommunities.count) Communities"
+        }
+        
+        // Setup swipe gestures for switching between videos and moods
+        setupSwipeGestures()
+    }
+    
+    private func setupSwipeGestures() {
+        // Swipe left to go to moods (segment 1)
+        let swipeLeft = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipeLeft(_:)))
+        swipeLeft.direction = .left
+        swipeLeft.numberOfTouchesRequired = 1
+        // Allow simultaneous recognition with collection view
+        swipeLeft.cancelsTouchesInView = false
+        videosColv.addGestureRecognizer(swipeLeft)
+        
+        // Swipe right to go to videos (segment 0)
+        let swipeRight = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipeRight(_:)))
+        swipeRight.direction = .right
+        swipeRight.numberOfTouchesRequired = 1
+        // Allow simultaneous recognition with collection view
+        swipeRight.cancelsTouchesInView = false
+        videosColv.addGestureRecognizer(swipeRight)
+    }
+    
+    @objc private func handleSwipeLeft(_ gesture: UISwipeGestureRecognizer) {
+        // Switch to moods (segment 1) if currently on videos (segment 0)
+        guard segmentedControl.selectedSegmentIndex == 0 else { return }
+        
+        segmentedControl.selectedSegmentIndex = 1
+        // Add smooth animation
+        UIView.animate(withDuration: 0.25, animations: {
+            self.segmentedControl.layoutIfNeeded()
+        }) { _ in
+            self.segmentedControlValueChanged(self.segmentedControl)
+        }
+    }
+    
+    @objc private func handleSwipeRight(_ gesture: UISwipeGestureRecognizer) {
+        // Switch to videos (segment 0) if currently on moods (segment 1)
+        guard segmentedControl.selectedSegmentIndex == 1 else { return }
+        
+        segmentedControl.selectedSegmentIndex = 0
+        // Add smooth animation
+        UIView.animate(withDuration: 0.25, animations: {
+            self.segmentedControl.layoutIfNeeded()
+        }) { _ in
+            self.segmentedControlValueChanged(self.segmentedControl)
         }
     }
     
@@ -208,10 +269,19 @@ class ProfileViewController: QabeelaBaseViewController {
         
         if isOtherProfile {
             
-            Loader.shared.showLoader(on: self.view)
+            // Only show loader if not refreshing (refresh control already shows loading)
+            if !isRefreshing {
+                Loader.shared.showLoader(on: self.view)
+            }
             let urlString = Constants().kBaseURL1 + Constants().otherUserProfile + "?user_id=\(otherUserID)"
-            getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
-                Loader.shared.hideLoader()
+            getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { [weak self] response in
+                guard let self = self else {
+                    completion()
+                    return
+                }
+                if !self.isRefreshing {
+                    Loader.shared.hideLoader()
+                }
                 print("Profile Response: \(response as Any)")
                 self.userProfile = self.parseProfileInfo(jsonData: response) ?? []
                 DispatchQueue.main.async {
@@ -236,13 +306,22 @@ class ProfileViewController: QabeelaBaseViewController {
                     } else {
                         self.followProfileBtn.setTitle("Follow", for: .normal)
                     }
+                    completion()
                 }
             }
         } else {
-            Loader.shared.showLoader(on: self.view)
-            getAPIResponse(api: .profileInApp, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
-                completion()
-                Loader.shared.hideLoader()
+            // Only show loader if not refreshing
+            if !isRefreshing {
+                Loader.shared.showLoader(on: self.view)
+            }
+            getAPIResponse(api: .profileInApp, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { [weak self] response in
+                guard let self = self else {
+                    completion()
+                    return
+                }
+                if !self.isRefreshing {
+                    Loader.shared.hideLoader()
+                }
                 print("Profile Response: \(response as Any)")
                 self.userProfile = self.parseProfileInfo(jsonData: response) ?? []
                 
@@ -254,6 +333,7 @@ class ProfileViewController: QabeelaBaseViewController {
                     self.accountNameLbl.text = "@\(self.userProfile.first?.channelName ?? "")"
                     self.profileImg.setSafeAvatar(from: URL(string: self.userProfile.first?.avatar ?? ""))
                     self.firstNameLbl.text = self.userProfile.first?.username ?? ""
+                    completion()
                 }
             }
         }
@@ -279,10 +359,21 @@ class ProfileViewController: QabeelaBaseViewController {
         }
         
         noVideosLbl.isHidden = true
-        Loader.shared.showLoader(on: self.view)
-        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+        
+        // Only show loader if not refreshing (refresh control already shows loading)
+        if !isRefreshing {
+            Loader.shared.showLoader(on: self.view)
+        }
+        
+        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { [weak self] response in
+            guard let self = self else {
+                completion()
+                return
+            }
             print(response as Any)
-            Loader.shared.hideLoader()
+            if !self.isRefreshing {
+                Loader.shared.hideLoader()
+            }
             self.parseUserVideosData(response, isShort: isShort)
             completion()
         }
@@ -318,10 +409,6 @@ class ProfileViewController: QabeelaBaseViewController {
         }
     }
     
-    deinit {
-        NotificationCenter.default.removeObserver(self)
-    }
-    
     @objc func segmentedControlValueChanged(_ sender: UISegmentedControl) {
         
         if sender.selectedSegmentIndex == 0 {
@@ -352,27 +439,94 @@ class ProfileViewController: QabeelaBaseViewController {
         }
     }
     
+    /// Handle left/right swipe to switch between Videos and Reels (Moods)
+    @objc private func handleSegmentSwipe(_ gesture: UISwipeGestureRecognizer) {
+        let currentIndex = segmentedControl.selectedSegmentIndex
+        let maxIndex = segmentedControl.numberOfSegments - 1
+        
+        switch gesture.direction {
+        case .left:
+            // Move to next segment (e.g., Videos -> Reels)
+            guard currentIndex < maxIndex else { return }
+            segmentedControl.selectedSegmentIndex = currentIndex + 1
+            segmentedControlValueChanged(segmentedControl)
+        case .right:
+            // Move to previous segment (e.g., Reels -> Videos)
+            guard currentIndex > 0 else { return }
+            segmentedControl.selectedSegmentIndex = currentIndex - 1
+            segmentedControlValueChanged(segmentedControl)
+        default:
+            break
+        }
+    }
+    
     private func setupRefreshControl() {
         refreshControl.addTarget(self, action: #selector(refreshData), for: .valueChanged)
         videosColv.refreshControl = refreshControl
     }
     
     @objc private func refreshData() {
+        // Prevent multiple simultaneous refreshes
+        guard !isRefreshing else {
+            refreshControl.endRefreshing()
+            return
+        }
+        
+        isRefreshing = true
+        
+        // Refresh both profile info and videos
+        let dispatchGroup = DispatchGroup()
+        var hasError = false
+        
+        // Refresh profile info
+        dispatchGroup.enter()
+        getProfileInfo() { [weak self] in
+            dispatchGroup.leave()
+        }
+        
+        // Refresh videos
         let isShort = segmentedControl.selectedSegmentIndex == 0 ? 0 : 1
-        getUserVideos(isShort: isShort) {
-            DispatchQueue.main.async {
-                self.videosColv.reloadData()
-                self.refreshControl.endRefreshing()
+        dispatchGroup.enter()
+        getUserVideos(isShort: isShort) { [weak self] in
+            if self == nil {
+                hasError = true
             }
+            dispatchGroup.leave()
+        }
+        
+        // Update UI when all requests complete
+        dispatchGroup.notify(queue: .main) { [weak self] in
+            guard let self = self else { return }
+            self.isRefreshing = false
+            self.videosColv.reloadData()
+            self.refreshControl.endRefreshing()
+            
+            // Update communities count
+            let joinedCommunities = UserDefaults.standard.array(forKey: Constants().joinedCommunities) as? [Int] ?? []
+            self.communitiesCountLbl.text = "\(joinedCommunities.count) Communities"
         }
     }
     
     @objc func infoButtonForVideosTapped(_ sender: UIButton) {
-        print("Video selected at index: \(sender.tag)")
+        let index = sender.tag
+        print("Video selected at index: \(index)")
+        
+        // Bounds check to prevent crashes
+        if segmentedControl.selectedSegmentIndex == 0 {
+            guard index < uploadedVideosByUser.count else {
+                print("⚠️ Index out of bounds for videos: \(index)")
+                return
+            }
+        } else {
+            guard index < uploadedReelsByUser.count else {
+                print("⚠️ Index out of bounds for reels: \(index)")
+                return
+            }
+        }
         
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "WatchOrEditPopUpVC") as? WatchOrEditPopUpVC {
             vc.selectionDelegate = self
-            vc.selectedIndex = sender.tag
+            vc.selectedIndex = index
             if segmentedControl.selectedSegmentIndex == 0 {
                 vc.mediaType = .video
             } else {
@@ -387,7 +541,14 @@ class ProfileViewController: QabeelaBaseViewController {
         
         // Get the cell that was long-pressed
         guard let cell = gesture.view as? DiscoverVideosCell,
-              let _ = videosColv.indexPath(for: cell) else { return }
+              let indexPath = videosColv.indexPath(for: cell) else { return }
+        
+        // Bounds check to prevent crashes
+        if segmentedControl.selectedSegmentIndex == 0 {
+            guard indexPath.item < uploadedVideosByUser.count else { return }
+        } else {
+            guard indexPath.item < uploadedReelsByUser.count else { return }
+        }
         
         // Perform the same action as the info button based on the segment
         infoButtonForVideosTapped(cell.infoBtn)
@@ -551,6 +712,19 @@ extension ProfileViewController: EditProfileVCDelegate {
 extension ProfileViewController: SelectOptionDelegate {
     
     func didSelectOption(option: selectionOption, index: Int, type: mediaType) {
+        
+        // Bounds check to prevent crashes
+        if type == .video {
+            guard index < uploadedVideosByUser.count else {
+                print("⚠️ Index out of bounds for videos: \(index)")
+                return
+            }
+        } else {
+            guard index < uploadedReelsByUser.count else {
+                print("⚠️ Index out of bounds for reels: \(index)")
+                return
+            }
+        }
         
         if option == .WatchVideo {
             if type == .video {

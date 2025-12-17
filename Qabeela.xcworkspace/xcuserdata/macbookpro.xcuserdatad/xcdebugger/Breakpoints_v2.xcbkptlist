@@ -16,7 +16,7 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "366"
             endingLineNumber = "366"
-            landmarkName = "addVideo(title:description:isShort:tag:category:allowComments:privacy:videoLocation:thumbnailLocation:duration:item:completion:)"
+            landmarkName = "uploadFileToS3(url:path:recordId:progressCallback:completion:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>

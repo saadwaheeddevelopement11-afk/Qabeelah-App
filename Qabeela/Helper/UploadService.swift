@@ -16,9 +16,20 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
     
     private var uploadTasks = [Int: URLSessionUploadTask]() // Track upload tasks by record ID
     private var progressCallbacks = [Int: (Int) -> Void]() // Track progress callbacks by record ID
+    private var uploadSessions = [Int: URLSession]() // Track URLSession instances to invalidate them
     
     private override init() {
         super.init()
+    }
+    
+    deinit {
+        // Clean up all URL sessions
+        for (_, session) in uploadSessions {
+            session.invalidateAndCancel()
+        }
+        uploadSessions.removeAll()
+        uploadTasks.removeAll()
+        progressCallbacks.removeAll()
     }
     
     // MARK: - Public Upload Methods
@@ -198,6 +209,13 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
         item: MediaRecord,
         completion: @escaping (Bool) -> Void
     ) {
+        // Notify that we're initializing the upload
+        NotificationCenter.default.post(
+            name: .uploadProgressUpdated,
+            object: nil,
+            userInfo: ["recordId": item.id, "message": "Initializing upload..."]
+        )
+        
         let urlString = Constants().kBaseURL1 + "/generate-presigned-url/?file_type=video"
         
         let token = UserDefaults.standard.value(forKey: Constants().kAccessToken) as? String ?? ""
@@ -229,10 +247,21 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
                         recordId: item.id,
                         progressCallback: { progress in
                             print("Video upload progress: \(progress)%")
+                            // Post notification for progress update
+                            NotificationCenter.default.post(
+                                name: .uploadProgressUpdated,
+                                object: nil,
+                                userInfo: ["recordId": item.id, "percentage": progress]
+                            )
                         },
                         completion: { success in
                             if success {
-                                let formattedDuration = self.formatDurationToHHMMSS(duration)
+                                // Notify that we're finalizing the upload
+                                NotificationCenter.default.post(
+                                    name: .uploadProgressUpdated,
+                                    object: nil,
+                                    userInfo: ["recordId": item.id, "message": "Finalizing upload..."]
+                                )
                                 self.addVideo(
                                     title: title,
                                     description: description,
@@ -243,7 +272,7 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
                                     privacy: privacy,
                                     videoLocation: presignResponse.url_for_db,
                                     thumbnailLocation: thumbnailLocation.absoluteString,
-                                    duration: formattedDuration,
+                                    duration: "\(duration)",
                                     item: item,
                                     completion: completion
                                 )
@@ -299,8 +328,13 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
         sessionConfig.timeoutIntervalForRequest = 300 // 5 minutes
         sessionConfig.timeoutIntervalForResource = 3600 // 1 hour for large files
         sessionConfig.allowsCellularAccess = true
+        sessionConfig.urlCache = nil // Disable caching to save memory
+        sessionConfig.requestCachePolicy = .reloadIgnoringLocalCacheData
         
         let uploadSession = URLSession(configuration: sessionConfig, delegate: self, delegateQueue: OperationQueue.main)
+        
+        // Store session to invalidate later
+        uploadSessions[recordId] = uploadSession
         
         // Prepare the request
         guard let uploadURL = URL(string: url) else {
@@ -325,6 +359,10 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
             DispatchQueue.main.async {
                 self.uploadTasks.removeValue(forKey: recordId)
                 self.progressCallbacks.removeValue(forKey: recordId)
+                // Invalidate and remove the session to free memory
+                if let session = self.uploadSessions.removeValue(forKey: recordId) {
+                    session.invalidateAndCancel()
+                }
             }
             
             if let error = error {
@@ -438,6 +476,11 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
                     callback(percentage)
                 }
             }
+            NotificationCenter.default.post(
+                name: .uploadProgressUpdated,
+                object: nil,
+                userInfo: ["recordId": recordId, "percentage": percentage]
+            )
         }
     }
     
@@ -450,21 +493,6 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
     }
     
     // MARK: - Helper Methods
-    
-    // Helper function to format duration as hh:mm:ss if >= 1 hour, otherwise mm:ss
-    private func formatDurationToHHMMSS(_ durationInSeconds: Double) -> String {
-        let hours = Int(durationInSeconds) / 3600
-        let minutes = (Int(durationInSeconds) % 3600) / 60
-        let seconds = Int(durationInSeconds) % 60
-        
-        if hours > 0 {
-            // Include hours if duration is 1 hour or more
-            return String(format: "%02d:%02d:%02d", hours, minutes, seconds)
-        } else {
-            // Exclude hours for durations less than 1 hour
-            return String(format: "%02d:%02d", minutes, seconds)
-        }
-    }
     
     private func updateUploadStatus(recordId: Int, videoId: Int = 0, status: UploadStatuses) {
         let realm = try! Realm()
@@ -483,6 +511,25 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
             uploadTasks.removeValue(forKey: recordId)
             progressCallbacks.removeValue(forKey: recordId)
         }
+        // Invalidate and remove the session
+        if let session = uploadSessions.removeValue(forKey: recordId) {
+            session.invalidateAndCancel()
+        }
+    }
+    
+    func cancelAllUploads() {
+        // Cancel all tasks
+        for (_, task) in uploadTasks {
+            task.cancel()
+        }
+        uploadTasks.removeAll()
+        progressCallbacks.removeAll()
+        
+        // Invalidate all sessions
+        for (_, session) in uploadSessions {
+            session.invalidateAndCancel()
+        }
+        uploadSessions.removeAll()
     }
     
     private func showError(message: String) {
@@ -491,5 +538,9 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
             NotificationCenter.default.post(name: NSNotification.Name("UploadError"), object: nil, userInfo: ["message": message])
         }
     }
+}
+
+extension Notification.Name {
+    static let uploadProgressUpdated = Notification.Name("uploadProgressUpdated")
 }
 

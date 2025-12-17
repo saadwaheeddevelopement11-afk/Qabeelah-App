@@ -49,6 +49,7 @@ class RecentUploadsVC: QabeelaBaseViewController {
     var reels = [Reel]()
     
     var uploadDelegate: UploadMediaDelegate?
+    private var uploadProgressCache = [Int: String]() // Store progress messages instead of just percentage
     
     var selection: selection = .allRecords
 
@@ -68,12 +69,17 @@ class RecentUploadsVC: QabeelaBaseViewController {
         
         yourVideosTitleLbl.font = UIFont(name: "Roboto-Bold", size: 20)
         
+        // Clean up expired videos on view load
+        VideoFileManager.shared.cleanupExpiredVideos()
+        
         let realm = try! Realm()
         let allRecords = realm.objects(MediaRecord.self).sorted(byKeyPath: "createdAt", ascending: false)
         self.allRecordsMedia = allRecords
         videosRecords = allRecords.filter("videoType == 0")
         moodsRecords = allRecords.filter("videoType == 1")
         
+        NotificationCenter.default.addObserver(self, selector: #selector(handleUploadProgressNotification(_:)), name: .uploadProgressUpdated, object: nil)
+
         notificationToken = allRecords.observe { changes in
             switch changes {
             case .initial:
@@ -108,6 +114,7 @@ class RecentUploadsVC: QabeelaBaseViewController {
 
     deinit {
         notificationToken?.invalidate()
+        NotificationCenter.default.removeObserver(self, name: .uploadProgressUpdated, object: nil)
     }
     
     @IBAction func backBtn(_ sender: UIButton) {
@@ -253,9 +260,23 @@ class RecentUploadsVC: QabeelaBaseViewController {
     @objc func retryUpload(_ sender: UIButton) {
         guard let record = allRecordsMedia?[sender.tag] else { return }
         
+        // Check if video is expired
+        if let expirationDate = record.expirationDate, Date() > expirationDate {
+            showToast(message: "This video has expired and can no longer be retried.")
+            // Clean up expired video
+            VideoFileManager.shared.deleteVideoFile(for: record.id)
+            let realm = try! Realm()
+            try! realm.write {
+                record.persistentFilePath = ""
+                record.expirationDate = nil
+            }
+            recentsTblView.reloadData()
+            return
+        }
+        
         // Check if file still exists
         guard let filePath = getFilePath(for: record) else {
-            showToast(message: "Original file not found. Cannot retry upload.")
+            showToast(message: "Video file not found. Cannot retry upload.")
             return
         }
         
@@ -302,7 +323,40 @@ class RecentUploadsVC: QabeelaBaseViewController {
     }
     
     private func getFilePath(for record: MediaRecord) -> String? {
-        // First try to get from record's filePath
+        // First try persistent file path (saved for retry)
+        if !record.persistentFilePath.isEmpty {
+            if FileManager.default.fileExists(atPath: record.persistentFilePath) {
+                // Check if expired
+                if let expirationDate = record.expirationDate, Date() > expirationDate {
+                    // File expired, delete it and try original path
+                    VideoFileManager.shared.deleteVideoFile(for: record.id)
+                    let realm = try! Realm()
+                    try! realm.write {
+                        record.persistentFilePath = ""
+                        record.expirationDate = nil
+                    }
+                } else {
+                    return record.persistentFilePath
+                }
+            }
+        }
+        
+        // Try VideoFileManager for persistent storage
+        if let persistentPath = VideoFileManager.shared.getVideoFilePath(for: record.id) {
+            // Update record with persistent path if not set
+            if record.persistentFilePath.isEmpty {
+                let realm = try! Realm()
+                try! realm.write {
+                    record.persistentFilePath = persistentPath
+                    if record.expirationDate == nil {
+                        record.expirationDate = Date().addingTimeInterval(7 * 24 * 60 * 60)
+                    }
+                }
+            }
+            return persistentPath
+        }
+        
+        // Fallback to original file path
         if !record.filePath.isEmpty {
             // Remove file:// prefix if present
             var path = record.filePath.replacingOccurrences(of: "file://", with: "")
@@ -315,6 +369,31 @@ class RecentUploadsVC: QabeelaBaseViewController {
             }
         }
         return nil
+    }
+
+    @objc private func handleUploadProgressNotification(_ notification: Notification) {
+        guard let recordId = notification.userInfo?["recordId"] as? Int else {
+            return
+        }
+        
+        // Handle different types of progress updates
+        if let message = notification.userInfo?["message"] as? String {
+            // Custom message (e.g., "Initializing upload...", "Finalizing upload...")
+            uploadProgressCache[recordId] = message
+        } else if let percentage = notification.userInfo?["percentage"] as? Int {
+            // Percentage update (e.g., "Uploading: 45%")
+            uploadProgressCache[recordId] = "Uploading: \(percentage)%"
+        }
+        
+        updateCellProgress(for: recordId)
+    }
+
+    private func updateCellProgress(for recordId: Int) {
+        guard let records = allRecordsMedia else { return }
+        guard let row = records.firstIndex(where: { $0.id == recordId }) else { return }
+        DispatchQueue.main.async {
+            self.recentsTblView.reloadRows(at: [IndexPath(row: row, section: 0)], with: .none)
+        }
     }
     
     private func performRetryUpload(for record: MediaRecord, filePath: String) {
@@ -398,6 +477,24 @@ extension RecentUploadsVC: UITableViewDelegate, UITableViewDataSource {
             cell.statusLbl.text = "unknown"
             cell.statusImg.image = UIImage(named: "cross")
         }
+
+        // Show progress message if upload is in progress
+        if mediaRecord.uploadStatus == UploadStatuses.pendingUpload.rawValue {
+            // Show cached progress message or default message
+            if let progressMessage = uploadProgressCache[mediaRecord.id], !progressMessage.isEmpty {
+                cell.percentageLbl.text = progressMessage
+                cell.percentageLbl.isHidden = false
+            } else {
+                // Default message if no progress update received yet
+                cell.percentageLbl.text = "Initializing upload..."
+                cell.percentageLbl.isHidden = false
+            }
+        } else {
+            // Clear progress message when upload is complete or failed
+            cell.percentageLbl.text = ""
+            cell.percentageLbl.isHidden = true
+            uploadProgressCache[mediaRecord.id] = nil
+        }
         
         cell.thumbnailImg.image = UIImage(named: "placeholder") // Set a placeholder image
 
@@ -410,8 +507,18 @@ extension RecentUploadsVC: UITableViewDelegate, UITableViewDataSource {
         cell.cancelBtn.tag = indexPath.row
         cell.cancelBtn.addTarget(self, action: #selector(cancelUpload(_:)), for: .touchUpInside)
         
-        // Configure retry button (only show for failed uploads)
-        cell.retryBtn.isHidden = !(mediaRecord.uploadStatus == UploadStatuses.failToUpload.rawValue)
+        // Configure retry button (only show for failed uploads and if video file is available)
+        let isFailed = mediaRecord.uploadStatus == UploadStatuses.failToUpload.rawValue
+        let isVideoAvailable = VideoFileManager.shared.isVideoAvailable(for: mediaRecord.id)
+        
+        // Check expiration date
+        var isExpired = false
+        if let expirationDate = mediaRecord.expirationDate {
+            isExpired = Date() > expirationDate
+        }
+        
+        // Show retry button only if upload failed, video is available, and not expired
+        cell.retryBtn.isHidden = !(isFailed && isVideoAvailable && !isExpired)
         cell.retryBtn.tag = indexPath.row
         cell.retryBtn.addTarget(self, action: #selector(retryUpload(_:)), for: .touchUpInside)
         
@@ -419,8 +526,18 @@ extension RecentUploadsVC: UITableViewDelegate, UITableViewDataSource {
         if !cell.retryBtn.isHidden {
             cell.retryBtn.setTitle("Retry", for: .normal)
             cell.retryBtn.backgroundColor = .clear
-            cell.retryBtn.setTitleColor(UIColor.appRed, for: .normal)
+            cell.retryBtn.setTitleColor(UIColor(named: "appRedColor"), for: .normal)
             cell.retryBtn.layer.cornerRadius = 4
+        }
+        
+        // Clean up expired videos in background
+        if isExpired && isFailed {
+            VideoFileManager.shared.deleteVideoFile(for: mediaRecord.id)
+            let realm = try! Realm()
+            try! realm.write {
+                mediaRecord.persistentFilePath = ""
+                mediaRecord.expirationDate = nil
+            }
         }
         
         return cell

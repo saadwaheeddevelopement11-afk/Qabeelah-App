@@ -52,6 +52,12 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
     private var isScrubbing = false
     private var isSeeking = false
     
+    // Track reel view
+    private var currentReelId: Int?
+    private var watchStartTime: Date?
+    private var viewTrackingTimer: Timer?
+    private var hasTrackedView = false
+    
     override func awakeFromNib() {
         super.awakeFromNib()
         
@@ -76,10 +82,24 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
         scrubberSlider.tintColor = .clear
         isScrubbing = false
         isSeeking = false
+        
+        // Reset view tracking
+        viewTrackingTimer?.invalidate()
+        viewTrackingTimer = nil
+        currentReelId = nil
+        watchStartTime = nil
+        hasTrackedView = false
     }
     
     // Prepare the player with the provided video URL
     func configureCell(with reel: Reel) {
+        
+        // Reset view tracking for new reel
+        viewTrackingTimer?.invalidate()
+        viewTrackingTimer = nil
+        currentReelId = reel.videoID
+        watchStartTime = nil
+        hasTrackedView = false
         
         if let userId = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int, userId == reel.userID {
             followContView.isHidden = true
@@ -219,6 +239,12 @@ extension ReelsPlayerCollectionViewCell: AGVideoPlayerViewDelegate {
         playPauseIcon.isHidden = true
         if let reel = reel {
             self.saveReelWatchHistoryDuration(reel: reel, duration: 0.0)
+            
+            // Start tracking watch time for view tracking
+            if let reelId = reel.videoID, reelId == currentReelId, !hasTrackedView {
+                watchStartTime = Date()
+                startViewTrackingTimer(for: reelId)
+            }
         }
     }
     
@@ -229,8 +255,62 @@ extension ReelsPlayerCollectionViewCell: AGVideoPlayerViewDelegate {
             if !self.isScrubbing {
                 self.scrubberSlider.setValue(progress, animated: false) // No animation for smooth transition
                 self.videoProgressBar.setProgress(progress, animated: true)
+                
+                // Track watch time for view tracking
+                if let reelId = self.currentReelId, let startTime = self.watchStartTime, !self.hasTrackedView {
+                    let watchTime = Date().timeIntervalSince(startTime)
+                    ViewTracker.shared.recordReelWatchTime(reelId: reelId, watchTime: watchTime)
+                    
+                    // If watched for at least 1 second, track the view
+                    if watchTime >= 1.0 {
+                        self.trackReelView(reelId: reelId)
+                    }
+                }
             }
         }
+    }
+    
+    // MARK: - View Tracking
+    
+    private func startViewTrackingTimer(for reelId: Int) {
+        // Invalidate any existing timer
+        viewTrackingTimer?.invalidate()
+        
+        // Set a timer to check after 1 second
+        viewTrackingTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: false) { [weak self] _ in
+            guard let self = self, let startTime = self.watchStartTime else { return }
+            let watchTime = Date().timeIntervalSince(startTime)
+            if watchTime >= 1.0 && !self.hasTrackedView {
+                self.trackReelView(reelId: reelId)
+            }
+        }
+    }
+    
+    private func trackReelView(reelId: Int) {
+        guard !hasTrackedView, reelId > 0 else { return }
+        
+        // Check if already viewed
+        if ViewTracker.shared.hasReelBeenViewed(reelId: reelId) {
+            hasTrackedView = true
+            return
+        }
+        
+        // Find parent view controller and call setViewForReel
+        if let parentVC = self.findParentViewController() as? QabeelaBaseViewController {
+            hasTrackedView = true
+            parentVC.setViewForReel(reelId: reelId)
+        }
+    }
+    
+    private func findParentViewController() -> UIViewController? {
+        var responder: UIResponder? = self
+        while responder != nil {
+            responder = responder?.next
+            if let viewController = responder as? UIViewController {
+                return viewController
+            }
+        }
+        return nil
     }
     
     func videoPlayerViewIsBuffering(_ videoPlayerView: AGVideoPlayerView, isBuffering: Bool) {

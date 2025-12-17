@@ -85,7 +85,7 @@ class UploadProgressView: UIView {
 
     func updateProgress(_ progress: Float) {
         progressView.progress = progress
-        percentageLabel.text = "\(Int(progress * 100))%"
+        percentageLabel.text = "Uploaded: \(Int(progress * 100))%"
     }
 
     func showSuccess() {

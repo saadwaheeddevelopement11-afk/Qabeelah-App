@@ -14,6 +14,7 @@ import FirebaseAnalytics
 import Alamofire
 import RealmSwift
 import GoogleSignIn
+import SDWebImage
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -37,6 +38,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         FirebaseApp.configure()
         configureAnalytics()
         configureCrashlytics()
+        
+        // Clean up expired video files on app launch
+        VideoFileManager.shared.cleanupExpiredVideos()
         
         // Check if the app was opened via notification
         if let notificationData = launchOptions?[.remoteNotification] as? [String: AnyObject] {
@@ -134,12 +138,27 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     private func configureRealmMigration() {
         let config = Realm.Configuration(
-            schemaVersion: 4, // Increment to a version higher than the current one (3 in this case)
+            schemaVersion: 5, // Increment to handle MediaRecord persistentFilePath and expirationDate
             migrationBlock: { migration, oldSchemaVersion in
+                // Migration for NotificationRecord (version 4)
                 if oldSchemaVersion < 4 {
-                    // Perform migration logic for new properties
                     migration.enumerateObjects(ofType: NotificationRecord.className()) { _, newObject in
                         newObject?["thumbnailImg"] = "" // Set default value for the new property
+                    }
+                }
+                
+                // Migration for MediaRecord persistentFilePath and expirationDate (version 5)
+                if oldSchemaVersion < 5 {
+                    migration.enumerateObjects(ofType: MediaRecord.className()) { oldObject, newObject in
+                        // Set default empty string for persistentFilePath
+                        newObject?["persistentFilePath"] = ""
+                        
+                        // Set expiration date - 1 week from creation date if createdAt exists, otherwise 1 week from now
+                        if let createdAt = oldObject?["createdAt"] as? Date {
+                            newObject?["expirationDate"] = createdAt.addingTimeInterval(7 * 24 * 60 * 60)
+                        } else {
+                            newObject?["expirationDate"] = Date().addingTimeInterval(7 * 24 * 60 * 60)
+                        }
                     }
                 }
             }
@@ -171,6 +190,41 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // MARK: - Configure Analytics
     private func configureAnalytics() {
         Analytics.setAnalyticsCollectionEnabled(true)
+    }
+    
+    // MARK: - Memory Management
+    
+    func applicationDidEnterBackground(_ application: UIApplication) {
+        // Clean up resources when app enters background
+        cleanupMemory()
+    }
+    
+    func applicationWillTerminate(_ application: UIApplication) {
+        // Final cleanup before app terminates
+        cleanupMemory()
+    }
+    
+    func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
+        // Handle memory warnings
+        cleanupMemory()
+        
+        // Clear image caches
+        SDImageCache.shared.clearMemory()
+        SDImageCache.shared.clearDisk()
+        
+        // Clean up expired videos
+        VideoFileManager.shared.cleanupExpiredVideos()
+    }
+    
+    private func cleanupMemory() {
+        // Cancel all ongoing uploads to free URLSession resources
+        UploadService.shared.cancelAllUploads()
+        
+        // Clean up expired videos
+        VideoFileManager.shared.cleanupExpiredVideos()
+        
+        // Clear image cache
+        SDImageCache.shared.clearMemory()
     }
     
     func registerForPushNotifications() {
