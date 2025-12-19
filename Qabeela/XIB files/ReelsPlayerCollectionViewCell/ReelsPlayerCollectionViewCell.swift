@@ -322,30 +322,15 @@ extension ReelsPlayerCollectionViewCell: AGVideoPlayerViewDelegate {
     }
     
     func saveReelWatchHistoryDuration(reel: Reel, duration: Double) {
-        let realm = try! Realm()
-
-        if let existingReel = realm.object(ofType: VideoHistoryObject.self, forPrimaryKey: reel.videoID) {
-            // Update watched duration if already exists
-            try! realm.write {
-                existingReel.watchedDuration = duration
-                existingReel.date = Date()
-            }
-        } else {
-            // Create and save new reel history object
-            let reelObject = VideoHistoryObject()
-            reelObject.videoID = reel.videoID // Assuming Reel model has reelID
-            reelObject.title = reel.title
-            reelObject.userID = reel.userID
-            reelObject.username = reel.username
-            reelObject.thumbnail = reel.thumbnail
-            reelObject.videoLocation = reel.videoLocation
-            reelObject.duration = reel.duration
-            reelObject.watchedDuration = duration
-            reelObject.avatar = reel.avatar
-            reelObject.videoType = 0 // 0 indicates it's a reel, 1 would be for video
-
-            try! realm.write {
-                realm.add(reelObject)
+        guard let reelID = reel.videoID else { return }
+        
+        // Save to server instead of Realm
+        let playedSeconds = Int(duration)
+        VideoHistoryService.shared.saveVideoTime(videoId: reelID, playedSeconds: playedSeconds) { success in
+            if success {
+                print("✅ Reel time saved to server: \(playedSeconds) seconds for reel ID: \(reelID)")
+            } else {
+                print("⚠️ Failed to save reel time to server")
             }
         }
     }

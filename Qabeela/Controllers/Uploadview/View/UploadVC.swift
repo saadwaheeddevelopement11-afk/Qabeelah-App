@@ -86,6 +86,37 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         
         resetButton.isHidden = true
         resetThumbContView.isHidden = true
+        
+        // Setup keyboard dismissal
+        setupKeyboardDismissal()
+    }
+    
+    private func setupKeyboardDismissal() {
+        // Add tap gesture to dismiss keyboard when tapping outside
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        tapGesture.cancelsTouchesInView = false
+        view.addGestureRecognizer(tapGesture)
+        
+        // Find and configure scroll view if it exists in the view hierarchy
+        if let scrollView = findScrollView(in: view) {
+            scrollView.keyboardDismissMode = .onDrag
+        }
+    }
+    
+    private func findScrollView(in view: UIView) -> UIScrollView? {
+        if let scrollView = view as? UIScrollView {
+            return scrollView
+        }
+        for subview in view.subviews {
+            if let scrollView = findScrollView(in: subview) {
+                return scrollView
+            }
+        }
+        return nil
+    }
+    
+    @objc private func dismissKeyboard() {
+        view.endEditing(true)
     }
     
     override func onNetworkReconnect() {
@@ -584,10 +615,28 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         // Print progress for all tasks
         print("📊 Upload progress: \(percentage)% (\(totalBytesSent)/\(totalBytesExpectedToSend) bytes)")
 
-        // Call stored progress callback
-        if let (recordId, _) = uploadTasks.first(where: { $0.value == task }),
-           let handler = uploadProgressHandlers[recordId] {
-            handler(percentage)
+        // Find the recordId for this task by matching taskIdentifier
+        let taskIdentifier = task.taskIdentifier
+        if let (recordId, storedTask) = uploadTasks.first(where: { $0.value.taskIdentifier == taskIdentifier }) {
+            // Post notification directly with percentage on main thread
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(
+                    name: .uploadProgressUpdated,
+                    object: nil,
+                    userInfo: ["recordId": recordId, "percentage": percentage]
+                )
+                print("✅ Posted progress notification for recordId \(recordId): \(percentage)%")
+            }
+            
+            // Also call stored progress callback if it exists
+            if let handler = uploadProgressHandlers[recordId] {
+                DispatchQueue.main.async {
+                    handler(percentage)
+                }
+            }
+        } else {
+            print("⚠️ Could not find recordId for task with identifier: \(taskIdentifier)")
+            print("📋 Current uploadTasks: \(uploadTasks.keys)")
         }
     }
     

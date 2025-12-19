@@ -385,6 +385,9 @@ class UserVideoViewController: QabeelaBaseViewController {
                         // Delete from watch history (both videos and reels)
                         self.deleteFromWatchHistory()
                         
+                        // Delete from RecentUploadsVC MediaRecord
+                        self.deleteFromRecentUploads()
+                        
                         self.userVideoDelegate?.didDeleteVideo()
                         self.dismiss(animated: true)
                     } else {
@@ -677,6 +680,38 @@ extension UserVideoViewController {
                 realm.delete(continueWatchingItem)
                 print("✅ Deleted video/reel ID \(videoId) from continue watching")
             }
+        }
+    }
+    
+    /// Deletes the video/reel from RecentUploadsVC MediaRecord when video is deleted
+    private func deleteFromRecentUploads() {
+        let videoId: Int?
+        
+        if selectedVideo != nil {
+            videoId = selectedVideo?.videoID
+        } else {
+            videoId = selectedReel?.videoID
+        }
+        
+        guard let videoId = videoId, videoId > 0 else {
+            print("⚠️ Invalid video ID for recent uploads cleanup")
+            return
+        }
+        
+        let realm = try! Realm()
+        
+        // Find and delete MediaRecord with matching serverId
+        if let mediaRecord = realm.objects(MediaRecord.self).filter("serverId == \(videoId)").first {
+            try! realm.write {
+                // Also delete the video file if it exists
+                if !mediaRecord.persistentFilePath.isEmpty {
+                    VideoFileManager.shared.deleteVideoFile(for: mediaRecord.id)
+                }
+                realm.delete(mediaRecord)
+                print("✅ Deleted MediaRecord with serverId \(videoId) from recent uploads")
+            }
+        } else {
+            print("⚠️ No MediaRecord found with serverId \(videoId)")
         }
     }
 }

@@ -53,16 +53,8 @@ class SwiftyRecordButton: SwiftyCamButton {
         layer.insertSublayer(circleBorder, at: 0)
     }
     
-    // Add touch handling methods
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        super.touchesBegan(touches, with: event)
-        stateDelegate?.setRecordingState(state: .recording)
-    }
-    
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        super.touchesEnded(touches, with: event)
-        stateDelegate?.setRecordingState(state: .idle)
-    }
+    // Removed touchesBegan/touchesEnded overrides to allow parent SwiftyCamButton
+    // to handle tap and long press gestures properly via its gesture recognizers
     
     public func growButton() {
         innerCircle = UIView(frame: CGRect(x: 0, y: 0, width: 1, height: 1))

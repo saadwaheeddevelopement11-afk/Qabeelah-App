@@ -375,45 +375,28 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         let currentTime = player.currentTime().seconds // Get current playback time in seconds
         
         if currentTime >= 5 { // Save progress only after 5 seconds
-            saveWatchedDuration(videoID: videoID, duration: currentTime)
-            saveWatchHistoryDuration(videoID: videoID, duration: currentTime)
+            // Save to server instead of Realm
+            let playedSeconds = Int(currentTime)
+            VideoHistoryService.shared.saveVideoTime(videoId: videoID, playedSeconds: playedSeconds) { success in
+                if success {
+                    print("✅ Video time saved to server: \(playedSeconds) seconds for video ID: \(videoID)")
+                } else {
+                    print("⚠️ Failed to save video time to server")
+                }
+            }
         }
     }
     
+    // MARK: - Deprecated Realm Methods (kept for backward compatibility if needed)
+    // These methods are no longer used but kept in case of rollback
     func saveWatchedDuration(videoID: Int, duration: Double) {
-        let realm = try! Realm()
-        try! realm.write {
-            if duration <= 0 {
-                if let progress = realm.object(ofType: ContinueWatching.self, forPrimaryKey: videoID) {
-                    realm.delete(progress)
-                }
-            } else {
-                let progress = ContinueWatching()
-                progress.videoID = videoID
-                progress.watchedDuration = duration
-                realm.add(progress, update: .modified)
-            }
-        }
+        // Deprecated: Now using server-based history
+        // Keeping for backward compatibility
     }
     
     func saveWatchHistoryDuration(videoID: Int, duration: Double) {
-        guard let selectedVideo = selectedVideo else { return }
-        
-        let realm = try! Realm()
-        
-        if let existingVideo = realm.object(ofType: VideoHistoryObject.self, forPrimaryKey: videoID) {
-            // Update watched duration if already exists
-            try! realm.write {
-                existingVideo.watchedDuration = duration
-                existingVideo.date = Date()
-            }
-        } else {
-            // Save complete video object
-            let videoObject = VideoHistoryObject(video: selectedVideo, watchedDuration: duration)
-            try! realm.write {
-                realm.add(videoObject)
-            }
-        }
+        // Deprecated: Now using server-based history
+        // Keeping for backward compatibility
     }
     
     func showControls() {

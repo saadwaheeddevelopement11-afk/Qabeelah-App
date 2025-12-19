@@ -106,6 +106,23 @@ class ProfileViewController: QabeelaBaseViewController {
         
         // Setup swipe gestures for switching between videos and moods
         setupSwipeGestures()
+        
+        // Setup keyboard dismissal
+        setupKeyboardDismissal()
+    }
+    
+    private func setupKeyboardDismissal() {
+        // Add tap gesture to dismiss keyboard when tapping outside
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        tapGesture.cancelsTouchesInView = false
+        view.addGestureRecognizer(tapGesture)
+        
+        // Dismiss keyboard on scroll
+        videosColv.keyboardDismissMode = .onDrag
+    }
+    
+    @objc private func dismissKeyboard() {
+        view.endEditing(true)
     }
     
     private func setupSwipeGestures() {

@@ -469,18 +469,28 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
         let progress = Double(totalBytesSent) / Double(totalBytesExpectedToSend)
         let percentage = Int(progress * 100)
         
-        // Find which task this belongs to and call its progress callback
-        if let (recordId, _) = uploadTasks.first(where: { $0.value == task }) {
+        // Find which task this belongs to by matching taskIdentifier
+        let taskIdentifier = task.taskIdentifier
+        if let (recordId, storedTask) = uploadTasks.first(where: { $0.value.taskIdentifier == taskIdentifier }) {
+            // Post notification directly with percentage on main thread
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(
+                    name: .uploadProgressUpdated,
+                    object: nil,
+                    userInfo: ["recordId": recordId, "percentage": percentage]
+                )
+                print("✅ Posted progress notification for recordId \(recordId): \(percentage)%")
+            }
+            
+            // Also call stored progress callback if it exists
             if let callback = progressCallbacks[recordId] {
                 DispatchQueue.main.async {
                     callback(percentage)
                 }
             }
-            NotificationCenter.default.post(
-                name: .uploadProgressUpdated,
-                object: nil,
-                userInfo: ["recordId": recordId, "percentage": percentage]
-            )
+        } else {
+            print("⚠️ Could not find recordId for task with identifier: \(taskIdentifier)")
+            print("📋 Current uploadTasks: \(uploadTasks.keys)")
         }
     }
     

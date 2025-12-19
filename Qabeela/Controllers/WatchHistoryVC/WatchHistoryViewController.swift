@@ -22,11 +22,13 @@ class WatchHistoryViewController: QabeelaBaseViewController {
     
     @IBOutlet weak var noDataLabel: UILabel!
     
-    var watchedVideos: Results<VideoHistoryObject>!
-    var videosRecords: Results<VideoHistoryObject>!
-    var moodsRecords: Results<VideoHistoryObject>!
+    // Changed from Realm Results to arrays for server-based data
+    var allHistoryItems: [VideoTimeItem] = []
+    var videosRecords: [VideoTimeItem] = []
+    var moodsRecords: [VideoTimeItem] = []
+    var watchedVideos: [VideoTimeItem] = [] // Current filtered list
     
-    var selection: selection = .allRecords
+    var selection: selection = .videos
     
     var videos = [Video]()
     var reels = [Reel]()
@@ -43,19 +45,61 @@ class WatchHistoryViewController: QabeelaBaseViewController {
         historyTblView.register(nib, forCellReuseIdentifier: "HomeVideosCell")
         historyTblView.register(nib2, forCellReuseIdentifier: "WatchHistoryTableViewCellNew")
         
-        let realm = try! Realm()
-        watchedVideos = realm.objects(VideoHistoryObject.self).sorted(byKeyPath: "date", ascending: false)
-        videosRecords = watchedVideos.filter("videoType == 1")
-        moodsRecords = watchedVideos.filter("videoType == 0")
         selection = .videos
         updateSelection(for: videoBtn)
         moodsContView.backgroundColor = UIColor(named: "grayColorBg")
         moodsLbl.textColor = .white
         videoContView.backgroundColor = .white
         videoLbl.textColor = .black
-        watchedVideos = videosRecords
-        updateNoDataMessage()
-        historyTblView.reloadData()
+        
+        // Fetch history from server
+        fetchWatchHistory()
+    }
+    
+    func fetchWatchHistory() {
+        Loader.shared.showLoader(on: self.view)
+        VideoHistoryService.shared.fetchVideoTimeList(pageNumber: 1, perPage: 100) { [weak self] items, error in
+            guard let self = self else { return }
+            Loader.shared.hideLoader()
+            
+            if let error = error {
+                print("⚠️ Failed to fetch watch history: \(error.localizedDescription)")
+                self.allHistoryItems = []
+                self.videosRecords = []
+                self.moodsRecords = []
+                self.watchedVideos = []
+                DispatchQueue.main.async {
+                    self.updateNoDataMessage()
+                    self.historyTblView.reloadData()
+                }
+                return
+            }
+            
+            guard let items = items else {
+                self.allHistoryItems = []
+                self.videosRecords = []
+                self.moodsRecords = []
+                self.watchedVideos = []
+                DispatchQueue.main.async {
+                    self.updateNoDataMessage()
+                    self.historyTblView.reloadData()
+                }
+                return
+            }
+            
+            self.allHistoryItems = items
+            // Filter videos (is_short == 0) and moods (is_short == 1)
+            self.videosRecords = items.filter { $0.isShort == 0 }
+            self.moodsRecords = items.filter { $0.isShort == 1 }
+            
+            // Set initial watched videos based on selection
+            self.watchedVideos = self.selection == .videos ? self.videosRecords : self.moodsRecords
+            
+            DispatchQueue.main.async {
+                self.updateNoDataMessage()
+                self.historyTblView.reloadData()
+            }
+        }
     }
     
     override func onNetworkReconnect() {
@@ -70,7 +114,8 @@ class WatchHistoryViewController: QabeelaBaseViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         
-        historyTblView.reloadData()
+        // Refresh data when view appears
+        fetchWatchHistory()
     }
     
     @IBAction func backBtn(_ sender: UIButton) {
@@ -106,7 +151,7 @@ class WatchHistoryViewController: QabeelaBaseViewController {
             noDataLabel.isHidden = false
             noDataLabel.text = getMessageForCurrentTab()
             historyTblView.isHidden = true
-        } else if selection == .moods && moodsRecords .isEmpty {
+        } else if selection == .moods && moodsRecords.isEmpty {
             noDataLabel.isHidden = false
             noDataLabel.text = getMessageForCurrentTab()
             historyTblView.isHidden = true
@@ -204,43 +249,31 @@ extension WatchHistoryViewController: UITableViewDelegate, UITableViewDataSource
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard let cell = tableView.dequeueReusableCell(withIdentifier: "WatchHistoryTableViewCellNew", for: indexPath) as? WatchHistoryTableViewCellNew else {return UITableViewCell()}
         
-        let video = watchedVideos[indexPath.row]
-        cell.titleLbl.text = video.title
-        cell.thumbnail.sd_setImage(with: URL(string: video.thumbnail ?? ""))
-        cell.videoWatchDuration.text = formatDuration(video.duration ?? "")
-//        cell.profileImg.sd_setImage(with: URL(string: video.avatar ?? ""))
+        guard indexPath.row < watchedVideos.count else { return cell }
         
-        if video.watchedDuration > 0 {
-            let watchedDuration = video.watchedDuration
-//            cell.watchedProgressView.isHidden = false
-//            cell.continueWatchingLbl.isHidden = false
-//            cell.watchedProgressContView.isHidden = false
-            
-            
-            // Set progress on the progress view
-//            let totalDuration = convertToSeconds(video.duration ?? "") //Double(video.duration ?? "")
-//            let progress = watchedDuration / (totalDuration ?? 0.0)
-//            cell.watchedProgressView.progress = Float(progress)
-            
+        let historyItem = watchedVideos[indexPath.row]
+        cell.titleLbl.text = historyItem.title
+        cell.thumbnail.sd_setImage(with: URL(string: historyItem.thumbnail))
+        cell.videoWatchDuration.text = formatDuration(historyItem.duration)
+        
+        let playedSeconds = VideoHistoryService.durationStringToSeconds(historyItem.durationPlayed)
+        
+        if playedSeconds > 0 {
             // Set "Continue watching" label text
-            let formattedTime = formatTime(seconds: Int(watchedDuration)) // Format watched duration to "00:00"
-            cell.watchVideoFromLbl.text = "Continue watching from \(formattedTime)"
+            cell.watchVideoFromLbl.text = "Continue watching from \(historyItem.durationPlayed)"
         } else {
-            
             cell.watchVideoFromLbl.text = "Watch Video"
-//            // Hide progress view and label if no watched duration
-//            cell.watchedProgressView.isHidden = true
-//            cell.continueWatchingLbl.isHidden = true
-//            cell.watchedProgressContView.isHidden = true
         }
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         print("indexpath: \(indexPath.row)")
-        let historyRecord = watchedVideos[indexPath.row]
-        let resumeDuration = historyRecord.watchedDuration
-        self.getVideoByVideoId(videoId: historyRecord.videoID ?? 0, resumeDuration: resumeDuration)
+        guard indexPath.row < watchedVideos.count else { return }
+        
+        let historyItem = watchedVideos[indexPath.row]
+        let resumeDuration = Double(VideoHistoryService.durationStringToSeconds(historyItem.durationPlayed))
+        self.getVideoByVideoId(videoId: historyItem.videoId, resumeDuration: resumeDuration)
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {

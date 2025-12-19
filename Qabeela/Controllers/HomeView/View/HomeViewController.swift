@@ -115,45 +115,62 @@ class HomeViewController: QabeelaBaseViewController {
     }
     
     func fetchContinueWatchingVideos() {
-        do {
-            let realm = try Realm()
-            let results = realm.objects(VideoHistoryObject.self)
-                .filter("videoType != 0 && watchedDuration > 0")
-                .sorted(byKeyPath: "date", ascending: false)
+        // Fetch from server instead of Realm
+        VideoHistoryService.shared.fetchVideoTimeList(pageNumber: 1, perPage: 20) { [weak self] items, error in
+            guard let self = self else { return }
             
-            continueWatchingItems = results.compactMap { history in
-                guard let videoID = history.videoID else { return nil }
-                let totalSeconds = totalSecondsFromDuration(history.duration)
-                let safeTotal = max(totalSeconds ?? 0, history.watchedDuration)
+            if let error = error {
+                print("⚠️ Failed to fetch video history: \(error.localizedDescription)")
+                self.continueWatchingItems = []
+                DispatchQueue.main.async {
+                    self.videosTblView.reloadData()
+                }
+                return
+            }
+            
+            guard let items = items else {
+                self.continueWatchingItems = []
+                DispatchQueue.main.async {
+                    self.videosTblView.reloadData()
+                }
+                return
+            }
+            
+            // Convert VideoTimeItem to ContinueWatchingItem
+            self.continueWatchingItems = items.compactMap { item in
+                // Only include videos (is_short == 0) for continue watching
+                guard item.isShort == 0 else { return nil }
+                
+                let playedSeconds = VideoHistoryService.durationStringToSeconds(item.durationPlayed)
+                let totalSeconds = VideoHistoryService.durationStringToSeconds(item.duration)
+                
                 let progress: Float
-                if safeTotal > 0 {
-                    progress = Float(min(history.watchedDuration / safeTotal, 1.0))
+                if totalSeconds > 0 {
+                    progress = Float(min(Double(playedSeconds) / Double(totalSeconds), 1.0))
                 } else {
                     progress = 0
                 }
-                let resumeText = "Continue watching from \(formatTime(seconds: Int(history.watchedDuration)))"
+                
+                let resumeText = "Continue watching from \(item.durationPlayed)"
                 
                 return ContinueWatchingItem(
-                    videoID: videoID,
-                    userID: history.userID,
-                    title: history.title ?? "Untitled",
-                    thumbnailURL: history.thumbnail,
-                    videoLocation: history.videoLocation,
-                    duration: history.duration,
-                    watchedDuration: history.watchedDuration,
-                    username: history.username,
-                    avatarURL: history.avatar,
+                    videoID: item.videoId,
+                    userID: nil, // Not available in API response
+                    title: item.title,
+                    thumbnailURL: item.thumbnail,
+                    videoLocation: nil, // Not available in API response - will need to fetch from video details if needed
+                    duration: item.duration,
+                    watchedDuration: Double(playedSeconds),
+                    username: nil, // Not available in API response
+                    avatarURL: nil, // Not available in API response
                     resumeFromText: resumeText,
                     progress: progress
                 )
             }
-        } catch {
-            print("Failed to load continue watching videos: \(error.localizedDescription)")
-            continueWatchingItems = []
-        }
-        
-        DispatchQueue.main.async {
-            self.videosTblView.reloadData()
+            
+            DispatchQueue.main.async {
+                self.videosTblView.reloadData()
+            }
         }
     }
     

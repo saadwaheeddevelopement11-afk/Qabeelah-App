@@ -40,7 +40,8 @@ class CameraViewController: SwiftyCamViewController, UIImagePickerControllerDele
     var capturedMediaURL: URL?
     var timer: Timer?
     var recordingStartTime: Date?
-    var captureMode: CaptureMode = .Video
+    var captureMode: CaptureMode = .Mood // Default to Mood mode
+    private var isRecording = false // Track recording state for single tap
     
     // Add max duration for reels (60 seconds)
     let maxReelDuration: TimeInterval = 60.0
@@ -74,17 +75,23 @@ class CameraViewController: SwiftyCamViewController, UIImagePickerControllerDele
         
         guard UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) else {return}
         
+        // Set delegate for long press functionality (parent handles this)
         captureButton.delegate = self
+        captureButton.stateDelegate = self
         cameraDelegate = self
         captureButton.buttonEnabled = true
         videoRecordingCountLbl.isHidden = true
         
         self.audioEnabled = true
         
+        // Set default mode to Mood and update UI
+        initializeMoodModeUI()
+        
         // Set maximum video duration for Mood mode
-        if captureMode == .Mood {
-            self.maximumVideoDuration = maxReelDuration
-        }
+        self.maximumVideoDuration = maxReelDuration
+        
+        // Setup single tap toggle functionality (intercepts tap before delegate)
+        setupSingleTapToggle()
         
         self.checkMicrophonePermission()
     }
@@ -277,6 +284,15 @@ class CameraViewController: SwiftyCamViewController, UIImagePickerControllerDele
         
         // Set max duration limit for mood/reel mode
         self.maximumVideoDuration = maxReelDuration
+    }
+    
+    // Helper method to initialize Mood mode UI
+    private func initializeMoodModeUI() {
+        captureMode = .Mood
+        videoModeImg.image = UIImage(named: "videoUnselected")
+        videoModeLbl.textColor = .lightGray
+        moodModeImg.image = UIImage(named: "MoodsIcon")
+        moodModeLbl.textColor = .white
     }
     
     @IBAction func cameraSwitchTapped(_ sender: Any) {
@@ -477,8 +493,9 @@ extension CameraViewController: SwiftyCamViewControllerDelegate {
     
     func swiftyCam(_ swiftyCam: SwiftyCamViewController, didBeginRecordingVideo camera: SwiftyCamViewController.CameraSelection) {
         // Called when startVideoRecording() is called
-        // Called if a SwiftyCamButton begins a long press gesture
+        // Called if a SwiftyCamButton begins a long press gesture or single tap
         print("did begin recording")
+        isRecording = true
         startTimer()
         videoRecordingCountLbl.isHidden = false
         captureButton.growButton()
@@ -488,6 +505,7 @@ extension CameraViewController: SwiftyCamViewControllerDelegate {
     func swiftyCam(_ swiftyCam: SwiftyCamViewController, didFinishRecordingVideo camera: SwiftyCamViewController.CameraSelection) {
         // Assuming you have the video URL from the recording process
         print(" did finish recording")
+        isRecording = false
         stopTimer()
         videoRecordingCountLbl.isHidden = true
         videoRecordingCountLbl.text = "00:00"
@@ -626,9 +644,59 @@ extension CameraViewController: SwiftyRecordButtonDelegate {
     func setRecordingState(state: SwiftyRecordButton.RecordingState) {
         switch state {
         case .recording:
-            startVideoRecording()
+            if !isRecording {
+                startVideoRecording()
+            }
         case .idle:
+            if isRecording {
+                stopVideoRecording()
+            }
+        }
+    }
+}
+
+// MARK: - Single Tap Handling
+// Since we can't override the parent's SwiftyCamButtonDelegate methods,
+// we'll add a higher priority tap gesture that intercepts single taps
+// and prevents the parent's buttonWasTapped (which takes photos) from firing
+extension CameraViewController {
+    
+    // Setup single tap toggle functionality
+    private func setupSingleTapToggle() {
+        // Find and remove the existing tap gesture from SwiftyCamButton
+        // This prevents the parent's buttonWasTapped (photo capture) from firing
+        if let existingTapGesture = captureButton.gestureRecognizers?.first(where: { 
+            $0 is UITapGestureRecognizer && 
+            !($0 is UILongPressGestureRecognizer) 
+        }) as? UITapGestureRecognizer {
+            captureButton.removeGestureRecognizer(existingTapGesture)
+        }
+        
+        // Add our own tap gesture for toggle recording functionality
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleSingleTap(_:)))
+        tapGesture.numberOfTapsRequired = 1
+        tapGesture.numberOfTouchesRequired = 1
+        
+        // Ensure our tap gesture fires before long press (so quick taps work)
+        // Long press will still work because it has a delay
+        if let longPressGesture = captureButton.gestureRecognizers?.first(where: { $0 is UILongPressGestureRecognizer }) as? UILongPressGestureRecognizer {
+            // Our tap should fire immediately, long press requires hold
+            tapGesture.require(toFail: longPressGesture)
+        }
+        
+        captureButton.addGestureRecognizer(tapGesture)
+    }
+    
+    @objc private func handleSingleTap(_ gesture: UITapGestureRecognizer) {
+        guard gesture.state == .ended else { return }
+        
+        // Handle single tap - toggle recording
+        if isRecording {
+            // Stop recording
             stopVideoRecording()
+        } else {
+            // Start recording
+            startVideoRecording()
         }
     }
 }

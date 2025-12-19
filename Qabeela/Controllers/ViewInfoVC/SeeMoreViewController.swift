@@ -55,23 +55,30 @@ class SeeMoreViewController: QabeelaBaseViewController {
         yearLabel.text = "\(dateComponent.year)"
         
         if let userID = video?.userID {
-            // Retrieve the subscription list from UserDefaults
-            let subscribedProfiles = getSubscriptionList()
+            // Get current user ID
+            let currentUserID = UserDefaults.standard.integer(forKey: Constants().kUserID)
             
-            // Check if the user is in the subscription list
-            if subscribedProfiles.contains(userID) {
-                followFollowingLabel.text = "Following" // User is subscribed
-                followFollowingLabel.textColor = .black
-                followContView.backgroundColor = .white
+            // Hide follow button if viewing own profile
+            if userID == currentUserID {
+                followContView.isHidden = true
             } else {
-                followFollowingLabel.text = "Follow" // User is not subscribed
-                followFollowingLabel.textColor = .white
-                followContView.backgroundColor = .clear
+                followContView.isHidden = false
+                // Retrieve the subscription list from UserDefaults
+                let subscribedProfiles = getSubscriptionList()
+                
+                // Check if the user is in the subscription list
+                if subscribedProfiles.contains(userID) {
+                    followFollowingLabel.text = "Following" // User is subscribed
+                    followFollowingLabel.textColor = .black
+                    followContView.backgroundColor = .white
+                } else {
+                    followFollowingLabel.text = "Follow" // User is not subscribed
+                    followFollowingLabel.textColor = .white
+                    followContView.backgroundColor = .clear
+                }
             }
         } else {
-            followFollowingLabel.text = "Follow" // Default fallback if userID is nil
-            followFollowingLabel.textColor = .white
-            followContView.backgroundColor = .clear
+            followContView.isHidden = true // Hide if no userID
         }
     }
     
