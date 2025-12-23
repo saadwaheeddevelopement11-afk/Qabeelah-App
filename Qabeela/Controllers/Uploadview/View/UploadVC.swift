@@ -88,12 +88,12 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         resetThumbContView.isHidden = true
         
         // Setup keyboard dismissal
-        setupKeyboardDismissal()
+        setupKeyboardDismissalwithScroll()
     }
     
-    private func setupKeyboardDismissal() {
+    private func setupKeyboardDismissalwithScroll() {
         // Add tap gesture to dismiss keyboard when tapping outside
-        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboards))
         tapGesture.cancelsTouchesInView = false
         view.addGestureRecognizer(tapGesture)
         
@@ -115,7 +115,7 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         return nil
     }
     
-    @objc private func dismissKeyboard() {
+    @objc private func dismissKeyboards() {
         view.endEditing(true)
     }
     
@@ -178,11 +178,11 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
                     // Ensure expiration date is set
                     if record.expirationDate == nil {
                         record.expirationDate = Date().addingTimeInterval(7 * 24 * 60 * 60)
-                    }
                 }
+            }
                 // Ensure video is saved for retry
                 ensureVideoSavedForRetry(item: record)
-            }
+        }
         }
         
         // Clean up expired videos
@@ -611,10 +611,10 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         guard totalBytesExpectedToSend > 0 else { return }
         let progress = Double(totalBytesSent) / Double(totalBytesExpectedToSend)
         let percentage = Int(progress * 100)
-
+        
         // Print progress for all tasks
         print("📊 Upload progress: \(percentage)% (\(totalBytesSent)/\(totalBytesExpectedToSend) bytes)")
-
+        
         // Find the recordId for this task by matching taskIdentifier
         let taskIdentifier = task.taskIdentifier
         if let (recordId, storedTask) = uploadTasks.first(where: { $0.value.taskIdentifier == taskIdentifier }) {
@@ -630,9 +630,9 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
             
             // Also call stored progress callback if it exists
             if let handler = uploadProgressHandlers[recordId] {
-                DispatchQueue.main.async {
+            DispatchQueue.main.async {
                     handler(percentage)
-                }
+            }
             }
         } else {
             print("⚠️ Could not find recordId for task with identifier: \(taskIdentifier)")

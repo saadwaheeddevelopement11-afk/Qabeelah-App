@@ -111,19 +111,9 @@ class ProfileViewController: QabeelaBaseViewController {
         setupKeyboardDismissal()
     }
     
-    private func setupKeyboardDismissal() {
-        // Add tap gesture to dismiss keyboard when tapping outside
-        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
-        tapGesture.cancelsTouchesInView = false
-        view.addGestureRecognizer(tapGesture)
-        
-        // Dismiss keyboard on scroll
-        videosColv.keyboardDismissMode = .onDrag
-    }
-    
-    @objc private func dismissKeyboard() {
-        view.endEditing(true)
-    }
+//    @objc private func dismissKeyboards() {
+//        view.endEditing(true)
+//    }
     
     private func setupSwipeGestures() {
         // Swipe left to go to moods (segment 1)
@@ -288,7 +278,7 @@ class ProfileViewController: QabeelaBaseViewController {
             
             // Only show loader if not refreshing (refresh control already shows loading)
             if !isRefreshing {
-                Loader.shared.showLoader(on: self.view)
+            Loader.shared.showLoader(on: self.view)
             }
             let urlString = Constants().kBaseURL1 + Constants().otherUserProfile + "?user_id=\(otherUserID)"
             getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { [weak self] response in
@@ -297,7 +287,7 @@ class ProfileViewController: QabeelaBaseViewController {
                     return
                 }
                 if !self.isRefreshing {
-                    Loader.shared.hideLoader()
+                Loader.shared.hideLoader()
                 }
                 print("Profile Response: \(response as Any)")
                 self.userProfile = self.parseProfileInfo(jsonData: response) ?? []
@@ -329,15 +319,15 @@ class ProfileViewController: QabeelaBaseViewController {
         } else {
             // Only show loader if not refreshing
             if !isRefreshing {
-                Loader.shared.showLoader(on: self.view)
+            Loader.shared.showLoader(on: self.view)
             }
             getAPIResponse(api: .profileInApp, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { [weak self] response in
                 guard let self = self else {
-                    completion()
+                completion()
                     return
                 }
                 if !self.isRefreshing {
-                    Loader.shared.hideLoader()
+                Loader.shared.hideLoader()
                 }
                 print("Profile Response: \(response as Any)")
                 self.userProfile = self.parseProfileInfo(jsonData: response) ?? []
@@ -379,7 +369,7 @@ class ProfileViewController: QabeelaBaseViewController {
         
         // Only show loader if not refreshing (refresh control already shows loading)
         if !isRefreshing {
-            Loader.shared.showLoader(on: self.view)
+        Loader.shared.showLoader(on: self.view)
         }
         
         getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { [weak self] response in
@@ -389,7 +379,7 @@ class ProfileViewController: QabeelaBaseViewController {
             }
             print(response as Any)
             if !self.isRefreshing {
-                Loader.shared.hideLoader()
+            Loader.shared.hideLoader()
             }
             self.parseUserVideosData(response, isShort: isShort)
             completion()
@@ -515,8 +505,8 @@ class ProfileViewController: QabeelaBaseViewController {
         dispatchGroup.notify(queue: .main) { [weak self] in
             guard let self = self else { return }
             self.isRefreshing = false
-            self.videosColv.reloadData()
-            self.refreshControl.endRefreshing()
+                self.videosColv.reloadData()
+                self.refreshControl.endRefreshing()
             
             // Update communities count
             let joinedCommunities = UserDefaults.standard.array(forKey: Constants().joinedCommunities) as? [Int] ?? []

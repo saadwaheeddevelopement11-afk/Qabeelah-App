@@ -264,8 +264,8 @@ extension ReelsPlayerCollectionViewCell: AGVideoPlayerViewDelegate {
                     // If watched for at least 1 second, track the view
                     if watchTime >= 1.0 {
                         self.trackReelView(reelId: reelId)
-                    }
-                }
+            }
+        }
             }
         }
     }
@@ -329,7 +329,7 @@ extension ReelsPlayerCollectionViewCell: AGVideoPlayerViewDelegate {
         VideoHistoryService.shared.saveVideoTime(videoId: reelID, playedSeconds: playedSeconds) { success in
             if success {
                 print("✅ Reel time saved to server: \(playedSeconds) seconds for reel ID: \(reelID)")
-            } else {
+        } else {
                 print("⚠️ Failed to save reel time to server")
             }
         }

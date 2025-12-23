@@ -19,6 +19,10 @@ class ChangePasswordVC: UIViewController {
     @IBOutlet weak var passwordEyeImage: UIImageView!
     @IBOutlet weak var confirmPasswordEyeImage: UIImageView!
     
+    // Track where this VC was pushed from
+    var comingFromEditProfile = false
+    var comingFromSignUp = false
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -31,6 +35,9 @@ class ChangePasswordVC: UIViewController {
         
         passwordTextField.isSecureTextEntry = true
         confirmPasswordTextField.isSecureTextEntry = true
+        
+        // Setup keyboard dismissal on tap
+        setupKeyboardDismissal()
     }
     
     // MARK: - Actions
@@ -85,11 +92,7 @@ class ChangePasswordVC: UIViewController {
                 
                 // Wait for 2 seconds before popping the view controller
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                    if let signUpVC = self.navigationController?.viewControllers.first(where: { $0 is SignUpViewController }) {
-                        self.navigationController?.popToViewController(signUpVC, animated: true)
-                    } else {
-                        print("SignUpViewController not found in the navigation stack.")
-                    }
+                    self.popToCorrectViewController()
                 }
             } else {
                 print("Password reset failed: \(response.message)")
@@ -131,6 +134,27 @@ class ChangePasswordVC: UIViewController {
     
     @IBAction func backBtn(_ sender: UIButton) {
         self.navigationController?.popViewController(animated: true)
+    }
+    
+    // MARK: - Navigation Helper
+    private func popToCorrectViewController() {
+        if comingFromEditProfile {
+            // Pop back to EditProfileVC
+            if let editProfileVC = self.navigationController?.viewControllers.first(where: { $0 is EditProfileVC }) {
+                self.navigationController?.popToViewController(editProfileVC, animated: true)
+            } else {
+                print("EditProfileVC not found in the navigation stack. Popping normally.")
+                self.navigationController?.popViewController(animated: true)
+            }
+        } else {
+            // Pop back to SignUpViewController
+            if let signUpVC = self.navigationController?.viewControllers.first(where: { $0 is SignUpViewController }) {
+                self.navigationController?.popToViewController(signUpVC, animated: true)
+            } else {
+                print("SignUpViewController not found in the navigation stack. Popping normally.")
+                self.navigationController?.popViewController(animated: true)
+            }
+        }
     }
 }
 

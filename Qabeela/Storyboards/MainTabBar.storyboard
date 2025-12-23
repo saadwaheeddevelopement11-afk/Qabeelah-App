@@ -4987,7 +4987,7 @@
                                                         <rect key="frame" x="12" y="12.000000000000004" width="366" height="53.333333333333343"/>
                                                         <subviews>
                                                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="TRN-UB-3xp" customClass="CustomButton" customModule="Qabeela" customModuleProvider="target">
-                                                                <rect key="frame" x="0.0" y="0.0" width="177" height="53.333333333333336"/>
+                                                                <rect key="frame" x="0.0" y="0.0" width="114" height="53.333333333333336"/>
                                                                 <color key="backgroundColor" name="grayColorBg"/>
                                                                 <fontDescription key="fontDescription" name="Mulish-Regular" family="Mulish" pointSize="16"/>
                                                                 <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
@@ -5004,7 +5004,7 @@
                                                                 </connections>
                                                             </button>
                                                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="l1q-sQ-26o" customClass="CustomButton" customModule="Qabeela" customModuleProvider="target">
-                                                                <rect key="frame" x="189" y="0.0" width="177" height="53.333333333333336"/>
+                                                                <rect key="frame" x="126" y="0.0" width="114" height="53.333333333333336"/>
                                                                 <color key="backgroundColor" name="grayColorBg"/>
                                                                 <fontDescription key="fontDescription" name="Mulish-Regular" family="Mulish" pointSize="16"/>
                                                                 <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
@@ -5019,6 +5019,20 @@
                                                                 <connections>
                                                                     <action selector="followProfileBtn:" destination="HgF-Fv-ijf" eventType="touchUpInside" id="Bah-XW-yGn"/>
                                                                 </connections>
+                                                            </button>
+                                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="DtE-E3-XVA" customClass="CustomButton" customModule="Qabeela" customModuleProvider="target">
+                                                                <rect key="frame" x="252" y="0.0" width="114" height="53.333333333333336"/>
+                                                                <color key="backgroundColor" name="grayColorBg"/>
+                                                                <fontDescription key="fontDescription" name="Mulish-Regular" family="Mulish" pointSize="16"/>
+                                                                <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                                                <state key="normal" title="Share Profile">
+                                                                    <color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                </state>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                        <integer key="value" value="8"/>
+                                                                    </userDefinedRuntimeAttribute>
+                                                                </userDefinedRuntimeAttributes>
                                                             </button>
                                                         </subviews>
                                                     </stackView>

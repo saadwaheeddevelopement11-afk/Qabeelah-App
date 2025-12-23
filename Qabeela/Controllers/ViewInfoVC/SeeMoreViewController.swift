@@ -63,18 +63,18 @@ class SeeMoreViewController: QabeelaBaseViewController {
                 followContView.isHidden = true
             } else {
                 followContView.isHidden = false
-                // Retrieve the subscription list from UserDefaults
-                let subscribedProfiles = getSubscriptionList()
-                
-                // Check if the user is in the subscription list
-                if subscribedProfiles.contains(userID) {
-                    followFollowingLabel.text = "Following" // User is subscribed
-                    followFollowingLabel.textColor = .black
-                    followContView.backgroundColor = .white
-                } else {
-                    followFollowingLabel.text = "Follow" // User is not subscribed
-                    followFollowingLabel.textColor = .white
-                    followContView.backgroundColor = .clear
+            // Retrieve the subscription list from UserDefaults
+            let subscribedProfiles = getSubscriptionList()
+            
+            // Check if the user is in the subscription list
+            if subscribedProfiles.contains(userID) {
+                followFollowingLabel.text = "Following" // User is subscribed
+                followFollowingLabel.textColor = .black
+                followContView.backgroundColor = .white
+            } else {
+                followFollowingLabel.text = "Follow" // User is not subscribed
+                followFollowingLabel.textColor = .white
+                followContView.backgroundColor = .clear
                 }
             }
         } else {

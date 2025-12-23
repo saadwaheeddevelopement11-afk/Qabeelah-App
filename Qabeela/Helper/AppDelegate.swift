@@ -216,6 +216,52 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         VideoFileManager.shared.cleanupExpiredVideos()
     }
     
+    // MARK: - Deep Linking
+    
+    /// Handles URL schemes and Universal Links
+    /// Also handles Google Sign-In URLs
+    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+        // Check if it's a Google Sign-In URL
+        if GIDSignIn.sharedInstance.handle(url) {
+            return true
+        }
+        
+        // Handle deep links
+        return handleDeepLink(url: url)
+    }
+    
+    /// Handles Universal Links continuation
+    func application(_ application: UIApplication, continue userActivity: NSUserActivity, restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool {
+        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+              let url = userActivity.webpageURL else {
+            return false
+        }
+        return handleDeepLink(url: url)
+    }
+    
+    /// Handles deep link URL
+    private func handleDeepLink(url: URL) -> Bool {
+        print("🔗 Deep link received: \(url.absoluteString)")
+        
+        // Check if URL is from qabeelah.com
+        guard url.host == "qabeelah.com" || url.host == "www.qabeelah.com" else {
+            print("⚠️ URL host not recognized: \(url.host ?? "nil")")
+            return false
+        }
+        
+        // Parse video key from URL
+        if let videoKey = DeepLinkHandler.shared.parseVideoKey(from: url) {
+            // Delay handling to ensure app is fully loaded
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                DeepLinkHandler.shared.handleVideoDeepLink(videoKey: videoKey)
+            }
+            return true
+        }
+        
+        print("⚠️ Could not parse video key from URL: \(url.absoluteString)")
+        return false
+    }
+    
     private func cleanupMemory() {
         // Cancel all ongoing uploads to free URLSession resources
         UploadService.shared.cancelAllUploads()
@@ -238,9 +284,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
     
     // Handle Google Sign-In URL
-    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        return GIDSignIn.sharedInstance.handle(url)
-    }
+//    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+//        return GIDSignIn.sharedInstance.handle(url)
+//    }
     
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Messaging.messaging().apnsToken = deviceToken

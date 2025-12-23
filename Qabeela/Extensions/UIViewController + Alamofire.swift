@@ -359,4 +359,18 @@ extension UIViewController {
         }
         return self
     }
+    
+    /// Sets up keyboard dismissal when tapping outside text fields/text views
+    /// Call this method in viewDidLoad() to enable tap-to-dismiss keyboard functionality
+    func setupKeyboardDismissal() {
+        // Create a tap gesture recognizer
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        tapGesture.cancelsTouchesInView = false // Allow other gestures to work normally
+        view.addGestureRecognizer(tapGesture)
+    }
+    
+    /// Dismisses the keyboard by ending editing on the view
+    @objc func dismissKeyboard() {
+        view.endEditing(true)
+    }
 }

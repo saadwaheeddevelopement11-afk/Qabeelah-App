@@ -38,6 +38,9 @@ class LoginVC: QabeelaBaseViewController {
         googleSignInBtn.style = .standard
         googleSignInBtn.colorScheme = .dark
         googleSignInBtn.layer.cornerRadius = 10
+        
+        // Setup keyboard dismissal on tap
+        setupKeyboardDismissal()
     }
     
     func setupAggrementTextView() {

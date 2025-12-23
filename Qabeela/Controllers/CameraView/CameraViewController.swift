@@ -88,7 +88,7 @@ class CameraViewController: SwiftyCamViewController, UIImagePickerControllerDele
         initializeMoodModeUI()
         
         // Set maximum video duration for Mood mode
-        self.maximumVideoDuration = maxReelDuration
+            self.maximumVideoDuration = maxReelDuration
         
         // Setup single tap toggle functionality (intercepts tap before delegate)
         setupSingleTapToggle()
@@ -451,17 +451,17 @@ extension CameraViewController: SwiftyCamViewControllerDelegate {
         // Resize the photo to a thumbnail on background queue to avoid blocking UI
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
-            
-            // Resize the photo to a thumbnail
-            let thumbnailSize = CGSize(width: 100, height: 100)
-            UIGraphicsBeginImageContextWithOptions(thumbnailSize, false, UIScreen.main.scale)
-            photo.draw(in: CGRect(origin: .zero, size: thumbnailSize))
-            let thumbnailImage = UIGraphicsGetImageFromCurrentImageContext()
-            UIGraphicsEndImageContext()
-            
+        
+        // Resize the photo to a thumbnail
+        let thumbnailSize = CGSize(width: 100, height: 100)
+        UIGraphicsBeginImageContextWithOptions(thumbnailSize, false, UIScreen.main.scale)
+        photo.draw(in: CGRect(origin: .zero, size: thumbnailSize))
+        let thumbnailImage = UIGraphicsGetImageFromCurrentImageContext()
+        UIGraphicsEndImageContext()
+        
             // Display the thumbnail of the captured photo on main queue
-            DispatchQueue.main.async {
-                self.thumbnailImg.image = thumbnailImage
+        DispatchQueue.main.async {
+            self.thumbnailImg.image = thumbnailImage
             }
         }
         
@@ -645,7 +645,7 @@ extension CameraViewController: SwiftyRecordButtonDelegate {
         switch state {
         case .recording:
             if !isRecording {
-                startVideoRecording()
+            startVideoRecording()
             }
         case .idle:
             if isRecording {

@@ -17,6 +17,56 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // If using a storyboard, the `window` property will automatically be set and attached to the scene.
         // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
         guard let _ = (scene as? UIWindowScene) else { return }
+        
+        // Handle deep link if app was opened via URL
+        if let urlContext = connectionOptions.urlContexts.first {
+            handleDeepLink(url: urlContext.url)
+        }
+        
+        // Handle Universal Links
+        if let userActivity = connectionOptions.userActivities.first,
+           userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+           let url = userActivity.webpageURL {
+            handleDeepLink(url: url)
+        }
+    }
+    
+    // MARK: - Deep Linking
+    
+    /// Handles URL when scene opens with URL
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        guard let url = URLContexts.first?.url else { return }
+        handleDeepLink(url: url)
+    }
+    
+    /// Handles Universal Links continuation
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+              let url = userActivity.webpageURL else {
+            return
+        }
+        handleDeepLink(url: url)
+    }
+    
+    /// Handles deep link URL
+    private func handleDeepLink(url: URL) {
+        print("🔗 Deep link received in SceneDelegate: \(url.absoluteString)")
+        
+        // Check if URL is from qabeelah.com
+        guard url.host == "qabeelah.com" || url.host == "www.qabeelah.com" else {
+            print("⚠️ URL host not recognized: \(url.host ?? "nil")")
+            return
+        }
+        
+        // Parse video key from URL
+        if let videoKey = DeepLinkHandler.shared.parseVideoKey(from: url) {
+            // Delay handling to ensure scene is fully loaded
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                DeepLinkHandler.shared.handleVideoDeepLink(videoKey: videoKey)
+            }
+        } else {
+            print("⚠️ Could not parse video key from URL: \(url.absoluteString)")
+        }
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {

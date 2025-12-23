@@ -79,7 +79,7 @@ class RecentUploadsVC: QabeelaBaseViewController {
         moodsRecords = allRecords.filter("videoType == 1")
         
         NotificationCenter.default.addObserver(self, selector: #selector(handleUploadProgressNotification(_:)), name: .uploadProgressUpdated, object: nil)
-
+        
         notificationToken = allRecords.observe { changes in
             switch changes {
             case .initial:

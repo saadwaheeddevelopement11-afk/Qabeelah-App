@@ -47,6 +47,7 @@
 		527393A82EF28DFE00357C91 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527393A72EF28DFE00357C91 /* SceneDelegate.swift */; };
 		527393AA2EF2CED800357C91 /* ViewTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527393A92EF2CED800357C91 /* ViewTracker.swift */; };
 		527393DF2EF420B100357C91 /* VideoHistoryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527393DE2EF420B100357C91 /* VideoHistoryService.swift */; };
+		527393F72EF536C000357C91 /* DeepLinkHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527393F62EF536C000357C91 /* DeepLinkHandler.swift */; };
 		527D54E02CE5D2DE00FA4ECE /* EmailVerificationVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527D54DF2CE5D2DE00FA4ECE /* EmailVerificationVC.swift */; };
 		527D54E22CEB5E1E00FA4ECE /* anim_colorful_dots.json in Resources */ = {isa = PBXBuildFile; fileRef = 527D54E12CEB5E1E00FA4ECE /* anim_colorful_dots.json */; };
 		527D54E42CEB5EC900FA4ECE /* Loader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527D54E32CEB5EC400FA4ECE /* Loader.swift */; };
@@ -250,6 +251,7 @@
 		527393A72EF28DFE00357C91 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		527393A92EF2CED800357C91 /* ViewTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewTracker.swift; sourceTree = "<group>"; };
 		527393DE2EF420B100357C91 /* VideoHistoryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoHistoryService.swift; sourceTree = "<group>"; };
+		527393F62EF536C000357C91 /* DeepLinkHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkHandler.swift; sourceTree = "<group>"; };
 		52796E5C2EEC2BCA00C90B81 /* Alamofire.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Alamofire.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		527D54DF2CE5D2DE00FA4ECE /* EmailVerificationVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailVerificationVC.swift; sourceTree = "<group>"; };
 		527D54E12CEB5E1E00FA4ECE /* anim_colorful_dots.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = anim_colorful_dots.json; sourceTree = "<group>"; };
@@ -1593,6 +1595,7 @@
 		52F23B902C4E87BD0085F2EF /* Helper */ = {
 			isa = PBXGroup;
 			children = (
+				527393F62EF536C000357C91 /* DeepLinkHandler.swift */,
 				527393DE2EF420B100357C91 /* VideoHistoryService.swift */,
 				527393A92EF2CED800357C91 /* ViewTracker.swift */,
 				527393A72EF28DFE00357C91 /* SceneDelegate.swift */,
@@ -1992,6 +1995,7 @@
 				52EE04D12C5B66E5001D499A /* UploadedVideosByUser.swift in Sources */,
 				52B0648B2D016BFD00C1878E /* VideoCategoriesModel.swift in Sources */,
 				5295106E2D38CDC700921444 /* DiscoverTblVDelegatesExtension.swift in Sources */,
+				527393F72EF536C000357C91 /* DeepLinkHandler.swift in Sources */,
 				52B064802CFEE27900C1878E /* CommentsVCTblVDelegates.swift in Sources */,
 				52821A122D47892000B61D34 /* StickersColvCellCollectionViewCell.swift in Sources */,
 				52DC2A502D66F82B0071654C /* VideoPlayerVCPipDelagatesExt.swift in Sources */,
@@ -2160,7 +2164,7 @@
 				CODE_SIGN_ENTITLEMENTS = Qabeela/Qabeela.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -2225,7 +2229,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5;
+				MARKETING_VERSION = 1.6;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-l\"c++\"",
@@ -2355,7 +2359,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -2419,7 +2423,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5;
+				MARKETING_VERSION = 1.6;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-l\"c++\"",

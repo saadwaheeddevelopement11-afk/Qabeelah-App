@@ -110,6 +110,9 @@ class EditProfileVC: QabeelaBaseViewController, UIImagePickerControllerDelegate,
         emailTextField.floatingLabel = emailLbl
         changePasswordTextField.floatingLabel = changePassordLbl
         
+        // Setup keyboard dismissal on tap
+        setupKeyboardDismissal()
+        
         self.getProfileInfo()
     }
     
@@ -380,6 +383,7 @@ class EditProfileVC: QabeelaBaseViewController, UIImagePickerControllerDelegate,
     @IBAction func changePassowordAction(_ sender: UIButton) {
         print("Change password clicked")
         if let vc  = self.storyboard?.instantiateViewController(withIdentifier: "ChangePasswordVC") as? ChangePasswordVC {
+            vc.comingFromEditProfile = true
             self.navigationController?.pushViewController(vc, animated: true)
         }
     }

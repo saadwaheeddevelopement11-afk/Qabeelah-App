@@ -30,7 +30,7 @@ class WatchOrEditPopUpVC: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+
         // Set background to clear color for transparent popup
         view.backgroundColor = .clear
 

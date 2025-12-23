@@ -459,7 +459,7 @@ class UserVideoViewController: QabeelaBaseViewController {
         videoSlider.addTarget(self, action: #selector(sliderTouchDown(_:)), for: .touchDown)
         videoSlider.addTarget(self, action: #selector(sliderTouchUp(_:)), for: [.touchUpInside, .touchUpOutside])
         videoSlider.addTarget(self, action: #selector(sliderValueChanged(_:)), for: .valueChanged)
-        
+
         print("Slider configured with range 0.0 to 1.0")
     }
     
@@ -477,7 +477,7 @@ class UserVideoViewController: QabeelaBaseViewController {
     
     @objc func sliderValueChanged(_ sender: UISlider) {
         guard let player = player, let playerItem = player.currentItem else { return }
-        
+
         let duration = CMTimeGetSeconds(playerItem.duration)
         guard duration.isFinite, duration > 0 else { return }
         

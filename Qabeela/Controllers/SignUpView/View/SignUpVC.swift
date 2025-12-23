@@ -42,6 +42,9 @@ class SignUpVC: QabeelaBaseViewController {
         phoneNumberTextField.floatingLabel = phoneNumberLbl
         whatsAppNoTextField.floatingLabel = whatsappNoLbl
         passwordTextField.floatingLabel = passwordLbl
+        
+        // Setup keyboard dismissal on tap
+        setupKeyboardDismissal()
     }
     
     @IBAction func backBtn(_ sender: UIButton) {

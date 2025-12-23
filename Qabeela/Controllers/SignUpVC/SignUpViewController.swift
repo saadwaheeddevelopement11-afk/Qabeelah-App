@@ -148,6 +148,8 @@ class SignUpViewController: QabeelaBaseViewController {
     
     @IBAction func signInBtn(_ sender: UIButton) {
         
+        self.view.endEditing(true)
+        
         print("Sign In Tapped")
         guard let userNameOrEmail = userNameOrEmailTextField.text, !userNameOrEmail.isEmpty else {
             self.showToast(message: "Phone number or Email cannot be empty")

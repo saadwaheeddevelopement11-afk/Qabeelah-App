@@ -32,6 +32,9 @@ class ReportVC: QabeelaBaseViewController {
         setupTableView()
         setupButtons()
         setupTextView()
+        
+        // Setup keyboard dismissal on tap
+        setupKeyboardDismissal()
     }
     
     override func onNetworkReconnect() {

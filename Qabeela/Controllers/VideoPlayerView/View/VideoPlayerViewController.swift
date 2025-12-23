@@ -382,8 +382,8 @@ class VideoPlayerViewController: QabeelaBaseViewController {
                     print("✅ Video time saved to server: \(playedSeconds) seconds for video ID: \(videoID)")
                 } else {
                     print("⚠️ Failed to save video time to server")
-                }
-            }
+        }
+    }
         }
     }
     

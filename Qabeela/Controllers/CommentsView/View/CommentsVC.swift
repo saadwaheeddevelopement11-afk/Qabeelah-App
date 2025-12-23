@@ -64,6 +64,9 @@ class CommentsVC: QabeelaBaseViewController, UIGestureRecognizerDelegate {
             let imgURL = URL(string: avatarURL)
             chatBottomUserImg.sd_setImage(with: imgURL, placeholderImage: UIImage(named: "profilePlaceholder"))
         }
+        
+        // Setup keyboard dismissal on tap
+        setupKeyboardDismissal()
     }
     
     override func onNetworkReconnect() {

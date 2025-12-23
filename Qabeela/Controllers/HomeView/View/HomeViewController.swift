@@ -43,9 +43,14 @@ class HomeViewController: QabeelaBaseViewController {
         //load videos and reels
         self.loadData()
         
-        // Delayed API call with weak self
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
-            self?.getProfileInApp()
+        // Check if user is logged in before calling profile API
+        if UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
+            // Delayed API call with weak self
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+                self?.getProfileInApp()
+            }
+        } else {
+            print("⛔️ User not logged in. Skipping profile API call.")
         }
         
         self.checkForInterruptedUploads()
@@ -55,9 +60,6 @@ class HomeViewController: QabeelaBaseViewController {
         
         // Update joined communities list in background
         updateJoinedCommunitiesList()
-//        
-//        let numbers = [0]
-//        let _ = numbers[1]
     }
     
     override func onNetworkReconnect() {
@@ -69,6 +71,12 @@ class HomeViewController: QabeelaBaseViewController {
         
         //load videos and reels
         self.loadData()
+        
+        // Check if user is logged in before calling profile API
+        guard UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) else {
+            print("⛔️ User not logged in. Skipping profile API call.")
+            return
+        }
         
         // Delayed API call with weak self
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
@@ -166,10 +174,10 @@ class HomeViewController: QabeelaBaseViewController {
                     resumeFromText: resumeText,
                     progress: progress
                 )
-            }
-            
-            DispatchQueue.main.async {
-                self.videosTblView.reloadData()
+        }
+        
+        DispatchQueue.main.async {
+            self.videosTblView.reloadData()
             }
         }
     }
