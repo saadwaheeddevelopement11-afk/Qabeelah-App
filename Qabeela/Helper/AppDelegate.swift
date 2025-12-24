@@ -249,17 +249,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             return false
         }
         
-        // Parse video key from URL
-        if let videoKey = DeepLinkHandler.shared.parseVideoKey(from: url) {
-            // Delay handling to ensure app is fully loaded
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                DeepLinkHandler.shared.handleVideoDeepLink(videoKey: videoKey)
-            }
-            return true
+        // Delay handling to ensure app is fully loaded
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            DeepLinkHandler.shared.handleDeepLink(url: url)
         }
-        
-        print("⚠️ Could not parse video key from URL: \(url.absoluteString)")
-        return false
+        return true
     }
     
     private func cleanupMemory() {

@@ -32,7 +32,46 @@ class DeepLinkHandler {
         return nil
     }
     
+    // MARK: - Parse Profile User ID from URL
+    
+    /// Extracts user ID from profile deep link URL
+    /// - Parameter url: The deep link URL (e.g., https://qabeelah.com/channel/4510)
+    /// - Returns: User ID if found, nil otherwise
+    func parseProfileUserID(from url: URL) -> Int? {
+        // Expected format: https://qabeelah.com/channel/{userID}
+        let pathComponents = url.pathComponents
+        
+        // Check if path matches /channel/{userID}
+        if pathComponents.count >= 2 && pathComponents[1] == "channel" {
+            if pathComponents.count >= 3 {
+                return Int(pathComponents[2])
+            }
+        }
+        
+        return nil
+    }
+    
     // MARK: - Handle Deep Link
+    
+    /// Main method to handle any deep link URL
+    /// - Parameter url: The deep link URL
+    func handleDeepLink(url: URL) {
+        print("🔗 Handling deep link: \(url.absoluteString)")
+        
+        // Check if it's a video link
+        if let videoKey = parseVideoKey(from: url) {
+            handleVideoDeepLink(videoKey: videoKey)
+            return
+        }
+        
+        // Check if it's a profile link
+        if let userID = parseProfileUserID(from: url) {
+            handleProfileDeepLink(userID: userID)
+            return
+        }
+        
+        print("⚠️ Unknown deep link format: \(url.absoluteString)")
+    }
     
     /// Handles deep link by fetching video and navigating to player
     /// - Parameter videoKey: The video key from the URL
@@ -230,6 +269,90 @@ class DeepLinkHandler {
         }
         
         return root
+    }
+    
+    // MARK: - Handle Profile Deep Link
+    
+    /// Handles profile deep link by navigating to ProfileViewController
+    /// - Parameter userID: The user ID from the URL
+    func handleProfileDeepLink(userID: Int) {
+        print("🔗 Handling deep link for profile user ID: \(userID)")
+        
+        // Check if user is logged in
+        guard UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) else {
+            print("⚠️ User not logged in. Cannot handle profile deep link.")
+            // Optionally, save the deep link to handle after login
+            UserDefaults.standard.set(userID, forKey: "pendingDeepLinkProfileUserID")
+            return
+        }
+        
+        // Get the root view controller
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = windowScene.windows.first,
+              let rootViewController = window.rootViewController else {
+            print("⚠️ Could not get root view controller")
+            return
+        }
+        
+        // Find the topmost view controller
+        let topViewController = getTopViewController(from: rootViewController)
+        
+        // Navigate to profile
+        navigateToProfile(userID: userID, from: topViewController)
+    }
+    
+    // MARK: - Navigate to Profile
+    
+    /// Navigates to ProfileViewController with the specified user ID
+    /// - Parameters:
+    ///   - userID: The user ID to display
+    ///   - from: The presenting view controller
+    private func navigateToProfile(userID: Int, from presentingVC: UIViewController) {
+        // Get the storyboard - try MainTabBar first, then Main
+        var storyboard: UIStoryboard?
+        
+        if let tabBarVC = presentingVC.tabBarController {
+            storyboard = tabBarVC.storyboard
+        } else if let navVC = presentingVC.navigationController {
+            storyboard = navVC.storyboard
+        } else {
+            // Try MainTabBar storyboard first (most common)
+            storyboard = UIStoryboard(name: "MainTabBar", bundle: nil)
+            if storyboard == nil {
+                // Fallback to Main storyboard
+                storyboard = UIStoryboard(name: "Main", bundle: nil)
+            }
+        }
+        
+        guard let storyboard = storyboard else {
+            print("⚠️ No storyboard found")
+            return
+        }
+        
+        if let profileVC = storyboard.instantiateViewController(withIdentifier: "ProfileViewController") as? ProfileViewController {
+            profileVC.isOtherProfile = true
+            profileVC.otherUserID = userID
+            
+            // Get navigation controller
+            if let navController = presentingVC.navigationController {
+                navController.pushViewController(profileVC, animated: true)
+            } else if let tabBarController = presentingVC.tabBarController {
+                // If we have a tab bar controller, get its navigation controller
+                if let selectedNav = tabBarController.selectedViewController as? UINavigationController {
+                    selectedNav.pushViewController(profileVC, animated: true)
+                } else {
+                    // Create a new navigation controller if needed
+                    let navController = UINavigationController(rootViewController: profileVC)
+                    tabBarController.present(navController, animated: true)
+                }
+            } else {
+                // If no navigation controller, present modally
+                let navController = UINavigationController(rootViewController: profileVC)
+                presentingVC.present(navController, animated: true)
+            }
+        } else {
+            print("⚠️ Could not instantiate ProfileViewController")
+        }
     }
     
     /// Shows error alert

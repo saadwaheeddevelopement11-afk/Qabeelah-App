@@ -33,6 +33,7 @@ class ProfileViewController: QabeelaBaseViewController {
     @IBOutlet weak var noVideosLbl: UILabel!
     @IBOutlet weak var editProfileBtn: UIButton!
     @IBOutlet weak var followProfileBtn: UIButton!
+    @IBOutlet weak var shareProfileBtn: UIButton!
     @IBOutlet weak var backButton: UIButton!
     @IBOutlet weak var sideMenuButton: UIButton!
     @IBOutlet weak var threeDotsButton: UIButton!
@@ -655,6 +656,38 @@ class ProfileViewController: QabeelaBaseViewController {
                 }
             }
         }
+    }
+    
+    @IBAction func shareProfileBtn(_ sender: UIButton) {
+        // Get the user ID - use otherUserID if viewing another user's profile, otherwise use current user's ID
+        let userID: Int
+        if isOtherProfile {
+            userID = otherUserID
+        } else {
+            // Get from userProfile if available, otherwise from UserDefaults
+            userID = userProfile.first?.id ?? UserDefaults.standard.integer(forKey: Constants().kUserID)
+        }
+        
+        // Create the profile share link
+        let profileLink = "https://qabeelah.com/channel/\(userID)"
+        
+        // Create activity items for sharing
+        let activityItems: [Any] = [profileLink]
+        
+        // Create UIActivityViewController
+        let activityViewController = UIActivityViewController(
+            activityItems: activityItems,
+            applicationActivities: nil
+        )
+        
+        // For iPad support
+        if let popoverController = activityViewController.popoverPresentationController {
+            popoverController.sourceView = sender
+            popoverController.sourceRect = sender.bounds
+        }
+        
+        // Present the share sheet
+        present(activityViewController, animated: true, completion: nil)
     }
     
     @IBAction func threeDotsButton(_ sender: UIButton) {

@@ -5033,6 +5033,9 @@
                                                                         <integer key="value" value="8"/>
                                                                     </userDefinedRuntimeAttribute>
                                                                 </userDefinedRuntimeAttributes>
+                                                                <connections>
+                                                                    <action selector="shareProfileBtn:" destination="HgF-Fv-ijf" eventType="touchUpInside" id="APZ-20-rDd"/>
+                                                                </connections>
                                                             </button>
                                                         </subviews>
                                                     </stackView>
@@ -5145,6 +5148,7 @@
                         <outlet property="profileContyellowView" destination="zpr-Xt-fby" id="H8P-kG-QIf"/>
                         <outlet property="profileImg" destination="6Iw-uL-RCm" id="jAv-4C-AM2"/>
                         <outlet property="segmentedControl" destination="CTW-pe-n9Y" id="BRP-dF-tSx"/>
+                        <outlet property="shareProfileBtn" destination="DtE-E3-XVA" id="w27-7e-55q"/>
                         <outlet property="sideMenuButton" destination="tje-Io-wfG" id="4S6-bK-1r8"/>
                         <outlet property="threeDotsButton" destination="f8Y-wi-XJX" id="xhj-W8-vuw"/>
                         <outlet property="userNameContView" destination="xBS-FX-wtP" id="6e2-GU-roh"/>

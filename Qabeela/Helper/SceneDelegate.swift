@@ -58,14 +58,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return
         }
         
-        // Parse video key from URL
-        if let videoKey = DeepLinkHandler.shared.parseVideoKey(from: url) {
-            // Delay handling to ensure scene is fully loaded
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                DeepLinkHandler.shared.handleVideoDeepLink(videoKey: videoKey)
-            }
-        } else {
-            print("⚠️ Could not parse video key from URL: \(url.absoluteString)")
+        // Delay handling to ensure scene is fully loaded
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            DeepLinkHandler.shared.handleDeepLink(url: url)
         }
     }
 
