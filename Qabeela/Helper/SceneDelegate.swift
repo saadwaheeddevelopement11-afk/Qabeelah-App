@@ -18,16 +18,24 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
         guard let _ = (scene as? UIWindowScene) else { return }
         
-        // Handle deep link if app was opened via URL
+        // Handle deep link if app was opened via URL (custom URL scheme)
         if let urlContext = connectionOptions.urlContexts.first {
-            handleDeepLink(url: urlContext.url)
+            print("🔗 App opened via URL scheme: \(urlContext.url.absoluteString)")
+            // Use longer delay when app is launching
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                self.handleDeepLink(url: urlContext.url)
+            }
         }
         
-        // Handle Universal Links
+        // Handle Universal Links (when app is launched from a link)
         if let userActivity = connectionOptions.userActivities.first,
            userActivity.activityType == NSUserActivityTypeBrowsingWeb,
            let url = userActivity.webpageURL {
-            handleDeepLink(url: url)
+            print("🔗 App opened via Universal Link: \(url.absoluteString)")
+            // Use longer delay when app is launching to ensure UI is ready
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                self.handleDeepLink(url: url)
+            }
         }
     }
     
@@ -43,23 +51,37 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
               let url = userActivity.webpageURL else {
+            print("⚠️ Invalid user activity or missing URL")
             return
         }
+        
+        print("🔗 Universal link received in SceneDelegate: \(url.absoluteString)")
+        
+        // Check if URL is from qabeelah.com (with or without www)
+        let host = url.host?.lowercased() ?? ""
+        guard host == "qabeelah.com" || host == "www.qabeelah.com" else {
+            print("⚠️ URL host not recognized: \(host)")
+            return
+        }
+        
+        // Handle the deep link immediately (iOS expects quick handling)
         handleDeepLink(url: url)
     }
     
     /// Handles deep link URL
     private func handleDeepLink(url: URL) {
-        print("🔗 Deep link received in SceneDelegate: \(url.absoluteString)")
+        print("🔗 Handling deep link in SceneDelegate: \(url.absoluteString)")
         
-        // Check if URL is from qabeelah.com
-        guard url.host == "qabeelah.com" || url.host == "www.qabeelah.com" else {
-            print("⚠️ URL host not recognized: \(url.host ?? "nil")")
+        // Check if URL is from qabeelah.com (with or without www)
+        let host = url.host?.lowercased() ?? ""
+        guard host == "qabeelah.com" || host == "www.qabeelah.com" else {
+            print("⚠️ URL host not recognized: \(host)")
             return
         }
         
-        // Delay handling to ensure scene is fully loaded
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        // Handle the deep link - use minimal delay when app is already running
+        // For app launch, we use longer delay in willConnectTo
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             DeepLinkHandler.shared.handleDeepLink(url: url)
         }
     }

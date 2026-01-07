@@ -101,40 +101,87 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         guard let bundleId = Bundle.main.bundleIdentifier,
               let url = URL(string: "https://itunes.apple.com/lookup?bundleId=\(bundleId)") else { return }
         
-        URLSession.shared.dataTask(with: url) { data, _, error in
-            guard let data = data, error == nil else { return }
-            if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let results = json["results"] as? [[String: Any]],
-               let appStoreVersion = results.first?["version"] as? String,
-               let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
-                
-                if appStoreVersion.compare(currentVersion, options: .numeric) == .orderedDescending {
-                    DispatchQueue.main.async {
-                        self.promptToUpdate()
+        URLSession.shared.dataTask(with: url) { data, response, error in
+            // Better error handling
+            guard let data = data,
+                  error == nil,
+                  let httpResponse = response as? HTTPURLResponse,
+                  httpResponse.statusCode == 200 else {
+                print("Failed to check version: \(error?.localizedDescription ?? "Unknown error")")
+                return
+            }
+            
+            do {
+                if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   let results = json["results"] as? [[String: Any]],
+                   let firstResult = results.first,
+                   let appStoreVersion = firstResult["version"] as? String,
+                   let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
+                   
+                   // Get App Store ID from the response
+                   let appStoreId = firstResult["trackId"] as? Int {
+                    
+                    print("Current: \(currentVersion), App Store: \(appStoreVersion)")
+                    
+                    if appStoreVersion.compare(currentVersion, options: .numeric) == .orderedDescending {
+                        DispatchQueue.main.async {
+                            // Pass both version and App Store ID
+                            self.promptToUpdate(appStoreVersion: appStoreVersion,
+                                              appStoreId: String(appStoreId))
+                        }
                     }
+                } else {
+                    print("App not found on App Store or missing data")
                 }
+            } catch {
+                print("JSON parsing error: \(error)")
             }
         }.resume()
     }
-    
-    func promptToUpdate() {
-        let alert = UIAlertController(title: "Update Available",
-                                      message: "A newer version of this app is available. Please update to continue.",
-                                      preferredStyle: .alert)
+
+    func promptToUpdate(appStoreVersion: String, appStoreId: String) {
+        let alert = UIAlertController(
+            title: "Update Available",
+            message: "Version \(appStoreVersion) is now available. Please update to get the latest features and improvements.",
+            preferredStyle: .alert
+        )
         
-        alert.addAction(UIAlertAction(title: "Update", style: .default, handler: { _ in
-            if let url = URL(string: "https://apps.apple.com/app/idYOUR_APP_ID") {
-                UIApplication.shared.open(url)
+        alert.addAction(UIAlertAction(title: "Update Now", style: .default, handler: { _ in
+            // CORRECTED: Using the actual App Store ID from API response
+            if let url = URL(string: "https://apps.apple.com/app/id\(appStoreId)") {
+                UIApplication.shared.open(url, options: [:]) { success in
+                    if !success {
+                        print("Failed to open App Store")
+                    }
+                }
             }
         }))
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         
-        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-           let rootVC = windowScene.windows.first?.rootViewController {
-            rootVC.present(alert, animated: true)
+        // Better to have "Later" instead of "Cancel" for better UX
+        alert.addAction(UIAlertAction(title: "Later", style: .cancel, handler: { _ in
+            // You can track when user dismissed to show again after some time
+            UserDefaults.standard.set(Date(), forKey: "lastUpdatePrompt")
+        }))
+        
+        // For critical updates, consider forcing update (remove cancel option)
+        // alert.addAction(UIAlertAction(title: "Exit App", style: .destructive, handler: { _ in
+        //     exit(0)
+        // }))
+        
+        // Safer way to get root view controller
+        DispatchQueue.main.async {
+            if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+               let rootVC = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController {
+                
+                // Check if another alert is already showing
+                if rootVC.presentedViewController is UIAlertController {
+                    return
+                }
+                
+                rootVC.present(alert, animated: true)
+            }
         }
     }
-    
     
     private func configureRealmMigration() {
         let config = Realm.Configuration(
@@ -241,16 +288,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     /// Handles deep link URL
     private func handleDeepLink(url: URL) -> Bool {
-        print("🔗 Deep link received: \(url.absoluteString)")
+        print("🔗 Deep link received in AppDelegate: \(url.absoluteString)")
         
-        // Check if URL is from qabeelah.com
-        guard url.host == "qabeelah.com" || url.host == "www.qabeelah.com" else {
-            print("⚠️ URL host not recognized: \(url.host ?? "nil")")
+        // Check if URL is from qabeelah.com (with or without www)
+        let host = url.host?.lowercased() ?? ""
+        guard host == "qabeelah.com" || host == "www.qabeelah.com" else {
+            print("⚠️ URL host not recognized: \(host)")
             return false
         }
         
-        // Delay handling to ensure app is fully loaded
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        // Handle the deep link immediately (iOS expects quick handling)
+        // Use a shorter delay to ensure app is ready
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             DeepLinkHandler.shared.handleDeepLink(url: url)
         }
         return true
@@ -305,23 +354,187 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // Function to handle navigation based on notification data
     func handleNotificationTap(userInfo: [AnyHashable: Any]) {
         print("User Info for tapped notification \(userInfo)")
-        guard let type = userInfo["type"] as? String else { return }
-        let videoID = userInfo["video_id"] as? String
-        let userID = userInfo["user_id"] as? String
         
-        DispatchQueue.main.async {
+        // Get video_id from userInfo - it could be String or Int
+        var videoID: Int?
+        if let videoIdString = userInfo["video_id"] as? String, !videoIdString.isEmpty {
+            videoID = Int(videoIdString)
+        } else if let videoIdInt = userInfo["video_id"] as? Int {
+            videoID = videoIdInt
+        }
+        
+        // Get type if available (optional)
+        let type = userInfo["type"] as? String
+        
+        // If we have a video_id, treat it as a video-related notification and navigate
+        if let videoId = videoID {
+            // Check if type exists and is video-related, or if type doesn't exist but video_id does
+            if type == nil || type == "like" || type == "comment" || type == "liked_ur_video" || type == "commented_ur_video" || type == "replied_2ur_comment" {
+                getVideoAndNavigate(videoId: videoId)
+            } else {
+                print("Notification type '\(type ?? "nil")' is not a video-related type, but video_id exists. Navigating anyway.")
+                getVideoAndNavigate(videoId: videoId)
+            }
+        } else if let type = type, (type == "follow" || type == "unfollow" || type == "subscribed_u" || type == "unsubscribed_u") {
+            // Handle profile navigation if needed (only if type is explicitly follow/unfollow and no video_id)
+            let userID = userInfo["user_id"] as? Int ?? (userInfo["user_id"] as? String).flatMap { Int($0) }
+            // Profile navigation can be implemented here if needed
+            print("Follow/unfollow notification - user_id: \(userID?.description ?? "nil")")
+        } else {
+            print("No video_id found in notification and type is not handled: \(type ?? "nil")")
+        }
+    }
+    
+    // Helper function to get video details and navigate to appropriate player
+    private func getVideoAndNavigate(videoId: Int) {
+        let apiUrl = Constants().kBaseURL + "/videos?video_id=\(videoId)"
+        
+        getApiResponseWithString(api: apiUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent(), showloading: false) { [weak self] response in
+            guard let self = self else { return }
             
-            //            if let rootVC = self.window?.rootViewController as? UINavigationController {
-            //                if type == "like" || type == "comment" {
-            //                    let reelsVC = ReelsPlayerViewController()
-            //                    reelsVC.selectedVideoID = videoID // Pass the video ID
-            //                    rootVC.pushViewController(reelsVC, animated: true)
-            //                } else if type == "follow" || type == "unfollow" {
-            //                    let profileVC = UserProfileViewController()
-            //                    profileVC.userID = userID // Pass the user ID
-            //                    rootVC.pushViewController(profileVC, animated: true)
-            //                }
-            //            }
+            // Parse the video data
+            let videos = self.parseJSON(data: response)
+            
+            DispatchQueue.main.async {
+                guard let video = videos.first else {
+                    print("No video found for video_id: \(videoId)")
+                    return
+                }
+                
+                // Check if it's a reel (isShort == 1) or regular video
+                if video.isShort == 1 {
+                    // Navigate to SelectedReelsPlayerViewController for reels
+                    self.navigateToReelsPlayer(videoId: videoId, video: video, response: response)
+                } else {
+                    // Navigate to VideoPlayerViewController for regular videos
+                    self.navigateToVideoPlayer(video: video)
+                }
+            }
+        }
+    }
+    
+    // Navigate to SelectedReelsPlayerViewController
+    private func navigateToReelsPlayer(videoId: Int, video: Video, response: Data) {
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = windowScene.windows.first,
+              let rootVC = window.rootViewController else {
+            print("Could not get root view controller")
+            return
+        }
+        
+        // Get the navigation controller - could be direct or from tab bar
+        var navController: UINavigationController?
+        
+        if let nav = rootVC as? UINavigationController {
+            navController = nav
+        } else if let tabBar = rootVC as? UITabBarController,
+                  let selectedNav = tabBar.selectedViewController as? UINavigationController {
+            navController = selectedNav
+        } else if let nav = rootVC.presentedViewController as? UINavigationController {
+            navController = nav
+        }
+        
+        guard let nav = navController else {
+            print("Could not find navigation controller")
+            return
+        }
+        
+        // Parse reels from response
+        let reels = parseReels(data: response) ?? []
+        
+        // Get storyboard
+        let storyboard = UIStoryboard(name: "MainTabBar", bundle: nil)
+        if let reelsVC = storyboard.instantiateViewController(withIdentifier: "SelectedReelsPlayerViewController") as? SelectedReelsPlayerViewController {
+            reelsVC.reels = reels
+            reelsVC.playReelID = videoId
+            reelsVC.currentPlayingIndex = IndexPath(item: 0, section: 0)
+            reelsVC.currentPage = 1
+            
+            // Create paginated reels if we have reels from the response
+            if !reels.isEmpty {
+                let paginatedReels = PaginatedReels(
+                    currentPageNo: 1,
+                    perPageRecord: 10,
+                    totalRecord: reels.count,
+                    totalPages: 1,
+                    data: reels
+                )
+                reelsVC.paginatedReels = paginatedReels
+                reelsVC.areReelsLoaded = true
+            } else {
+                // If no reels in response, the view controller will load them from API
+                // and use playReelID to scroll to the correct one
+                reelsVC.areReelsLoaded = false
+            }
+            
+            nav.pushViewController(reelsVC, animated: true)
+        }
+    }
+    
+    // Navigate to VideoPlayerViewController
+    private func navigateToVideoPlayer(video: Video) {
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = windowScene.windows.first,
+              let rootVC = window.rootViewController else {
+            print("Could not get root view controller")
+            return
+        }
+        
+        // Get the navigation controller - could be direct or from tab bar
+        var navController: UINavigationController?
+        
+        if let nav = rootVC as? UINavigationController {
+            navController = nav
+        } else if let tabBar = rootVC as? UITabBarController,
+                  let selectedNav = tabBar.selectedViewController as? UINavigationController {
+            navController = selectedNav
+        } else if let nav = rootVC.presentedViewController as? UINavigationController {
+            navController = nav
+        }
+        
+        guard let nav = navController else {
+            print("Could not find navigation controller")
+            return
+        }
+        
+        // Get storyboard
+        let storyboard = UIStoryboard(name: "MainTabBar", bundle: nil)
+        if let videoPlayerVC = storyboard.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
+            videoPlayerVC.selectedVideo = video
+            videoPlayerVC.currentVideoID = video.videoID
+            
+            // Stop PiP if active
+            if let storedVC = storedPlayerVC,
+               let pipController = storedVC.pipController,
+               pipController.isPictureInPictureActive {
+                pipController.stopPictureInPicture()
+            }
+            
+            nav.pushViewController(videoPlayerVC, animated: true)
+        }
+    }
+    
+    // Helper function to parse JSON video data
+    private func parseJSON(data: Data) -> [Video] {
+        let decoder = JSONDecoder()
+        do {
+            let videos = try decoder.decode([Video].self, from: data)
+            return videos
+        } catch {
+            print("Error parsing video JSON: \(error)")
+            return []
+        }
+    }
+    
+    // Helper function to parse reels data
+    private func parseReels(data: Data) -> [Reel]? {
+        let decoder = JSONDecoder()
+        do {
+            let reels = try decoder.decode([Reel].self, from: data)
+            return reels
+        } catch {
+            print("Error parsing reels JSON: \(error)")
+            return nil
         }
     }
     
@@ -554,8 +767,10 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
                                 didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         print("didReceive response: UNNotificationResponse: \(response)")
+        // Extract userInfo from the notification response
+        let userInfo = response.notification.request.content.userInfo
         // Handle user's response to the notification
-//        handleNotificationTap(userInfo: response)
+        handleNotificationTap(userInfo: userInfo)
         completionHandler()
     }
 }

@@ -78,26 +78,33 @@ class DeepLinkHandler {
     func handleVideoDeepLink(videoKey: String) {
         print("🔗 Handling deep link for video key: \(videoKey)")
         
-        // Check if user is logged in
-        guard UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) else {
-            print("⚠️ User not logged in. Cannot handle deep link.")
-            // Optionally, save the deep link to handle after login
-            UserDefaults.standard.set(videoKey, forKey: "pendingDeepLinkVideoKey")
-            return
+        // Get the root view controller - try multiple ways to ensure we get it
+        var rootViewController: UIViewController?
+        
+        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+           let window = windowScene.windows.first(where: { $0.isKeyWindow }) {
+            rootViewController = window.rootViewController
+        } else if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                  let window = windowScene.windows.first {
+            rootViewController = window.rootViewController
+        } else if let appDelegate = UIApplication.shared.delegate as? AppDelegate,
+                  let window = appDelegate.window {
+            rootViewController = window.rootViewController
         }
         
-        // Get the root view controller
-        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-              let window = windowScene.windows.first,
-              let rootViewController = window.rootViewController else {
-            print("⚠️ Could not get root view controller")
+        guard let rootVC = rootViewController else {
+            print("⚠️ Could not get root view controller. Will retry after delay.")
+            // Retry after a short delay to allow app to fully load
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                self.handleVideoDeepLink(videoKey: videoKey)
+            }
             return
         }
         
         // Find the topmost view controller
-        let topViewController = getTopViewController(from: rootViewController)
+        let topViewController = getTopViewController(from: rootVC)
         
-        // Fetch video by video key
+        // Fetch video by video key (works even if user is not logged in)
         fetchVideoByKey(videoKey: videoKey, presentingViewController: topViewController)
     }
     
@@ -115,15 +122,38 @@ class DeepLinkHandler {
         
         Loader.shared.showLoader(on: presentingVC.view)
         
-        // Try fetching by video_key parameter
-        let apiUrl = Constants().kBaseURL + "/video_by_key?video_key=\(videoKey)"
+        // URL encode the video key to handle special characters
+        guard let encodedVideoKey = videoKey.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else {
+            print("⚠️ Failed to encode video key: \(videoKey)")
+            DispatchQueue.main.async {
+                Loader.shared.hideLoader()
+                self.showErrorAlert(on: presentingVC, message: "Invalid video link.")
+            }
+            return
+        }
         
-        // Get headers
+        // Try fetching by video_key parameter
+        let apiUrl = Constants().kBaseURL + "/video_by_key?video_key=\(encodedVideoKey)"
+        print("🔗 Fetching video from: \(apiUrl)")
+        
+        guard let url = URL(string: apiUrl) else {
+            print("⚠️ Invalid API URL: \(apiUrl)")
+            DispatchQueue.main.async {
+                Loader.shared.hideLoader()
+                self.showErrorAlert(on: presentingVC, message: "Invalid video link.")
+            }
+            return
+        }
+        
+        // Get headers (works even if user is not logged in - token will be empty)
         let token = UserDefaults.standard.value(forKey: Constants().kAccessToken) as? String ?? ""
-        var request = URLRequest(url: URL(string: apiUrl)!)
+        var request = URLRequest(url: url)
         request.httpMethod = "GET"
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if !token.isEmpty {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         
         URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
             DispatchQueue.main.async {

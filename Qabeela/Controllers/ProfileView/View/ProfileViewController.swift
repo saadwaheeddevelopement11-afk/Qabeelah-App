@@ -393,7 +393,7 @@ class ProfileViewController: QabeelaBaseViewController {
             if isShort == 1 {
                 uploadedReelsByUser = try decoder.decode([Reel].self, from: data)
                 if uploadedReelsByUser.count == 0 {
-                    noVideosLbl.text = "No reels yet"
+                    noVideosLbl.text = "No moods yet"
                     noVideosLbl.isHidden = false
                 } else {
                     noVideosLbl.isHidden = true
@@ -437,7 +437,7 @@ class ProfileViewController: QabeelaBaseViewController {
                 print("User's reels have been loaded")
             }
             if uploadedReelsByUser.count == 0 {
-                noVideosLbl.text = "No reels yet"
+                noVideosLbl.text = "No moods yet"
 //                noVideosLbl.isHidden = false
             } else {
                 noVideosLbl.isHidden = true

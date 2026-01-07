@@ -141,7 +141,7 @@ class ReelsPlayerViewController: QabeelaBaseViewController {
         if !UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
             // Load the MainTabbar storyboard
             let storyboard = UIStoryboard(name: "Main", bundle: nil)
-
+            
             // Check if the initial view controller can be instantiated
             if let viewController = storyboard.instantiateViewController(withIdentifier: "LoginSignUpViewController") as? LoginSignUpViewController {
                 // Set the root view controller and make the window key and visible
@@ -160,7 +160,7 @@ class ReelsPlayerViewController: QabeelaBaseViewController {
             self.present(vc, animated: true)
         }
     }
-
+    
     /// Updates the follow label text
     private func updateFollowButton(index: Int, labelText: String) {
         
@@ -283,6 +283,7 @@ extension ReelsPlayerViewController {
     }
     
     func sendLikeStatusToServer(reelID: Int, isLiked: Bool, at index: Int, likedBtnTaped: Bool) {
+        
         let params = [
             "user_id": UserDefaults.standard.integer(forKey: Constants().kUserID),
             "video_id": reelID,
@@ -295,7 +296,7 @@ extension ReelsPlayerViewController {
             do {
                 if let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
                    let status = json["status"] as? Bool,
-//                   let message = json["message"] as? String,
+                   //let message = json["message"] as? String,
                    let isLike = json["islike"] as? Int,
                    let dislike = json["dislike"] as? Int,
                    let likesCount = json["like_count"] as? Int,
@@ -550,7 +551,7 @@ extension ReelsPlayerViewController: CommentsVCDelegate {
         if let index = self.reels.firstIndex(where: { $0.videoID == videoID }) {
             self.reels[index].commentsCount = commentCount
             if let cell = self.collectionView.cellForItem(at: IndexPath(row: index, section: 0)) as? ReelsPlayerCollectionViewCell {
-                cell.commentsCountLbl.text = self.formatNumbers(commentCount) 
+                cell.commentsCountLbl.text = self.formatNumbers(commentCount)
             }
         }
     }
