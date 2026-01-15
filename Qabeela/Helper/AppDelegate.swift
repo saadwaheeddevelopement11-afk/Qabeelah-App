@@ -596,9 +596,22 @@ extension AppDelegate: MessagingDelegate {
         )
         // TODO: If necessary send token to application server.
         guard let token = fcmToken else {return}
-        let urlString = Constants().kBaseURL + "/firebase_token_api?firebase_token=\(token)"
+        
+        // Get device ID (vendor identifier - unique per app installation)
+        let deviceId = UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString
+        let platform = "ios"
+        
+        // URL encode the parameters
+        guard let encodedToken = token.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+              let encodedDeviceId = deviceId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+              let encodedPlatform = platform.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else {
+            print("⚠️ Failed to encode parameters for Firebase token API")
+            return
+        }
+        
+        let urlString = Constants().kBaseURL + "/firebase_token_api?firebase_token=\(encodedToken)&device_id=\(encodedDeviceId)&platform=\(encodedPlatform)"
         getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent(), showloading: false) { response in
-            print(response as Any)
+            print("Firebase token API response: \(response)")
         }
         // Note: This callback is fired at each app startup and whenever a new token is generated.
     }
