@@ -71,6 +71,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             
             application.registerForRemoteNotifications()
         }
+        
         // Enable IQKeyboardManager
         IQKeyboardManager.shared.isEnabled = true
         
@@ -98,6 +99,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
     
     func checkAppVersion() {
+        
         guard let bundleId = Bundle.main.bundleIdentifier,
               let url = URL(string: "https://itunes.apple.com/lookup?bundleId=\(bundleId)") else { return }
         
@@ -185,7 +187,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     private func configureRealmMigration() {
         let config = Realm.Configuration(
-            schemaVersion: 5, // Increment to handle MediaRecord persistentFilePath and expirationDate
+            schemaVersion: 6, // Increment to handle MediaRecord fileSizeBytes
             migrationBlock: { migration, oldSchemaVersion in
                 // Migration for NotificationRecord (version 4)
                 if oldSchemaVersion < 4 {
@@ -206,6 +208,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                         } else {
                             newObject?["expirationDate"] = Date().addingTimeInterval(7 * 24 * 60 * 60)
                         }
+                    }
+                }
+
+                // Migration for MediaRecord fileSizeBytes (version 6)
+                if oldSchemaVersion < 6 {
+                    migration.enumerateObjects(ofType: MediaRecord.className()) { _, newObject in
+                        newObject?["fileSizeBytes"] = 0
                     }
                 }
             }

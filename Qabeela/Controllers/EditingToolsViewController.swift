@@ -54,6 +54,14 @@ class EditingToolsViewController: QabeelaBaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        // Set background to clear for transparent popup
+        view.backgroundColor = .clear
+
+        // Dismiss when tapping outside the content view
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleBackgroundTap(_:)))
+        tapGesture.cancelsTouchesInView = false
+        view.addGestureRecognizer(tapGesture)
+
         stickersColv.delegate = self
         stickersColv.dataSource = self
         
@@ -97,6 +105,22 @@ class EditingToolsViewController: QabeelaBaseViewController {
         // Set audio session to play through bottom speaker
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
         try? AVAudioSession.sharedInstance().setActive(true)
+    }
+
+    /// Handles taps on the background to dismiss the tools sheet
+    @objc private func handleBackgroundTap(_ gesture: UITapGestureRecognizer) {
+        let location = gesture.location(in: view)
+
+        // If tap is inside any of the visible content containers, ignore
+        let containers: [UIView] = [addTextCont, addStickerCont, addMusicCont, cropCont]
+        for container in containers where !container.isHidden {
+            if container.frame.contains(location) {
+                return
+            }
+        }
+
+        // Tap was outside content → dismiss the controller
+        dismiss(animated: true, completion: nil)
     }
     
     override func onNetworkReconnect() {

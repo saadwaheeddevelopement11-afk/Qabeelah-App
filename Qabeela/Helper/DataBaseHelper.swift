@@ -63,6 +63,7 @@ class MediaRecord: Object {
     @objc dynamic var title = ""
     @objc dynamic var videoDescription: String = ""
     @objc dynamic var duration: Double = 0.0
+    @objc dynamic var fileSizeBytes: Int64 = 0
     @objc dynamic var UploadId: Int = 0
     @objc dynamic var videoType: Int = 1 // 0 for image, 1 for video
     @objc dynamic var thumbnailData: Data?

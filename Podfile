@@ -4,7 +4,7 @@ platform :ios, '15.6'
 target 'Qabeela' do
   # Comment the next line if you don't want to use dynamic frameworks
   use_frameworks!
-
+  
   # Pods for Qabeela
   pod 'Wormholy', :configurations => ['Debug']
   pod 'IQKeyboardManagerSwift'
@@ -21,7 +21,7 @@ target 'Qabeela' do
   pod "SwiftyCam"
   pod 'SideMenu'
   pod 'RealmSwift'
-
+  
 end
 
 post_install do |installer|

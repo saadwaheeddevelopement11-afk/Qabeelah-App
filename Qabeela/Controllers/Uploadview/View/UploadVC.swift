@@ -80,6 +80,10 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         self.navigationController?.interactivePopGestureRecognizer?.isEnabled = true
         self.navigationController?.interactivePopGestureRecognizer?.delegate = self
         
+        if let mediaURL = mediaURL {
+            let metadata = recalculateVideoMetadata(for: mediaURL)
+            videoDuration = metadata.duration
+        }
         videoDurationLbl.text = formatDurationToTime(videoDuration ?? 0.0)
         
         setupPlaceholder()
@@ -326,6 +330,8 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         vc.isVideosSelected = videoselectedSegment == 1 ? false : true
         vc.selectedCategory = self.selectedCategory
         vc.selectedCommunity = self.selectedCommunity
+        vc.modalPresentationStyle = .overFullScreen
+        vc.modalTransitionStyle = .crossDissolve
         self.present(vc, animated: true)
     }
     
@@ -335,6 +341,8 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         vc.delegate = self
         vc.isVideosSelected = videoselectedSegment == 1 ? false : true
         vc.selectedCommunity = self.selectedCommunity
+        vc.modalPresentationStyle = .overFullScreen
+        vc.modalTransitionStyle = .crossDissolve
         self.present(vc, animated: true)
     }
     
@@ -343,6 +351,8 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         guard let vc = self.storyboard?.instantiateViewController(withIdentifier: "SelectVisibilityVC") as? SelectVisibilityVC else {return}
         vc.delegate = self
         vc.currentSelection = selectedVisibilityLbl.text ?? "Visibility"
+        vc.modalPresentationStyle = .overFullScreen
+        vc.modalTransitionStyle = .crossDissolve
         self.present(vc, animated: true)
     }
     
@@ -419,6 +429,8 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         guard let vc = self.storyboard?.instantiateViewController(withIdentifier: "SelectVisibilityVC") as? SelectVisibilityVC else { return }
         vc.selectionMode = .videoType
         vc.videoTypeDelegate = self
+        vc.modalPresentationStyle = .overFullScreen
+        vc.modalTransitionStyle = .crossDissolve
         vc.currentSelection = videoTypeLbl.text ?? "Moods"
         self.present(vc, animated: true)
     }
@@ -432,7 +444,8 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         let tags = hashtagTextView.text ?? ""
         let category = selectedCategory?.lang_key as? Int ?? 1
         let allowComments = allowCommentsSwicth.isOn
-        let duration = self.videoDuration ?? 0.0
+        let metadata = mediaURL.map { recalculateVideoMetadata(for: $0) }
+        let duration = metadata?.duration ?? self.videoDuration ?? 0.0
         let privacy = selectedVisibilityLbl.text == "Public" || selectedVisibilityLbl.text == "Visibility" ? 0 : 1
         let isShort = videoselectedSegment == 1
         
@@ -451,6 +464,7 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
             item.title = title
             item.videoDescription = description
             item.duration = duration
+            item.fileSizeBytes = metadata?.fileSizeBytes ?? 0
             item.UploadId = 0
             item.videoType = isShort ? 1 : 0
             item.thumbnailData = thumbnailData
@@ -499,6 +513,18 @@ class UploadVC: QabeelaBaseViewController, URLSessionTaskDelegate, URLSessionDat
         } catch let error {
             print("Error initializing Realm: \(error.localizedDescription)")
         }
+    }
+
+    private func recalculateVideoMetadata(for url: URL) -> (duration: Double, fileSizeBytes: Int64) {
+        let asset = AVAsset(url: url)
+        let durationSeconds = CMTimeGetSeconds(asset.duration)
+
+        var fileSizeBytes: Int64 = 0
+        if let fileSize = try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber {
+            fileSizeBytes = fileSize.int64Value
+        }
+
+        return (duration: durationSeconds.isFinite ? durationSeconds : 0.0, fileSizeBytes: fileSizeBytes)
     }
 
     func getPresignUrlForThumbnail(title: String, thumbnailLocation: URL, currentItem: MediaRecord, completion: @escaping (String?) -> Void) {

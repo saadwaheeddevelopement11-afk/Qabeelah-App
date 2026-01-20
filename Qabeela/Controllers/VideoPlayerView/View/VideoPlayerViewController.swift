@@ -123,7 +123,7 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         // Add a buffer progress bar behind the main progress bar
         let bufferBar = UIProgressView(progressViewStyle: .default)
         bufferBar.translatesAutoresizingMaskIntoConstraints = false
-        bufferBar.progressTintColor = UIColor.white.withAlphaComponent(0.9)
+        bufferBar.progressTintColor = UIColor.white.withAlphaComponent(0.6)
         bufferBar.trackTintColor = UIColor.clear
         bufferBar.progress = 0
         if let container = progressBar.superview {

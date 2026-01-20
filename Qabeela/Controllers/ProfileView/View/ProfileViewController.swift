@@ -540,6 +540,8 @@ class ProfileViewController: QabeelaBaseViewController {
             } else {
                 vc.mediaType = .reel
             }
+            vc.modalPresentationStyle = .overFullScreen
+            vc.modalTransitionStyle = .crossDissolve
             self.present(vc, animated: true)
         }
     }
@@ -791,8 +793,8 @@ extension ProfileViewController: SelectOptionDelegate {
                     
                     vc.reels = updatedReels
                     vc.paginatedReels?.data = uploadedReelsByUser
-                    vc.playReelID = uploadedReelsByUser[index].videoID
-                    vc.currentPlayingIndex = IndexPath(index: index)
+                    vc.playReelID = selectedReel.videoID  // Use the selected reel's ID (now first in array)
+                    vc.currentPlayingIndex = IndexPath(item: 0, section: 0)  // Update index since it's now first
                     vc.currentPage = 1
                     self.navigationController?.pushViewController(vc, animated: true)
                 }

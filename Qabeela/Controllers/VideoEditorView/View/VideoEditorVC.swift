@@ -44,7 +44,10 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
     var overlayElements = [OverlayElement]()
     var videoSize: CGSize?
     var videoDuration: Double?
-    var textOverlay: UITextView!
+    
+    // Support multiple text overlays
+    var textOverlays: [UITextView] = []
+    
     var resizeDots: [UIView] = []
     
     var mediaURL: URL?
@@ -53,11 +56,9 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
     var videoSelectedSegment = 1
     var overlayType = OverlayType.text
     
-    // Stores emoji data for export (image and its position)
-    var emojisToAdd: [(image: UIImage, frame: CGRect)] = []
+    // Support multiple emoji/image overlays - store as (view, image) tuples
+    var emojiViews: [(view: UIImageView, image: UIImage)] = []
     
-    // Tracks the currently active emoji overlay
-    var currentEmojiView: UIImageView?
     var selectedAudioURL: URL?
     
     var shouldTrimToOneMinute: Bool = false
@@ -191,26 +192,31 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         parentLayer.frame = CGRect(origin: .zero, size: videoSize)
         parentLayer.addSublayer(videoLayer)
         
-        // 5. Add Text Overlay (if exists)
-        if let textOverlay = textOverlay, let text = textOverlay.text, !text.isEmpty {
-            let overlayLayer = createTextLayer(
-                text: text,
-                overlayView: textOverlay,
-                videoSize: videoSize
-            )
-            parentLayer.addSublayer(overlayLayer)
+        // 5. Add All Text Overlays
+        for textOverlay in textOverlays {
+            if let text = textOverlay.text, !text.isEmpty {
+                let overlayLayer = createTextLayer(
+                    text: text,
+                    overlayView: textOverlay,
+                    videoSize: videoSize
+                )
+                parentLayer.addSublayer(overlayLayer)
+            }
         }
         
-        // 6. Add Emoji Overlay (if exists)
-        if let emojiView = currentEmojiView, let emojiImage = emojiView.image {
+        // 6. Add All Emoji/Image Overlays
+        for (emojiView, emojiImage) in emojiViews {
             let emojiFrame = getEmojiFrame(
                 on: videoPlayerView,
                 emojiView: emojiView
             )
+            // Get the transform from the view to preserve scale/rotation
+            let emojiTransform = emojiView.transform
             let emojiLayer = createEmojiLayer(
                 image: emojiImage,
                 frame: emojiFrame,
-                videoSize: videoSize
+                videoSize: videoSize,
+                transform: emojiTransform
             )
             parentLayer.addSublayer(emojiLayer)
         }
@@ -249,31 +255,106 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
             frameInPreview = overlayView.frame
         }
         
+        // Calculate scale factor BEFORE converting frame (using same logic as convertOverlayFrame)
+        let previewBounds = videoPlayerView.bounds
+        let contentRect: CGRect
+        if let layer = playerLayer {
+            contentRect = layer.videoRect
+        } else {
+            contentRect = previewBounds
+        }
+        
+        // Use the same scale calculation as convertOverlayFrame for consistency
+        // Use scaleX for font size since text is typically horizontal
+        let scaleFactor: CGFloat
+        if contentRect.width > 0 && contentRect.height > 0 {
+            scaleFactor = videoSize.width / contentRect.width
+        } else {
+            scaleFactor = 1.0
+        }
+        
         let convertedFrame = convertOverlayFrame(from: frameInPreview, toVideoSize: videoSize)
         overlayLayer.frame = convertedFrame
         
+        // Get text properties from UITextView if available
+        var textColor = UIColor.white.cgColor
+        var font = UIFont.systemFont(ofSize: 24)
+        var alignment: CATextLayerAlignmentMode = .center
+        
+        if let textView = overlayView as? UITextView {
+            // Ensure text color is white
+            textColor = (textView.textColor?.cgColor ?? UIColor.white.cgColor)
+            // Use white if textColor is nil or if we want to force white
+            if textView.textColor == nil {
+                textColor = UIColor.white.cgColor
+            }
+            
+            font = textView.font ?? UIFont.systemFont(ofSize: 24)
+            
+            // Convert text alignment
+            switch textView.textAlignment {
+            case .left:
+                alignment = .left
+            case .right:
+                alignment = .right
+            case .center:
+                alignment = .center
+            case .justified:
+                alignment = .justified
+            case .natural:
+                alignment = .natural
+            @unknown default:
+                alignment = .center
+            }
+        }
+        
+        // Scale the font size proportionally to match the frame scaling
+        let scaledFontSize = font.pointSize * scaleFactor
+        
         let textLayer = CATextLayer()
         textLayer.string = text
-        textLayer.foregroundColor = UIColor.white.cgColor
-        textLayer.font = UIFont.systemFont(ofSize: 24)
-        textLayer.alignmentMode = .center
+        textLayer.foregroundColor = UIColor.white.cgColor // Force white color
+        textLayer.font = font.fontName as CFTypeRef? ?? "Helvetica" as CFTypeRef
+        textLayer.fontSize = scaledFontSize // Use scaled font size
+        textLayer.alignmentMode = alignment
         textLayer.frame = overlayLayer.bounds
+        textLayer.contentsScale = UIScreen.main.scale // Ensure crisp text rendering
+        textLayer.isWrapped = true // Allow text wrapping
+        
+        // Ensure text fills the layer properly
+        textLayer.allowsFontSubpixelQuantization = true
+        
         overlayLayer.addSublayer(textLayer)
+        
+        print("📝 Text layer created - Original font size: \(font.pointSize), Scaled font size: \(scaledFontSize), Scale factor: \(scaleFactor), Frame: \(convertedFrame)")
         
         return overlayLayer
     }
     
     // Create Emoji Layer
-    private func createEmojiLayer(image: UIImage, frame: CGRect, videoSize: CGSize) -> CALayer {
+    private func createEmojiLayer(image: UIImage, frame: CGRect, videoSize: CGSize, transform: CGAffineTransform = .identity) -> CALayer {
         let emojiLayer = CALayer()
         let convertedFrame = convertEmojiOverlayFrame(
             from: frame,
             toVideoSize: videoSize,
             isPortrait: videoSize.width < videoSize.height
         )
+        
+        // Set frame to the converted frame (which already accounts for scale)
         emojiLayer.frame = convertedFrame
         emojiLayer.contents = image.cgImage
         emojiLayer.contentsGravity = .resizeAspect
+        
+        // Apply transform only for rotation (not scale, as it's already baked into frame)
+        // Extract rotation from transform
+        if transform != .identity {
+            let angle = atan2(transform.b, transform.a)
+            // Only apply transform if there's rotation (not just scale)
+            if abs(angle) > 0.001 {
+                emojiLayer.transform = CATransform3DMakeAffineTransform(CGAffineTransform(rotationAngle: angle))
+            }
+        }
+        
         return emojiLayer
     }
     
@@ -378,7 +459,7 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
     }
     
     @objc func handlePanGesture(_ gesture: UIPanGestureRecognizer) {
-        guard let textOverlay = textOverlay else { return }
+        guard let textOverlay = gesture.view as? UITextView else { return }
         
         let translation = gesture.translation(in: view)
         textOverlay.center = CGPoint(x: textOverlay.center.x + translation.x, y: textOverlay.center.y + translation.y)
@@ -386,9 +467,14 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         
         // Save the new position for the specific element when the drag ends
         if gesture.state == .ended {
-            guard overlayElements.count != 0 else {return}
-            overlayElements[0].position = textOverlay.frame.origin
-            print("Updated position for element '\(textOverlay.text ?? "")' is \(textOverlay.frame.origin)")
+            // Find the index of this text overlay in the array
+            if let index = textOverlays.firstIndex(of: textOverlay) {
+                // Update corresponding overlay element if it exists
+                if index < overlayElements.count {
+                    overlayElements[index].position = textOverlay.frame.origin
+                }
+                print("Updated position for element '\(textOverlay.text ?? "")' at index \(index) is \(textOverlay.frame.origin)")
+            }
         }
     }
     
@@ -454,26 +540,31 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         parentLayer.frame = CGRect(origin: .zero, size: videoSize)
         parentLayer.addSublayer(videoLayer)
         
-        // 5. Add Text Overlay (if exists)
-        if let textOverlay = textOverlay, let text = textOverlay.text, !text.isEmpty {
-            let overlayLayer = createTextLayer(
-                text: text,
-                overlayView: textOverlay,
-                videoSize: videoSize
-            )
-            parentLayer.addSublayer(overlayLayer)
+        // 5. Add All Text Overlays
+        for textOverlay in textOverlays {
+            if let text = textOverlay.text, !text.isEmpty {
+                let overlayLayer = createTextLayer(
+                    text: text,
+                    overlayView: textOverlay,
+                    videoSize: videoSize
+                )
+                parentLayer.addSublayer(overlayLayer)
+            }
         }
         
-        // 6. Add Emoji Overlay (if exists)
-        if let emojiView = currentEmojiView, let emojiImage = emojiView.image {
+        // 6. Add All Emoji/Image Overlays
+        for (emojiView, emojiImage) in emojiViews {
             let emojiFrame = getEmojiFrame(
                 on: videoPlayerView,
                 emojiView: emojiView
             )
+            // Get the transform from the view to preserve scale/rotation
+            let emojiTransform = emojiView.transform
             let emojiLayer = createEmojiLayer(
                 image: emojiImage,
                 frame: emojiFrame,
-                videoSize: videoSize
+                videoSize: videoSize,
+                transform: emojiTransform
             )
             parentLayer.addSublayer(emojiLayer)
         }
@@ -544,6 +635,8 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "EditingToolsViewController") as? EditingToolsViewController {
             vc.selectedTool = .addText
             vc.textEditorDelegate = self
+            vc.modalPresentationStyle = .overFullScreen
+            vc.modalTransitionStyle = .crossDissolve
             self.present(vc, animated: true)
         }
     }
@@ -554,6 +647,8 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "EditingToolsViewController") as? EditingToolsViewController {
             vc.selectedTool = .addStickers
             vc.textEditorDelegate = self
+            vc.modalPresentationStyle = .overFullScreen
+            vc.modalTransitionStyle = .crossDissolve
             self.present(vc, animated: true)
         }
     }
@@ -562,6 +657,8 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "EditingToolsViewController") as? EditingToolsViewController {
             vc.selectedTool = .cropVideo
+            vc.modalPresentationStyle = .overFullScreen
+            vc.modalTransitionStyle = .crossDissolve
             self.present(vc, animated: true)
         }
     }
@@ -643,6 +740,8 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "EditingToolsViewController") as? EditingToolsViewController {
             vc.selectedTool = .addMusic
             vc.textEditorDelegate = self
+            vc.modalPresentationStyle = .overFullScreen
+            vc.modalTransitionStyle = .crossDissolve
             self.present(vc, animated: true)
         }
     }

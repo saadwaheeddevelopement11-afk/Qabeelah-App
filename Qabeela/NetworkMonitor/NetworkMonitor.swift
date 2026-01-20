@@ -237,7 +237,7 @@ class NetworkMonitor {
     
     // MARK: - Debug Logging
     
-    #if DEBUG
+#if DEBUG
     private func logNetworkStatus(_ path: NWPath, status: NetworkStatus) {
         print("=== Network Status Update ===")
         print("Connected: \(status.isConnected)")
@@ -251,11 +251,10 @@ class NetworkMonitor {
         print("Available Interfaces: \(path.availableInterfaces.map { $0.name })")
         print("============================")
     }
-    #endif
+#endif
 }
 
 // MARK: - Notification Extension
-
 extension Notification.Name {
     static let networkStatusChanged = Notification.Name("networkStatusChanged")
 }

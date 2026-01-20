@@ -8,7 +8,7 @@
 import Foundation
 
 extension Date {
-
+    
     func timeAgoDisplay(from date: Date) -> String {
         let now = Date()
         let calendar = Calendar.current

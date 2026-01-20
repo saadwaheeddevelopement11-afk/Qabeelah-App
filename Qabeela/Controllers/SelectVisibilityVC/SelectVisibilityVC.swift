@@ -48,6 +48,9 @@ class SelectVisibilityVC: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        // Set background to clear for transparent popup
+        view.backgroundColor = .clear
+        
         // Configure UI based on selection mode
         if selectionMode == .videoType {
             // Update labels for video type selection
