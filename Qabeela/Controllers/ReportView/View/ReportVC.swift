@@ -27,6 +27,9 @@ class ReportVC: QabeelaBaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        // Set background to clear for transparent popup
+        view.backgroundColor = .clear
+        
         self.activityIndicator.isHidden = true
         
         setupTableView()

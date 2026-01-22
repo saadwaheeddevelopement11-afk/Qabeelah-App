@@ -848,6 +848,8 @@ extension ProfileViewController: ProfileOptionsDelegate {
             if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ReportVC") as? ReportVC {
                 vc.userID = self.otherUserID
                 vc.comingFrom = "ProfileVC"
+                vc.modalPresentationStyle = .overFullScreen
+                vc.modalTransitionStyle = .crossDissolve
                 self.present(vc, animated: true)
             }
         } else if option == .blockUser {

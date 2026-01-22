@@ -33,6 +33,9 @@ class SeeMoreViewController: QabeelaBaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        // Set background to clear for transparent popup
+        view.backgroundColor = .clear
+        
         titleLabel.font = UIFont(name: "Roboto-Medium", size: 15)
         descriptionLlabel.font = UIFont(name: "Roboto-Regular", size: 15)
         

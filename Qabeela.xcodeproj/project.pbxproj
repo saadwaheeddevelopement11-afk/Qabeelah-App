@@ -426,11 +426,15 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5259B9002E5C3E1E007CC437 /* SearchViewController */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = SearchViewController;
 			sourceTree = "<group>";
 		};
 		5296049E2E39E89E00BAD155 /* CommunitiesColVCell */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = CommunitiesColVCell;
 			sourceTree = "<group>";
 		};
@@ -1817,13 +1821,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2164,7 +2164,7 @@
 				CODE_SIGN_ENTITLEMENTS = Qabeela/Qabeela.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -2358,7 +2358,7 @@
 				CODE_SIGN_ENTITLEMENTS = Qabeela/QabeelaRelease.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 3S2R4VGG68;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = (

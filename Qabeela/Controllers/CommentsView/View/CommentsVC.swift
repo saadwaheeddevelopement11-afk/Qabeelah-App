@@ -51,6 +51,9 @@ class CommentsVC: QabeelaBaseViewController, UIGestureRecognizerDelegate {
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        // Set background to clear for transparent popup
+        view.backgroundColor = .clear
+        
         mediaContVieW.isHidden = true
         noCommentsLbl.isHidden = true
         commentTextField.delegate = self

@@ -264,6 +264,11 @@
 			<key>isShown</key>
 			<false/>
 		</dict>
+		<key>OneSignal.xcscheme</key>
+		<dict>
+			<key>isShown</key>
+			<false/>
+		</dict>
 		<key>Pods-Qabeela.xcscheme</key>
 		<dict>
 			<key>isShown</key>

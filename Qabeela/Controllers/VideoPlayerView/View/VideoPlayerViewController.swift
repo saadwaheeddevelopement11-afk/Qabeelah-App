@@ -721,6 +721,8 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "SeeMoreViewController") as? SeeMoreViewController {
             vc.video = selectedVideo
             vc.visitProfileDelagate = self
+            vc.modalPresentationStyle = .overFullScreen
+            vc.modalTransitionStyle = .crossDissolve
             self.present(vc, animated: true)
         }
     }
@@ -925,6 +927,8 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "ReportVC") as? ReportVC {
             //self.navigationController?.pushViewController(vc, animated: true)
             vc.videoID = selectedVideo?.videoID ?? 0
+            vc.modalPresentationStyle = .overFullScreen
+            vc.modalTransitionStyle = .crossDissolve
             self.present(vc, animated: true)
         }
     }
@@ -1058,6 +1062,8 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "CommentsVC") as? CommentsVC {
             vc.currentVideoId = selectedVideo?.videoID ?? 0
             vc.commentsDelegate = self
+            vc.modalPresentationStyle = .overFullScreen
+            vc.modalTransitionStyle = .crossDissolve
             self.present(vc, animated: true)
         }
     }

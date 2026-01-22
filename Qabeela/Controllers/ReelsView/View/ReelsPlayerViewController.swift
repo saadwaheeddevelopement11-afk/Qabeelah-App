@@ -157,6 +157,8 @@ class ReelsPlayerViewController: QabeelaBaseViewController {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "CommentsVC") as? CommentsVC {
             vc.currentVideoId = reels[sender.tag].videoID ?? 0
             vc.commentsDelegate = self
+            vc.modalPresentationStyle = .overFullScreen
+            vc.modalTransitionStyle = .crossDissolve
             self.present(vc, animated: true)
         }
     }
@@ -424,6 +426,8 @@ extension ReelsPlayerViewController {
             vc.videoID = reelId
             vc.commentID = 0
             vc.replyId = 0
+            vc.modalPresentationStyle = .overFullScreen
+            vc.modalTransitionStyle = .crossDissolve
             self.present(vc, animated: true)
         }
     }

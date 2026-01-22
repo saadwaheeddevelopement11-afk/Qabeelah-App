@@ -201,6 +201,41 @@ PODS:
     - nanopb/encode (= 3.30910.0)
   - nanopb/decode (3.30910.0)
   - nanopb/encode (3.30910.0)
+  - OneSignal/OneSignal (5.2.16):
+    - OneSignal/OneSignalCore
+    - OneSignal/OneSignalExtension
+    - OneSignal/OneSignalLiveActivities
+    - OneSignal/OneSignalNotifications
+    - OneSignal/OneSignalOSCore
+    - OneSignal/OneSignalOutcomes
+    - OneSignal/OneSignalUser
+  - OneSignal/OneSignalCore (5.2.16)
+  - OneSignal/OneSignalExtension (5.2.16):
+    - OneSignal/OneSignalCore
+    - OneSignal/OneSignalOutcomes
+  - OneSignal/OneSignalInAppMessages (5.2.16):
+    - OneSignal/OneSignalCore
+    - OneSignal/OneSignalNotifications
+    - OneSignal/OneSignalOSCore
+    - OneSignal/OneSignalOutcomes
+    - OneSignal/OneSignalUser
+  - OneSignal/OneSignalLiveActivities (5.2.16):
+    - OneSignal/OneSignalCore
+    - OneSignal/OneSignalOSCore
+    - OneSignal/OneSignalUser
+  - OneSignal/OneSignalNotifications (5.2.16):
+    - OneSignal/OneSignalCore
+    - OneSignal/OneSignalExtension
+    - OneSignal/OneSignalOutcomes
+  - OneSignal/OneSignalOSCore (5.2.16):
+    - OneSignal/OneSignalCore
+  - OneSignal/OneSignalOutcomes (5.2.16):
+    - OneSignal/OneSignalCore
+  - OneSignal/OneSignalUser (5.2.16):
+    - OneSignal/OneSignalCore
+    - OneSignal/OneSignalNotifications
+    - OneSignal/OneSignalOSCore
+    - OneSignal/OneSignalOutcomes
   - PromisesObjC (2.4.0)
   - PromisesSwift (2.4.0):
     - PromisesObjC (= 2.4.0)
@@ -228,6 +263,8 @@ DEPENDENCIES:
   - GoogleSignIn
   - IQKeyboardManagerSwift
   - lottie-ios
+  - OneSignal/OneSignal (< 6.0, >= 5.2.9)
+  - OneSignal/OneSignalInAppMessages (< 6.0, >= 5.2.9)
   - RealmSwift
   - SDWebImage
   - SideMenu
@@ -270,6 +307,7 @@ SPEC REPOS:
     - IQTextView
     - lottie-ios
     - nanopb
+    - OneSignal
     - PromisesObjC
     - PromisesSwift
     - Realm
@@ -315,6 +353,7 @@ SPEC CHECKSUMS:
   IQTextView: ae13b4922f22e6f027f62c557d9f4f236b19d5c7
   lottie-ios: 248b380fa1b97d18e792c37d90da7ab2aa0d6562
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
+  OneSignal: e0ed76b7d0d8c348278c4646ea8a95a3f2ece6d3
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   PromisesSwift: 9d77319bbe72ebf6d872900551f7eeba9bce2851
   Realm: 9572204903ef28caeb3c03bb30c1147f354ee3e7
@@ -327,6 +366,6 @@ SPEC CHECKSUMS:
   SwiftyCam: 6e57914771d972fbe508e759dc9d0150a44a93fd
   Wormholy: ab1c8c2f02f58587a0941deb0088555ffbf039a1
 
-PODFILE CHECKSUM: df36e6f1edb0b0f17512903c1c22d679074a56c8
+PODFILE CHECKSUM: 1219e92df40c46d074d708aceac2fbf82af957c9
 
 COCOAPODS: 1.16.2

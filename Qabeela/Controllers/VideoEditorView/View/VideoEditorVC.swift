@@ -32,7 +32,7 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
     @IBOutlet weak var videoPlayerView: UIView!
     @IBOutlet weak var muteButton: UIButton!
     @IBOutlet weak var muteButtonImg: UIImageView!
-
+    
     var audioMix: AVMutableAudioMix?
     var isMuted: Bool = false {
         didSet {
@@ -636,7 +636,7 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
             vc.selectedTool = .addText
             vc.textEditorDelegate = self
             vc.modalPresentationStyle = .overFullScreen
-            vc.modalTransitionStyle = .crossDissolve
+            vc.modalTransitionStyle = .coverVertical
             self.present(vc, animated: true)
         }
     }
@@ -648,7 +648,7 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
             vc.selectedTool = .addStickers
             vc.textEditorDelegate = self
             vc.modalPresentationStyle = .overFullScreen
-            vc.modalTransitionStyle = .crossDissolve
+            vc.modalTransitionStyle = .coverVertical
             self.present(vc, animated: true)
         }
     }
@@ -658,7 +658,7 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "EditingToolsViewController") as? EditingToolsViewController {
             vc.selectedTool = .cropVideo
             vc.modalPresentationStyle = .overFullScreen
-            vc.modalTransitionStyle = .crossDissolve
+            vc.modalTransitionStyle = .coverVertical
             self.present(vc, animated: true)
         }
     }
@@ -669,17 +669,17 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
         self.player?.pause()
         guard let url = mediaURL else { return }
         
-//        if textOverlay == nil && currentEmojiView == nil && selectedAudioURL == nil {
-//            DispatchQueue.main.async {
-//                // push view controller here
-//                guard let vc = self.storyboard?.instantiateViewController(withIdentifier: "VideoTestPlayVC") as? VideoTestPlayVC else { return }
-//                vc.videoURL = url
-//                vc.videoselectedSegment = self.videoSelectedSegment
-//                vc.videoDuration = self.videoDuration
-//                self.navigationController?.pushViewController(vc, animated: true)
-//            }
-//            return
-//        }
+        //        if textOverlay == nil && currentEmojiView == nil && selectedAudioURL == nil {
+        //            DispatchQueue.main.async {
+        //                // push view controller here
+        //                guard let vc = self.storyboard?.instantiateViewController(withIdentifier: "VideoTestPlayVC") as? VideoTestPlayVC else { return }
+        //                vc.videoURL = url
+        //                vc.videoselectedSegment = self.videoSelectedSegment
+        //                vc.videoDuration = self.videoDuration
+        //                self.navigationController?.pushViewController(vc, animated: true)
+        //            }
+        //            return
+        //        }
         
         Loader.shared.showLoader(on: self.view)
         exportVideoWithOverlays(videoURL: url, audioURL: selectedAudioURL, isMuted: isMuted) { outputURL in
@@ -741,7 +741,7 @@ class VideoEditorVC: QabeelaBaseViewController, UITextViewDelegate {
             vc.selectedTool = .addMusic
             vc.textEditorDelegate = self
             vc.modalPresentationStyle = .overFullScreen
-            vc.modalTransitionStyle = .crossDissolve
+            vc.modalTransitionStyle = .coverVertical
             self.present(vc, animated: true)
         }
     }
@@ -779,9 +779,9 @@ extension VideoEditorVC: TextEditorDelegate {
         guard audioURL != nil else {
             self.showToast(message: "Selected Audio Not Found")
             return}
-//        if let audioURL = Bundle.main.url(forResource: "story", withExtension: "mp3") {
+        //if let audioURL = Bundle.main.url(forResource: "story", withExtension: "mp3") {
         print("MP3 File URL: \(String(describing: audioURL))")
-            self.selectedAudioURL = audioURL
-//        }
+        self.selectedAudioURL = audioURL
+        //}
     }
 }
