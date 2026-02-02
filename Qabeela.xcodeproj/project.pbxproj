@@ -37,6 +37,9 @@
 		5248D6E42EF16D4F00A393EB /* DeleteAccountVerificationVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5248D6E32EF16D4F00A393EB /* DeleteAccountVerificationVC.swift */; };
 		5248D6E62EF16D6300A393EB /* DeleteAccountConfirmationVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5248D6E52EF16D6300A393EB /* DeleteAccountConfirmationVC.swift */; };
 		5248D6E82EF26DB200A393EB /* VideoFileManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5248D6E72EF26DB200A393EB /* VideoFileManager.swift */; };
+		524D1E212F234C180019C770 /* OneSignalNotificationServiceExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 524D1E1A2F234C180019C770 /* OneSignalNotificationServiceExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		524D1F012F2351360019C770 /* OneSignalManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 524D1F002F2351360019C770 /* OneSignalManager.swift */; };
+		524D1F032F2355550019C770 /* NotificationNavigationHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 524D1F022F2355550019C770 /* NotificationNavigationHelper.swift */; };
 		525732732C4A8ACF00EFEF3C /* Comment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525732722C4A8ACF00EFEF3C /* Comment.swift */; };
 		5259B5A82E56FCA6007CC437 /* CommunitiesInfoVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5259B5A72E56FCA6007CC437 /* CommunitiesInfoVC.swift */; };
 		5259EA402D194B9A0066B40A /* UploadProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5259EA3F2D194B930066B40A /* UploadProgressView.swift */; };
@@ -44,6 +47,9 @@
 		525DFDFD2C4FB0B900B40DFD /* CategoriesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFDFC2C4FB0B900B40DFD /* CategoriesModel.swift */; };
 		525DFDFF2C4FB0EE00B40DFD /* Extension+UILabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFDFE2C4FB0ED00B40DFD /* Extension+UILabel.swift */; };
 		525DFE012C4FB12400B40DFD /* DiscoverColvDelegateExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFE002C4FB12400B40DFD /* DiscoverColvDelegateExtension.swift */; };
+		526D0FA72F233D0E00E0151A /* OneSignalExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 526D0FA62F233D0E00E0151A /* OneSignalExtension */; };
+		526D0FA92F233D0E00E0151A /* OneSignalFramework in Frameworks */ = {isa = PBXBuildFile; productRef = 526D0FA82F233D0E00E0151A /* OneSignalFramework */; };
+		526D0FAB2F233D0E00E0151A /* OneSignalInAppMessages in Frameworks */ = {isa = PBXBuildFile; productRef = 526D0FAA2F233D0E00E0151A /* OneSignalInAppMessages */; };
 		527393A82EF28DFE00357C91 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527393A72EF28DFE00357C91 /* SceneDelegate.swift */; };
 		527393AA2EF2CED800357C91 /* ViewTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527393A92EF2CED800357C91 /* ViewTracker.swift */; };
 		527393DF2EF420B100357C91 /* VideoHistoryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527393DE2EF420B100357C91 /* VideoHistoryService.swift */; };
@@ -210,6 +216,30 @@
 		52FA8F6B2C90618800C6B2C1 /* ReelsPlayerCollectionViewDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52FA8F6A2C90618800C6B2C1 /* ReelsPlayerCollectionViewDelegate.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		524D1E1F2F234C180019C770 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 52B365E52C10790100789B05 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 524D1E192F234C180019C770;
+			remoteInfo = OneSignalNotificationServiceExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		524D1E222F234C180019C770 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				524D1E212F234C180019C770 /* OneSignalNotificationServiceExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		1C6DA2DD17CD40FEDA663DB1 /* Pods_Qabeela.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Qabeela.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		52044DDF2C37CC0D006D869C /* QabeelaBaseViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QabeelaBaseViewController.swift; sourceTree = "<group>"; };
@@ -241,6 +271,9 @@
 		5248D6E32EF16D4F00A393EB /* DeleteAccountVerificationVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountVerificationVC.swift; sourceTree = "<group>"; };
 		5248D6E52EF16D6300A393EB /* DeleteAccountConfirmationVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountConfirmationVC.swift; sourceTree = "<group>"; };
 		5248D6E72EF26DB200A393EB /* VideoFileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoFileManager.swift; sourceTree = "<group>"; };
+		524D1E1A2F234C180019C770 /* OneSignalNotificationServiceExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OneSignalNotificationServiceExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		524D1F002F2351360019C770 /* OneSignalManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneSignalManager.swift; sourceTree = "<group>"; };
+		524D1F022F2355550019C770 /* NotificationNavigationHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationNavigationHelper.swift; sourceTree = "<group>"; };
 		525732722C4A8ACF00EFEF3C /* Comment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Comment.swift; sourceTree = "<group>"; };
 		5259B5A72E56FCA6007CC437 /* CommunitiesInfoVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitiesInfoVC.swift; sourceTree = "<group>"; };
 		5259EA3F2D194B930066B40A /* UploadProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadProgressView.swift; sourceTree = "<group>"; };
@@ -423,31 +456,55 @@
 		D662270CE4C3A2E6B396F40B /* Pods-Qabeela.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Qabeela.release.xcconfig"; path = "Target Support Files/Pods-Qabeela/Pods-Qabeela.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		524D1E252F234C180019C770 /* Exceptions for "OneSignalNotificationServiceExtension" folder in "OneSignalNotificationServiceExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 524D1E192F234C180019C770 /* OneSignalNotificationServiceExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		5259B9002E5C3E1E007CC437 /* SearchViewController */ = {
+		524D1E1B2F234C180019C770 /* OneSignalNotificationServiceExtension */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
+				524D1E252F234C180019C770 /* Exceptions for "OneSignalNotificationServiceExtension" folder in "OneSignalNotificationServiceExtension" target */,
 			);
+			path = OneSignalNotificationServiceExtension;
+			sourceTree = "<group>";
+		};
+		5259B9002E5C3E1E007CC437 /* SearchViewController */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
 			path = SearchViewController;
 			sourceTree = "<group>";
 		};
 		5296049E2E39E89E00BAD155 /* CommunitiesColVCell */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-			);
 			path = CommunitiesColVCell;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		524D1E172F234C180019C770 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		52B365EA2C10790100789B05 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				526D0FAB2F233D0E00E0151A /* OneSignalInAppMessages in Frameworks */,
 				522DF2412EC6EF9C00D62EFF /* StoreKit.framework in Frameworks */,
 				528116082EE1AAC800FB0DD9 /* UserNotifications.framework in Frameworks */,
 				2F1680F92C7FC7A37445BCD7 /* Pods_Qabeela.framework in Frameworks */,
+				526D0FA72F233D0E00E0151A /* OneSignalExtension in Frameworks */,
+				526D0FA92F233D0E00E0151A /* OneSignalFramework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1106,6 +1163,7 @@
 			isa = PBXGroup;
 			children = (
 				52B365EF2C10790100789B05 /* Qabeela */,
+				524D1E1B2F234C180019C770 /* OneSignalNotificationServiceExtension */,
 				52B365EE2C10790100789B05 /* Products */,
 				56AF6704A17EEC33E6D96E8F /* Pods */,
 				4A04456ED62BBC479D8DEF30 /* Frameworks */,
@@ -1116,6 +1174,7 @@
 			isa = PBXGroup;
 			children = (
 				52B365ED2C10790100789B05 /* Qabeela.app */,
+				524D1E1A2F234C180019C770 /* OneSignalNotificationServiceExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -1599,6 +1658,7 @@
 		52F23B902C4E87BD0085F2EF /* Helper */ = {
 			isa = PBXGroup;
 			children = (
+				524D1F022F2355550019C770 /* NotificationNavigationHelper.swift */,
 				527393F62EF536C000357C91 /* DeepLinkHandler.swift */,
 				527393DE2EF420B100357C91 /* VideoHistoryService.swift */,
 				527393A92EF2CED800357C91 /* ViewTracker.swift */,
@@ -1610,6 +1670,7 @@
 				521F55D42D265AE2000817EE /* AGVideoPlayerView.swift */,
 				529510F52D3E654800921444 /* DataBaseHelper.swift */,
 				52F23B912C4E87DA0085F2EF /* Constants.swift */,
+				524D1F002F2351360019C770 /* OneSignalManager.swift */,
 				52F23B982C4E8D140085F2EF /* FloatingLabels.swift */,
 				52D9162B2C3EB9FF0089A273 /* DataManager.swift */,
 				52B365F02C10790100789B05 /* AppDelegate.swift */,
@@ -1675,6 +1736,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		524D1E192F234C180019C770 /* OneSignalNotificationServiceExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 524D1E262F234C180019C770 /* Build configuration list for PBXNativeTarget "OneSignalNotificationServiceExtension" */;
+			buildPhases = (
+				524D1E162F234C180019C770 /* Sources */,
+				524D1E172F234C180019C770 /* Frameworks */,
+				524D1E182F234C180019C770 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				524D1E1B2F234C180019C770 /* OneSignalNotificationServiceExtension */,
+			);
+			name = OneSignalNotificationServiceExtension;
+			packageProductDependencies = (
+			);
+			productName = OneSignalNotificationServiceExtension;
+			productReference = 524D1E1A2F234C180019C770 /* OneSignalNotificationServiceExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		52B365EC2C10790100789B05 /* Qabeela */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 52B366012C10790200789B05 /* Build configuration list for PBXNativeTarget "Qabeela" */;
@@ -1685,10 +1768,12 @@
 				52B365EB2C10790100789B05 /* Resources */,
 				526E2F4D2ED731CE00ECBFBD /* ShellScript */,
 				0AF42EB4A212FE4A971F3AF4 /* [CP] Embed Pods Frameworks */,
+				524D1E222F234C180019C770 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				524D1E202F234C180019C770 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				5259B9002E5C3E1E007CC437 /* SearchViewController */,
@@ -1706,9 +1791,12 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1540;
+				LastSwiftUpdateCheck = 2620;
 				LastUpgradeCheck = 1540;
 				TargetAttributes = {
+					524D1E192F234C180019C770 = {
+						CreatedOnToolsVersion = 26.2;
+					};
 					52B365EC2C10790100789B05 = {
 						CreatedOnToolsVersion = 15.4;
 					};
@@ -1722,17 +1810,28 @@
 				Base,
 			);
 			mainGroup = 52B365E42C10790100789B05;
+			packageReferences = (
+				526D0FA52F233D0E00E0151A /* XCRemoteSwiftPackageReference "OneSignal-iOS-SDK" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 52B365EE2C10790100789B05 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				52B365EC2C10790100789B05 /* Qabeela */,
+				524D1E192F234C180019C770 /* OneSignalNotificationServiceExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		524D1E182F234C180019C770 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		52B365EB2C10790100789B05 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1821,9 +1920,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -1878,6 +1981,13 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		524D1E162F234C180019C770 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		52B365E92C10790100789B05 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1944,6 +2054,7 @@
 				523474272C60CD320075AA84 /* ReportVC.swift in Sources */,
 				525DFDFD2C4FB0B900B40DFD /* CategoriesModel.swift in Sources */,
 				527D54E02CE5D2DE00FA4ECE /* EmailVerificationVC.swift in Sources */,
+				524D1F032F2355550019C770 /* NotificationNavigationHelper.swift in Sources */,
 				52821A062D460D2A00B61D34 /* FollowersFollowingViewController.swift in Sources */,
 				52F23B922C4E87DA0085F2EF /* Constants.swift in Sources */,
 				52C47F7B2C366F5100C6E8CD /* UIViewController + Alamofire.swift in Sources */,
@@ -1970,6 +2081,7 @@
 				52A08B2A2D719A6800D95B1A /* VideoPlayerTransitionAnimator.swift in Sources */,
 				5228ECA82D117CF600CADB5E /* CategoriesSelectionTblVCell.swift in Sources */,
 				5248D6E62EF16D6300A393EB /* DeleteAccountConfirmationVC.swift in Sources */,
+				524D1F012F2351360019C770 /* OneSignalManager.swift in Sources */,
 				52044DEF2C3BD507006D869C /* ReelsModel.swift in Sources */,
 				52044DEC2C3A54E6006D869C /* HomeTableViewDelegate.swift in Sources */,
 				52B0647E2CF70E5100C1878E /* VideoPlayerView.swift in Sources */,
@@ -2015,6 +2127,14 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		524D1E202F234C180019C770 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 524D1E192F234C180019C770 /* OneSignalNotificationServiceExtension */;
+			targetProxy = 524D1E1F2F234C180019C770 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin PBXVariantGroup section */
 		52B365F62C10790100789B05 /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
@@ -2035,6 +2155,69 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		524D1E232F234C180019C770 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3S2R4VGG68;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = OneSignalNotificationServiceExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = OneSignalNotificationServiceExtension;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.digiCarriage.qabeela.OneSignalNotificationServiceExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		524D1E242F234C180019C770 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = OneSignalNotificationServiceExtension/OneSignalNotificationServiceExtensionRelease.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3S2R4VGG68;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = OneSignalNotificationServiceExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = OneSignalNotificationServiceExtension;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.digiCarriage.qabeela.OneSignalNotificationServiceExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		52B365FF2C10790200789B05 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -2539,6 +2722,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		524D1E262F234C180019C770 /* Build configuration list for PBXNativeTarget "OneSignalNotificationServiceExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				524D1E232F234C180019C770 /* Debug */,
+				524D1E242F234C180019C770 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		52B365E82C10790100789B05 /* Build configuration list for PBXProject "Qabeela" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -2558,6 +2750,35 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		526D0FA52F233D0E00E0151A /* XCRemoteSwiftPackageReference "OneSignal-iOS-SDK" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/OneSignal/OneSignal-iOS-SDK";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.2.16;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		526D0FA62F233D0E00E0151A /* OneSignalExtension */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526D0FA52F233D0E00E0151A /* XCRemoteSwiftPackageReference "OneSignal-iOS-SDK" */;
+			productName = OneSignalExtension;
+		};
+		526D0FA82F233D0E00E0151A /* OneSignalFramework */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526D0FA52F233D0E00E0151A /* XCRemoteSwiftPackageReference "OneSignal-iOS-SDK" */;
+			productName = OneSignalFramework;
+		};
+		526D0FAA2F233D0E00E0151A /* OneSignalInAppMessages */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526D0FA52F233D0E00E0151A /* XCRemoteSwiftPackageReference "OneSignal-iOS-SDK" */;
+			productName = OneSignalInAppMessages;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 52B365E52C10790100789B05 /* Project object */;
 }

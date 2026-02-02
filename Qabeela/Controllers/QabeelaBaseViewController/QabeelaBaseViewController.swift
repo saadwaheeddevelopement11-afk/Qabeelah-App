@@ -13,6 +13,7 @@ class QabeelaBaseViewController: UIViewController {
     private var networkChangeTimer: Timer?
     private var lastNetworkStatus: Bool?
     private var hasShownInitialConnectionStatus = false
+    private var lastLimitedConnectionToastAt: Date?
     
     // Network alert reference to prevent multiple alerts
     private var noInternetAlert: UIAlertController?
@@ -78,7 +79,7 @@ class QabeelaBaseViewController: UIViewController {
         guard hasShownInitialConnectionStatus else {
             hasShownInitialConnectionStatus = true
             if !isConnected {
-                showAlertForNoInternet()
+                showToast(message: "No Internet Connection")
             }
             return
         }
@@ -118,9 +119,6 @@ class QabeelaBaseViewController: UIViewController {
         
         // Trigger haptic feedback
         triggerHapticFeedback(type: .warning)
-        
-        // Show alert
-        showAlertForNoInternet()
         
         // Call the override-able method
         onNetworkDisconnected()
@@ -165,11 +163,19 @@ class QabeelaBaseViewController: UIViewController {
     /// Called when on cellular data or low data mode
     func onLimitedConnection(status: NetworkMonitor.NetworkStatus) {
         // Subclasses can override to reduce data usage
+        let now = Date()
+        if let lastShown = lastLimitedConnectionToastAt, now.timeIntervalSince(lastShown) < 60 {
+            return
+        }
         if status.isConstrained {
             print("⚠️ Low Data Mode detected - consider reducing quality")
+            showToast(message: "Low Data Mode detected. Uploads may be slow.")
+            lastLimitedConnectionToastAt = now
         }
         if status.isExpensive {
             print("⚠️ Using cellular data - consider limiting downloads")
+            showToast(message: "Using cellular data. Uploads may be slow.")
+            lastLimitedConnectionToastAt = now
         }
     }
     

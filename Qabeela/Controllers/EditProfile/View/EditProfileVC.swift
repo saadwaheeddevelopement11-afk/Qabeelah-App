@@ -641,6 +641,11 @@ class EditProfileVC: QabeelaBaseViewController, UIImagePickerControllerDelegate,
             if response.message == "User profile updated successfully" {
                 self.showToast(message: response.message ?? "")
                 
+                // Update OneSignal user data after profile update
+                if let appDelegate = UIApplication.shared.delegate as? AppDelegate {
+                    appDelegate.setOneSignalUserData()
+                }
+                
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                     if (self.delegate != nil) {
                         self.delegate?.didFinishPresenting()

@@ -97,6 +97,12 @@ extension HomeViewController {
             print("Profile Response: \(response as Any)")
             self.userProfile = self.parseProfileInfo(jsonData: response) ?? []
             self.saveUserProfile(json: self.userProfile)
+            
+            // Update OneSignal user data after profile is saved
+            if let appDelegate = UIApplication.shared.delegate as? AppDelegate {
+                appDelegate.setOneSignalUserData()
+            }
+            
             DispatchQueue.main.async {
                 print("Got the profile info: where username: \(self.userProfile.first?.username ?? ""), email: \(self.userProfile.first?.email ?? "")")
             }

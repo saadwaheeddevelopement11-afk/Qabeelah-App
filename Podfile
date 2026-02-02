@@ -21,9 +21,9 @@ target 'Qabeela' do
   pod "SwiftyCam"
   pod 'SideMenu'
   pod 'RealmSwift'
-  pod 'OneSignal/OneSignal', '>= 5.2.9', '< 6.0'
-  pod 'OneSignal/OneSignalInAppMessages', '>= 5.2.9', '< 6.0'
-  
+#    pod 'OneSignal/OneSignal', '>= 5.2.9', '< 6.0'
+#    pod 'OneSignal/OneSignalInAppMessages', '>= 5.2.9', '< 6.0'
+#  
 end
 
 post_install do |installer|

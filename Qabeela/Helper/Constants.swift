@@ -44,4 +44,9 @@ struct Constants {
     let checkChannel = "/api/check_channel"
     let deleteVideo = "/api/delete_video"
     let joinedByUser = "/api/joined_by_user"
+    // OneSignal App ID
+    let kOneSignalAppID = "866bd7fa-8ed4-4f79-920d-e729495235f3"
+    // Push token API: Firebase token for FCM
+    let kFirebaseTokenApi = "/firebase_token_api"
+    let kFCMToken = "FCMToken"
 }

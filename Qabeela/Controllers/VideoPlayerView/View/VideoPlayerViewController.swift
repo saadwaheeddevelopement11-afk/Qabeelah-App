@@ -220,6 +220,21 @@ class VideoPlayerViewController: QabeelaBaseViewController {
     }
     
     override func viewWillDisappear(_ animated: Bool) {
+        // Save video time for continue watching only when leaving mid-playback (not when video was played to end)
+        playbackTimer?.invalidate()
+        playbackTimer = nil
+        if let videoID = selectedVideo?.videoID,
+           let player = player,
+           let item = player.currentItem,
+           item.status == .readyToPlay {
+            let currentTime = player.currentTime().seconds
+            let duration = item.duration.seconds
+            if currentTime >= 5, duration.isFinite, duration > 0, currentTime < duration - 0.5 {
+                let playedSeconds = Int(currentTime)
+                VideoHistoryService.shared.saveVideoTime(videoId: videoID, playedSeconds: playedSeconds, completion: nil)
+            }
+        }
+        
         super.viewWillDisappear(animated)
         
         self.tabBarController?.tabBar.isHidden = false
@@ -537,7 +552,7 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         
         player?.play()
         
-        addPeriodicTimeObserverWatchDuration()
+        // Video running time is saved only when user leaves mid-playback (see viewWillDisappear), not every second.
         
         // Watch Later Logic
         let videoId = selectedVideo?.videoID ?? 0

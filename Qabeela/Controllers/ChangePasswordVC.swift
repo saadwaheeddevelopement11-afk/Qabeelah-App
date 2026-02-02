@@ -29,6 +29,10 @@ class ChangePasswordVC: UIViewController {
         passwordTextField.delegate = self
         confirmPasswordTextField.delegate = self
         
+        // Show "Done" on keyboard and dismiss on Done tap so Confirm button stays accessible
+        passwordTextField.returnKeyType = .done
+        confirmPasswordTextField.returnKeyType = .done
+        
         // Set the floating labels
         passwordTextField.floatingLabel = passwordLbl
         confirmPasswordTextField.floatingLabel = confirmPasswordLbl
@@ -172,5 +176,11 @@ extension ChangePasswordVC: UITextFieldDelegate {
         if textField.text == "" {
             floatingLabelTextField.animateFloatingLabel(up: false)
         }
+    }
+    
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        // Dismiss keyboard when user taps Done so the Confirm button is visible
+        view.endEditing(true)
+        return true
     }
 }

@@ -407,6 +407,7 @@ struct SearchUser: Codable {
     let email: String?
     let phone: String?
     let avatar: String?
+    let followers: Int?
     
     enum CodingKeys: String, CodingKey {
         case id
@@ -415,6 +416,7 @@ struct SearchUser: Codable {
         case email
         case phone
         case avatar
+        case followers
     }
     
     // Custom decoder to handle phone as String, Int, or null
@@ -425,6 +427,7 @@ struct SearchUser: Codable {
         channelName = try container.decodeIfPresent(String.self, forKey: .channelName)
         email = try container.decodeIfPresent(String.self, forKey: .email)
         avatar = try container.decodeIfPresent(String.self, forKey: .avatar)
+        followers = try container.decodeIfPresent(Int.self, forKey: .followers)
         
         // Handle phone as String, Int, or null
         if let phoneString = try? container.decodeIfPresent(String.self, forKey: .phone) {
@@ -463,7 +466,7 @@ extension SearchProfile {
             dislikes: nil,
             commentsCount: nil,
             views: nil,
-            followers: 0
+            followers: user.followers
         )
     }
 }

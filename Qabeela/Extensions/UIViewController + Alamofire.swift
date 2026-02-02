@@ -74,6 +74,11 @@ extension UIViewController {
                         self.showToast(message: "Internal Server Error. Please try again later.")
                         return
                     }
+                    if statusCode == 403 {
+                        Loader.shared.hideLoader()
+                        self.handleSessionExpired()
+                        return
+                    }
                     if statusCode == 401 {
                         //self.push(viewController: SignupViewController.self, storyboard: .Signup)
                         Loader.shared.hideLoader()
@@ -117,6 +122,9 @@ extension UIViewController {
                                         print("Your session has expired. Please log in again.")
                                         self.showToast(message: "Your session has expired. Please log in again.", font: UIFont.systemFont(ofSize: 14))
 //                                        self.push(viewController: SignupViewController.self, storyboard: .Signup)
+                                    case 403:
+                                        print("Your session has expired. Please log in again.")
+                                        self.handleSessionExpired()
                                     case 500:
                                         print("Internal Server Error. Please try again later.")
                                         self.showToast(message: "Internal Server Error. Please try again later.")
@@ -168,7 +176,10 @@ extension UIViewController {
                 print(dic)
                 
                 if let httpURLResponse = response.response {
-                    if httpURLResponse.statusCode == 401 {
+                    if httpURLResponse.statusCode == 403 {
+                        self.handleSessionExpired()
+                        return
+                    } else if httpURLResponse.statusCode == 401 {
 //                        self.push(viewController: SignupViewController.self, storyboard: .Signup)
                         self.showToast(message: "Login session expired")
                         return
@@ -213,6 +224,9 @@ extension UIViewController {
                                         print("Your session has expired. Please log in again.")
                                         self.showToast(message: "Login session expired")
 //                                        self.push(viewController: SignupViewController.self, storyboard: .Signup)
+                                    case 403:
+                                        print("Your session has expired. Please log in again.")
+                                        self.handleSessionExpired()
                                     case 500:
                                         print("Internal Server Error. Please try again later.")
                                         self.showToast(message: "Internal Server Error. Please try again later.")
@@ -349,6 +363,25 @@ extension UIViewController {
 }
 
 extension UIViewController {
+    func handleSessionExpired() {
+        DispatchQueue.main.async {
+            let alert = UIAlertController(
+                title: "Session Expired",
+                message: "Your session has expired. Please log in again.",
+                preferredStyle: .alert
+            )
+            alert.addAction(UIAlertAction(title: "OK", style: .default, handler: { _ in
+                if let topVC = UIApplication.shared.topViewController() as? QabeelaBaseViewController {
+                    topVC.performLogout()
+                }
+            }))
+            let presenter = self.topMostViewController()
+            if presenter.presentedViewController == nil {
+                presenter.present(alert, animated: true)
+            }
+        }
+    }
+    
     func topMostViewController() -> UIViewController {
         if let presentedVC = self.presentedViewController {
             return presentedVC.topMostViewController()

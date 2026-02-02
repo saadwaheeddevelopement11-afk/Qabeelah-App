@@ -62,13 +62,14 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
     
     /// Start upload process for a MediaRecord
     func startUploadProcess(for record: MediaRecord, filePath: String, thumbnailURL: URL, completion: @escaping (Bool) -> Void) {
+        postUploadMessage(recordId: record.id, message: "Preparing upload...")
         // Upload thumbnail first
         getPresignUrlForThumbnail(title: record.title, thumbnailLocation: thumbnailURL, currentItem: record) { [weak self] thumbnailDBURL in
             guard let self = self else { return }
             
             if let thumbnailDBURL = thumbnailDBURL {
                 // Call addImage API after uploading thumbnail
-                self.addImage(avatar: "", cover: thumbnailDBURL) { success in
+                self.addImage(avatar: "", cover: thumbnailDBURL, recordId: record.id) { success in
                     if success {
                         // Upload video after thumbnail is uploaded
                         let tags = record.tags.joined(separator: " ")
@@ -91,11 +92,13 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
                             completion: completion
                         )
                     } else {
+                        self.postUploadMessage(recordId: record.id, message: "Upload failed while saving thumbnail.")
                         self.updateUploadStatus(recordId: record.id, status: .failToUpload)
                         completion(false)
                     }
                 }
             } else {
+                self.postUploadMessage(recordId: record.id, message: "Upload failed - could not start thumbnail upload.")
                 self.updateUploadStatus(recordId: record.id, status: .failToUpload)
                 completion(false)
             }
@@ -103,6 +106,14 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
     }
     
     // MARK: - Private Helper Methods
+
+    private func postUploadMessage(recordId: Int, message: String) {
+        NotificationCenter.default.post(
+            name: .uploadProgressUpdated,
+            object: nil,
+            userInfo: ["recordId": recordId, "message": message]
+        )
+    }
     
     private func getFilePath(for record: MediaRecord) -> String? {
         // Try to get file path from record
@@ -140,6 +151,7 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
                     let presignResponse = try decoder.decode(PresignApiResponse.self, from: data)
                     print("presignedURL for Thumbnail: \(presignResponse.presigned_url), urlForDB: \(presignResponse.url_for_db)")
                     
+                    self.postUploadMessage(recordId: currentItem.id, message: "Uploading thumbnail...")
                     self.uploadFileToS3(
                         url: presignResponse.presigned_url,
                         path: thumbnailLocation.absoluteString,
@@ -151,22 +163,25 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
                             if success {
                                 completion(presignResponse.url_for_db)
                             } else {
+                                self.postUploadMessage(recordId: currentItem.id, message: "Thumbnail upload failed.")
                                 completion(nil)
                             }
                         }
                     )
                 } catch {
                     print("Error decoding presign response: \(error)")
+                    self.postUploadMessage(recordId: currentItem.id, message: "Thumbnail upload failed.")
                     completion(nil)
                 }
             case .failure(let error):
                 print("Error getting presign URL: \(error)")
+                self.postUploadMessage(recordId: currentItem.id, message: "Thumbnail upload failed.")
                 completion(nil)
             }
         }
     }
     
-    private func addImage(avatar: String, cover: String, completion: @escaping (Bool) -> Void) {
+    private func addImage(avatar: String, cover: String, recordId: Int, completion: @escaping (Bool) -> Void) {
         let parameters = [
             "avatar": avatar,
             "cover": cover
@@ -191,6 +206,7 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
                 completion(true)
             case .failure(let error):
                 print("Error uploading image: \(error)")
+                self.postUploadMessage(recordId: recordId, message: "Upload failed while saving thumbnail.")
                 completion(false)
             }
         }
@@ -236,11 +252,13 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
                     
                     // Get file path from record
                     guard let filePath = self.getFilePath(for: item) else {
+                        self.postUploadMessage(recordId: item.id, message: "Upload failed - video file not found.")
                         self.updateUploadStatus(recordId: item.id, status: .failToUpload)
                         completion(false)
                         return
                     }
                     
+                    self.postUploadMessage(recordId: item.id, message: "Uploading video...")
                     self.uploadFileToS3(
                         url: presignResponse.presigned_url,
                         path: filePath,
@@ -277,6 +295,7 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
                                     completion: completion
                                 )
                             } else {
+                                self.postUploadMessage(recordId: item.id, message: "Upload failed - connection issue.")
                                 self.updateUploadStatus(recordId: item.id, status: .failToUpload)
                                 completion(false)
                             }
@@ -284,11 +303,13 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
                     )
                 } catch {
                     print("Error decoding presign response: \(error)")
+                    self.postUploadMessage(recordId: item.id, message: "Upload failed - could not start upload.")
                     self.updateUploadStatus(recordId: item.id, status: .failToUpload)
                     completion(false)
                 }
             case .failure(let error):
                 print("Error getting presign URL: \(error)")
+                self.postUploadMessage(recordId: item.id, message: "Upload failed - could not start upload.")
                 self.updateUploadStatus(recordId: item.id, status: .failToUpload)
                 completion(false)
             }
@@ -319,6 +340,7 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
         // Check if file exists
         guard FileManager.default.fileExists(atPath: fileURL.path) else {
             showError(message: "File does not exist at path: \(fileURL.path)")
+            postUploadMessage(recordId: recordId, message: "Upload failed - file not found.")
             completion(false)
             return
         }
@@ -507,11 +529,23 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
     private func updateUploadStatus(recordId: Int, videoId: Int = 0, status: UploadStatuses) {
         let realm = try! Realm()
         if let videoEntry = realm.object(ofType: MediaRecord.self, forPrimaryKey: recordId) {
+            let title = videoEntry.title
             try! realm.write {
                 videoEntry.serverId = videoId
                 videoEntry.uploadStatus = status.rawValue
             }
             print("Video entry updated in local database.")
+            
+            if status == .uploaded {
+                let message = title.isEmpty ? "Video uploaded successfully" : "\(title) uploaded successfully"
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(
+                        name: .uploadCompleted,
+                        object: nil,
+                        userInfo: ["message": message]
+                    )
+                }
+            }
         }
     }
     
@@ -552,5 +586,6 @@ class UploadService: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
 
 extension Notification.Name {
     static let uploadProgressUpdated = Notification.Name("uploadProgressUpdated")
+    static let uploadCompleted = Notification.Name("uploadCompleted")
 }
 

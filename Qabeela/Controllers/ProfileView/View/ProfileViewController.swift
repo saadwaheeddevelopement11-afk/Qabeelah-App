@@ -646,6 +646,18 @@ class ProfileViewController: QabeelaBaseViewController {
                         self.followDelegate?.didUpdateFollowStatus(for: self.userProfile.first?.id ?? 0, isFollowing: false)
                     }
                     
+                    // Update followers count on profile for the user being viewed
+                    let currentFollowers = self.userProfile.first?.followers ?? 0
+                    let newCount: Int
+                    if action == "subscribed" {
+                        newCount = currentFollowers + 1
+                    } else if action == "unsubscribed" {
+                        newCount = max(0, currentFollowers - 1)
+                    } else {
+                        newCount = currentFollowers
+                    }
+                    self.followersLbl.text = "\(self.formatNumbers(newCount)) Followers"
+                    
                     // Persist subscription list locally
                     if let subscriptionList = subscriptionList {
                         self.saveSubscriptionListLocally(subscriptionList)

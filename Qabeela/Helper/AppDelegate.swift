@@ -27,53 +27,57 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         
-//        for family in UIFont.familyNames {
-//            print("Family: \(family)")
-//            for fontName in UIFont.fontNames(forFamilyName: family) {
-//                print("   Font: \(fontName)")
-//            }
-//        }
-//        
+        //        for family in UIFont.familyNames {
+        //            print("Family: \(family)")
+        //            for fontName in UIFont.fontNames(forFamilyName: family) {
+        //                print("   Font: \(fontName)")
+        //            }
+        //        }
+        //
+        
         configureRealmMigration()
         FirebaseApp.configure()
         configureAnalytics()
         configureCrashlytics()
+        
+        // Initialize OneSignal using OneSignalManager
+        OneSignalManager.shared.initialize(launchOptions: launchOptions)
+        
+        // Observe upload completion to show global toast
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleUploadCompleted(_:)),
+            name: .uploadCompleted,
+            object: nil
+        )
+        // When user logs in, send stored Firebase token to server (in case FCM token arrived before login)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(userDidLoginSendFirebaseToken),
+            name: NSNotification.Name("UserDidLogin"),
+            object: nil
+        )
         
         // Clean up expired video files on app launch
         VideoFileManager.shared.cleanupExpiredVideos()
         
         // Check if the app was opened via notification
         if let notificationData = launchOptions?[.remoteNotification] as? [String: AnyObject] {
-            handleNotificationTap(userInfo: notificationData)
+            NotificationNavigationHelper.shared.handleNotificationTap(userInfo: notificationData)
         }
         
-        if UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
-            
-            Messaging.messaging().delegate = self
-            registerForPushNotifications()
-            
-            UNUserNotificationCenter.current().delegate = self
-            
-            UNUserNotificationCenter.current().getNotificationSettings { settings in
-                if settings.authorizationStatus != .authorized {
-                    print("Notifications are not authorized.")
-                } else {
-                    print("Notifications are authorized.")
-                }
-            }
-            
-            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { granted, error in
-                if let error = error {
-                    print("Authorization error: \(error.localizedDescription)")
-                }
-                print("Notification permissions granted: \(granted)")
-            }
-            
-            application.registerForRemoteNotifications()
-        }
+        // Keep Firebase Messaging delegate for backward compatibility if needed
+        // But OneSignal will handle the notifications
+        UNUserNotificationCenter.current().delegate = self
+        Messaging.messaging().delegate = self
+        registerForPushNotifications()
         
-        // Enable IQKeyboardManager
+        // Enable IQKeyboardManager (moves view so focused field is above keyboard)
         IQKeyboardManager.shared.isEnabled = true
+        // Show toolbar above keyboard with Previous / Next / Done (Done dismisses keyboard)
+        IQKeyboardManager.shared.enableAutoToolbar = true
+        // Extra space between keyboard and focused text field so content below stays visible
+        IQKeyboardManager.shared.keyboardDistance = 20
         
         //It will monitor the internet status
         NetworkMonitor.shared.startMonitoring()
@@ -120,7 +124,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                    let appStoreVersion = firstResult["version"] as? String,
                    let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
                    
-                   // Get App Store ID from the response
+                    // Get App Store ID from the response
                    let appStoreId = firstResult["trackId"] as? Int {
                     
                     print("Current: \(currentVersion), App Store: \(appStoreVersion)")
@@ -129,7 +133,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                         DispatchQueue.main.async {
                             // Pass both version and App Store ID
                             self.promptToUpdate(appStoreVersion: appStoreVersion,
-                                              appStoreId: String(appStoreId))
+                                                appStoreId: String(appStoreId))
                         }
                     }
                 } else {
@@ -140,7 +144,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             }
         }.resume()
     }
-
+    
     func promptToUpdate(appStoreVersion: String, appStoreId: String) {
         let alert = UIAlertController(
             title: "Update Available",
@@ -210,7 +214,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                         }
                     }
                 }
-
+                
                 // Migration for MediaRecord fileSizeBytes (version 6)
                 if oldSchemaVersion < 6 {
                     migration.enumerateObjects(ofType: MediaRecord.className()) { _, newObject in
@@ -242,7 +246,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             Crashlytics.crashlytics().setCustomValue(build, forKey: "build_number")
         }
     }
-
+    
     // MARK: - Configure Analytics
     private func configureAnalytics() {
         Analytics.setAnalyticsCollectionEnabled(true)
@@ -336,11 +340,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
     
     // Handle Google Sign-In URL
-//    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-//        return GIDSignIn.sharedInstance.handle(url)
-//    }
+    //    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+    //        return GIDSignIn.sharedInstance.handle(url)
+    //    }
     
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        // Pass device token to OneSignal (SDK 6.x handles this automatically, but keeping for compatibility)
+        OneSignalManager.shared.setDeviceToken(deviceToken)
+        
+        // Keep Firebase for backward compatibility if needed
         Messaging.messaging().apnsToken = deviceToken
     }
     
@@ -356,195 +364,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                      didReceiveRemoteNotification userInfo: [AnyHashable: Any],
                      fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
         print("Received notification: \(userInfo)")
-        handleNotificationTap(userInfo: userInfo)
+        NotificationNavigationHelper.shared.handleNotificationTap(userInfo: userInfo)
         completionHandler(.newData)
-    }
-    
-    // Function to handle navigation based on notification data
-    func handleNotificationTap(userInfo: [AnyHashable: Any]) {
-        print("User Info for tapped notification \(userInfo)")
-        
-        // Get video_id from userInfo - it could be String or Int
-        var videoID: Int?
-        if let videoIdString = userInfo["video_id"] as? String, !videoIdString.isEmpty {
-            videoID = Int(videoIdString)
-        } else if let videoIdInt = userInfo["video_id"] as? Int {
-            videoID = videoIdInt
-        }
-        
-        // Get type if available (optional)
-        let type = userInfo["type"] as? String
-        
-        // If we have a video_id, treat it as a video-related notification and navigate
-        if let videoId = videoID {
-            // Check if type exists and is video-related, or if type doesn't exist but video_id does
-            if type == nil || type == "like" || type == "comment" || type == "liked_ur_video" || type == "commented_ur_video" || type == "replied_2ur_comment" {
-                getVideoAndNavigate(videoId: videoId)
-            } else {
-                print("Notification type '\(type ?? "nil")' is not a video-related type, but video_id exists. Navigating anyway.")
-                getVideoAndNavigate(videoId: videoId)
-            }
-        } else if let type = type, (type == "follow" || type == "unfollow" || type == "subscribed_u" || type == "unsubscribed_u") {
-            // Handle profile navigation if needed (only if type is explicitly follow/unfollow and no video_id)
-            let userID = userInfo["user_id"] as? Int ?? (userInfo["user_id"] as? String).flatMap { Int($0) }
-            // Profile navigation can be implemented here if needed
-            print("Follow/unfollow notification - user_id: \(userID?.description ?? "nil")")
-        } else {
-            print("No video_id found in notification and type is not handled: \(type ?? "nil")")
-        }
-    }
-    
-    // Helper function to get video details and navigate to appropriate player
-    private func getVideoAndNavigate(videoId: Int) {
-        let apiUrl = Constants().kBaseURL + "/videos?video_id=\(videoId)"
-        
-        getApiResponseWithString(api: apiUrl, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent(), showloading: false) { [weak self] response in
-            guard let self = self else { return }
-            
-            // Parse the video data
-            let videos = self.parseJSON(data: response)
-            
-            DispatchQueue.main.async {
-                guard let video = videos.first else {
-                    print("No video found for video_id: \(videoId)")
-                    return
-                }
-                
-                // Check if it's a reel (isShort == 1) or regular video
-                if video.isShort == 1 {
-                    // Navigate to SelectedReelsPlayerViewController for reels
-                    self.navigateToReelsPlayer(videoId: videoId, video: video, response: response)
-                } else {
-                    // Navigate to VideoPlayerViewController for regular videos
-                    self.navigateToVideoPlayer(video: video)
-                }
-            }
-        }
-    }
-    
-    // Navigate to SelectedReelsPlayerViewController
-    private func navigateToReelsPlayer(videoId: Int, video: Video, response: Data) {
-        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-              let window = windowScene.windows.first,
-              let rootVC = window.rootViewController else {
-            print("Could not get root view controller")
-            return
-        }
-        
-        // Get the navigation controller - could be direct or from tab bar
-        var navController: UINavigationController?
-        
-        if let nav = rootVC as? UINavigationController {
-            navController = nav
-        } else if let tabBar = rootVC as? UITabBarController,
-                  let selectedNav = tabBar.selectedViewController as? UINavigationController {
-            navController = selectedNav
-        } else if let nav = rootVC.presentedViewController as? UINavigationController {
-            navController = nav
-        }
-        
-        guard let nav = navController else {
-            print("Could not find navigation controller")
-            return
-        }
-        
-        // Parse reels from response
-        let reels = parseReels(data: response) ?? []
-        
-        // Get storyboard
-        let storyboard = UIStoryboard(name: "MainTabBar", bundle: nil)
-        if let reelsVC = storyboard.instantiateViewController(withIdentifier: "SelectedReelsPlayerViewController") as? SelectedReelsPlayerViewController {
-            reelsVC.reels = reels
-            reelsVC.playReelID = videoId
-            reelsVC.currentPlayingIndex = IndexPath(item: 0, section: 0)
-            reelsVC.currentPage = 1
-            
-            // Create paginated reels if we have reels from the response
-            if !reels.isEmpty {
-                let paginatedReels = PaginatedReels(
-                    currentPageNo: 1,
-                    perPageRecord: 10,
-                    totalRecord: reels.count,
-                    totalPages: 1,
-                    data: reels
-                )
-                reelsVC.paginatedReels = paginatedReels
-                reelsVC.areReelsLoaded = true
-            } else {
-                // If no reels in response, the view controller will load them from API
-                // and use playReelID to scroll to the correct one
-                reelsVC.areReelsLoaded = false
-            }
-            
-            nav.pushViewController(reelsVC, animated: true)
-        }
-    }
-    
-    // Navigate to VideoPlayerViewController
-    private func navigateToVideoPlayer(video: Video) {
-        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-              let window = windowScene.windows.first,
-              let rootVC = window.rootViewController else {
-            print("Could not get root view controller")
-            return
-        }
-        
-        // Get the navigation controller - could be direct or from tab bar
-        var navController: UINavigationController?
-        
-        if let nav = rootVC as? UINavigationController {
-            navController = nav
-        } else if let tabBar = rootVC as? UITabBarController,
-                  let selectedNav = tabBar.selectedViewController as? UINavigationController {
-            navController = selectedNav
-        } else if let nav = rootVC.presentedViewController as? UINavigationController {
-            navController = nav
-        }
-        
-        guard let nav = navController else {
-            print("Could not find navigation controller")
-            return
-        }
-        
-        // Get storyboard
-        let storyboard = UIStoryboard(name: "MainTabBar", bundle: nil)
-        if let videoPlayerVC = storyboard.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
-            videoPlayerVC.selectedVideo = video
-            videoPlayerVC.currentVideoID = video.videoID
-            
-            // Stop PiP if active
-            if let storedVC = storedPlayerVC,
-               let pipController = storedVC.pipController,
-               pipController.isPictureInPictureActive {
-                pipController.stopPictureInPicture()
-            }
-            
-            nav.pushViewController(videoPlayerVC, animated: true)
-        }
-    }
-    
-    // Helper function to parse JSON video data
-    private func parseJSON(data: Data) -> [Video] {
-        let decoder = JSONDecoder()
-        do {
-            let videos = try decoder.decode([Video].self, from: data)
-            return videos
-        } catch {
-            print("Error parsing video JSON: \(error)")
-            return []
-        }
-    }
-    
-    // Helper function to parse reels data
-    private func parseReels(data: Data) -> [Reel]? {
-        let decoder = JSONDecoder()
-        do {
-            let reels = try decoder.decode([Reel].self, from: data)
-            return reels
-        } catch {
-            print("Error parsing reels JSON: \(error)")
-            return nil
-        }
     }
     
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
@@ -589,6 +410,38 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func applicationDidBecomeActive(_ application: UIApplication) {
         let systemBadge = UIApplication.shared.applicationIconBadgeNumber
         UserDefaults.standard.set(systemBadge, forKey: "unreadNotificationsCount")
+        
+        // Clear badge when app becomes active
+        OneSignalManager.shared.clearBadge()
+    }
+    
+    @objc private func handleUploadCompleted(_ notification: Notification) {
+        let message = notification.userInfo?["message"] as? String ?? "Video uploaded successfully"
+        DispatchQueue.main.async {
+            if let topVC = UIApplication.shared.topViewController() {
+                topVC.showToast(message: message)
+                return
+            }
+            if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+               let rootVC = windowScene.windows.first(where: { $0.isKeyWindow })?.rootViewController {
+                rootVC.showToast(message: message)
+            }
+        }
+    }
+    
+    // MARK: - OneSignal Helper Methods (Wrapper for backward compatibility)
+    
+    /// Sets OneSignal user data (email, SMS, tags) - wrapper for OneSignalManager
+    /// This should be called after login and whenever profile data is updated
+    @objc func setOneSignalUserData() {
+        OneSignalManager.shared.setUserData()
+    }
+    
+    /// Sends stored Firebase FCM token to server when user logs in (in case token was received before login).
+    @objc private func userDidLoginSendFirebaseToken() {
+        if let token = UserDefaults.standard.string(forKey: Constants().kFCMToken), !token.isEmpty {
+            sendFirebaseTokenToServer(fcmToken: token)
+        }
     }
 }
 
@@ -597,32 +450,47 @@ extension AppDelegate: MessagingDelegate {
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         print("Firebase registration token: \(String(describing: fcmToken))")
         
+        if let token = fcmToken, !token.isEmpty {
+            UserDefaults.standard.set(token, forKey: Constants().kFCMToken)
+        }
         let dataDict: [String: String] = ["token": fcmToken ?? ""]
         NotificationCenter.default.post(
             name: Notification.Name("FCMToken"),
             object: nil,
             userInfo: dataDict
         )
-        // TODO: If necessary send token to application server.
-        guard let token = fcmToken else {return}
         
-        // Get device ID (vendor identifier - unique per app installation)
+        // Send Firebase FCM token to server so backend can send notifications via Firebase
+        if let token = fcmToken, !token.isEmpty, UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
+            sendFirebaseTokenToServer(fcmToken: token)
+        }
+        
+        // OneSignal player ID is sent separately via OneSignalManager (onesignal_player_api)
+    }
+    
+    /// Sends Firebase FCM token to backend so it can deliver notifications via Firebase Cloud Messaging.
+    func sendFirebaseTokenToServer(fcmToken: String) {
         let deviceId = UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString
         let platform = "ios"
-        
-        // URL encode the parameters
-        guard let encodedToken = token.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+        guard let encodedToken = fcmToken.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let encodedDeviceId = deviceId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let encodedPlatform = platform.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else {
             print("⚠️ Failed to encode parameters for Firebase token API")
             return
         }
-        
-        let urlString = Constants().kBaseURL + "/firebase_token_api?firebase_token=\(encodedToken)&device_id=\(encodedDeviceId)&platform=\(encodedPlatform)"
-        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent(), showloading: false) { response in
-            print("Firebase token API response: \(response)")
+        let urlString = Constants().kBaseURL + Constants().kFirebaseTokenApi + "?firebase_token=\(encodedToken)&device_id=\(encodedDeviceId)&platform=\(encodedPlatform)"
+        getApiResponseWithString(
+            api: urlString,
+            querUrl: nil,
+            parameter: nil,
+            urlEncoding: nil,
+            jsonEncoding: .default,
+            method: .get,
+            header: getHeaderContent(),
+            showloading: false
+        ) { _ in
+            print("Firebase token sent to server successfully")
         }
-        // Note: This callback is fired at each app startup and whenever a new token is generated.
     }
     
     func getHeaderContent() -> HTTPHeaders {
@@ -649,7 +517,12 @@ extension AppDelegate: MessagingDelegate {
                 print(dic)
                 
                 if let httpURLResponse = response.response {
-                    if httpURLResponse.statusCode == 401 {
+                    if httpURLResponse.statusCode == 403 {
+                        if let topVC = UIApplication.shared.topViewController() {
+                            topVC.handleSessionExpired()
+                        }
+                        return
+                    } else if httpURLResponse.statusCode == 401 {
 //                        self.showToast(message: "Login session has expired.")
 //                        self.push(viewController: SignupViewController.self, storyboard: .Signup)
                         return
@@ -695,6 +568,10 @@ extension AppDelegate: MessagingDelegate {
                                         print("Your session has expired. Please log in again.")
 //                                        self.showToast(message: "Login session has expired")
 //                                        self.push(viewController: SignupViewController.self, storyboard: .Signup)
+                                    case 403:
+                                        if let topVC = UIApplication.shared.topViewController() {
+                                            topVC.handleSessionExpired()
+                                        }
                                     case 500:
                                         print("Internal Server Error. Please try again later.")
 //                                        self.showToast(message: "Internal Server Error. Please try again later.")
@@ -792,7 +669,7 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         // Extract userInfo from the notification response
         let userInfo = response.notification.request.content.userInfo
         // Handle user's response to the notification
-        handleNotificationTap(userInfo: userInfo)
+        NotificationNavigationHelper.shared.handleNotificationTap(userInfo: userInfo)
         completionHandler()
     }
 }

@@ -408,6 +408,7 @@ struct DiscoverSearchUser: Codable {
     let email: String?
     let phone: String?
     let avatar: String?
+    let followers: Int?
     
     enum CodingKeys: String, CodingKey {
         case id
@@ -416,6 +417,27 @@ struct DiscoverSearchUser: Codable {
         case email
         case phone
         case avatar
+        case followers
+    }
+    
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        
+        id = try container.decodeIfPresent(Int.self, forKey: .id)
+        username = try container.decodeIfPresent(String.self, forKey: .username)
+        channelName = try container.decodeIfPresent(String.self, forKey: .channelName)
+        email = try container.decodeIfPresent(String.self, forKey: .email)
+        avatar = try container.decodeIfPresent(String.self, forKey: .avatar)
+        followers = try container.decodeIfPresent(Int.self, forKey: .followers)
+        
+        // Handle phone - can be String or Int
+        if let phoneString = try? container.decodeIfPresent(String.self, forKey: .phone) {
+            phone = phoneString
+        } else if let phoneInt = try? container.decodeIfPresent(Int.self, forKey: .phone) {
+            phone = String(phoneInt)
+        } else {
+            phone = nil
+        }
     }
 }
 
@@ -445,7 +467,7 @@ extension SearchProfile {
             dislikes: nil,
             commentsCount: nil,
             views: nil,
-            followers: 0
+            followers: user.followers
         )
     }
 }

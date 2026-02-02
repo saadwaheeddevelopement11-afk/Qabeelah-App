@@ -82,6 +82,9 @@ extension OTPViewController {
                     self.navigateToMainScreen()
                 }
                 UserDefaults.standard.set(true, forKey: Constants().kIsLoggedIn)
+                
+                // Notify AppDelegate to setup OneSignal
+                NotificationCenter.default.post(name: NSNotification.Name("UserDidLogin"), object: nil)
             } else {
                 // Handle failure response
                 UserDefaults.standard.set(false, forKey: Constants().kIsLoggedIn)

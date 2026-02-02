@@ -41,8 +41,7 @@ class RecentUploadsVC: QabeelaBaseViewController {
     
     var notificationToken: NotificationToken?
     
-    var videosRecords: Results<MediaRecord>?
-    var moodsRecords: Results<MediaRecord>?
+    private var allRecords: Results<MediaRecord>?
     var allRecordsMedia: Results<MediaRecord>?
     
     var videos = [Video]()
@@ -73,16 +72,17 @@ class RecentUploadsVC: QabeelaBaseViewController {
         VideoFileManager.shared.cleanupExpiredVideos()
         
         let realm = try! Realm()
-        let allRecords = realm.objects(MediaRecord.self).sorted(byKeyPath: "createdAt", ascending: false)
-        self.allRecordsMedia = allRecords
-        videosRecords = allRecords.filter("videoType == 0")
-        moodsRecords = allRecords.filter("videoType == 1")
+        let records = realm.objects(MediaRecord.self).sorted(byKeyPath: "createdAt", ascending: false)
+        self.allRecords = records
+        normalizeUploadedStatusesIfNeeded(in: records)
+        applyCurrentFilter()
         
         NotificationCenter.default.addObserver(self, selector: #selector(handleUploadProgressNotification(_:)), name: .uploadProgressUpdated, object: nil)
         
-        notificationToken = allRecords.observe { changes in
+        notificationToken = records.observe { changes in
             switch changes {
             case .initial:
+                self.applyCurrentFilter()
                 self.recentsTblView.reloadData()
             case .update(let results, let deletions, let insertions, let modifications):
                 print("Results count: \(results.count)")
@@ -90,13 +90,9 @@ class RecentUploadsVC: QabeelaBaseViewController {
                 print("Insertions: \(insertions)")
                 print("Modifications: \(modifications)")
                 guard deletions.count + insertions.count + modifications.count > 0 else { return }
-                self.allRecordsMedia = results
-                
-                self.recentsTblView.beginUpdates()
-                self.recentsTblView.deleteRows(at: deletions.map { IndexPath(row: $0, section: 0) }, with: .automatic)
-                self.recentsTblView.insertRows(at: insertions.map { IndexPath(row: $0, section: 0) }, with: .automatic)
-                self.recentsTblView.reloadRows(at: modifications.map { IndexPath(row: $0, section: 0) }, with: .automatic)
-                self.recentsTblView.endUpdates()
+                self.normalizeUploadedStatusesIfNeeded(in: results)
+                self.applyCurrentFilter()
+                self.recentsTblView.reloadData()
             case .error(let error):
                 print("Error: \(error)")
             }
@@ -130,8 +126,8 @@ class RecentUploadsVC: QabeelaBaseViewController {
         videoLbl.textColor = .white
         moodsContView.backgroundColor = UIColor(named: "grayColorBg")
         moodsLbl.textColor = .white
-        
-        allRecordsMedia = try! Realm().objects(MediaRecord.self)
+
+        applyCurrentFilter()
         recentsTblView.reloadData()
         updateNoDataMessage()
     }
@@ -144,8 +140,8 @@ class RecentUploadsVC: QabeelaBaseViewController {
         allLbl.textColor = .white
         moodsContView.backgroundColor = UIColor(named: "grayColorBg")
         moodsLbl.textColor = .white
-        
-        allRecordsMedia = videosRecords
+
+        applyCurrentFilter()
         recentsTblView.reloadData()
         updateNoDataMessage()
     }
@@ -158,8 +154,8 @@ class RecentUploadsVC: QabeelaBaseViewController {
         videoLbl.textColor = .white
         allContView.backgroundColor = UIColor(named: "grayColorBg")
         allLbl.textColor = .white
-        
-        allRecordsMedia = moodsRecords
+
+        applyCurrentFilter()
         recentsTblView.reloadData()
         updateNoDataMessage()
     }
@@ -183,6 +179,32 @@ class RecentUploadsVC: QabeelaBaseViewController {
             print("Unknown")
         }
     }
+
+    private func applyCurrentFilter() {
+        guard let allRecords = allRecords else {
+            allRecordsMedia = nil
+            return
+        }
+        switch selection {
+        case .allRecords:
+            allRecordsMedia = allRecords
+        case .videos:
+            allRecordsMedia = allRecords.filter("videoType == 0")
+        case .moods:
+            allRecordsMedia = allRecords.filter("videoType == 1")
+        }
+    }
+
+    private func normalizeUploadedStatusesIfNeeded(in records: Results<MediaRecord>) {
+        let needsFix = records.filter("serverId > 0 AND uploadStatus != %@", UploadStatuses.uploaded.rawValue)
+        guard !needsFix.isEmpty else { return }
+        let realm = try! Realm()
+        try! realm.write {
+            for record in needsFix {
+                record.uploadStatus = UploadStatuses.uploaded.rawValue
+            }
+        }
+    }
     
     func updateNoDataMessage() {
         if allRecordsMedia?.isEmpty ?? true {
@@ -196,9 +218,9 @@ class RecentUploadsVC: QabeelaBaseViewController {
     }
 
     private func getMessageForCurrentTab() -> String {
-        if allRecordsMedia == videosRecords {
+        if selection == .videos {
             return "No videos uploaded"
-        } else if allRecordsMedia == moodsRecords {
+        } else if selection == .moods {
             return "No moods uploaded"
         } else {
             return "No media uploaded"
@@ -458,7 +480,9 @@ extension RecentUploadsVC: UITableViewDelegate, UITableViewDataSource {
         // Clean up any existing animations or images
         cell.statusImg.subviews.forEach { $0.removeFromSuperview() }
         cell.statusImg.image = nil
-        
+
+        let isLimitedConnection = NetworkMonitor.shared.shouldLimitDataUsage()
+
         switch mediaRecord.uploadStatus {
         case 1:
             cell.statusLbl.text = mediaRecord.videoType == 1 ? "Mood Uploading" : "Video Uploading"
@@ -468,7 +492,13 @@ extension RecentUploadsVC: UITableViewDelegate, UITableViewDataSource {
             cell.statusLbl.text = mediaRecord.videoType == 1 ? "Mood Uploaded" : "Video Uploaded"
             cell.statusImg.image = UIImage(named: "greenTick")
         case 3:
-            cell.statusLbl.text = mediaRecord.videoType == 1 ? "Mood Uploading failed" : "Video Uploading failed"
+            if isLimitedConnection {
+                cell.statusLbl.text = mediaRecord.videoType == 1
+                    ? "Mood upload failed - weak connection"
+                    : "Video upload failed - weak connection"
+            } else {
+                cell.statusLbl.text = mediaRecord.videoType == 1 ? "Mood Uploading failed" : "Video Uploading failed"
+            }
             cell.statusImg.image = UIImage(named: "cross")
         case 5:
             cell.statusLbl.text = mediaRecord.videoType == 1 ? "Mood Cancelled Uploading" : "Video Cancelled Uploading"
@@ -486,7 +516,9 @@ extension RecentUploadsVC: UITableViewDelegate, UITableViewDataSource {
                 cell.percentageLbl.isHidden = false
             } else {
                 // Default message if no progress update received yet
-                cell.percentageLbl.text = "Initializing upload..."
+                cell.percentageLbl.text = isLimitedConnection
+                    ? "Uploading... (slow connection)"
+                    : "Initializing upload..."
                 cell.percentageLbl.isHidden = false
             }
         } else {
@@ -545,10 +577,8 @@ extension RecentUploadsVC: UITableViewDelegate, UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         print(indexPath.row)
-        
-        let records = selection == .allRecords ? allRecordsMedia : selection == .moods ? moodsRecords : videosRecords
-        
-        guard let record = records?[indexPath.row] else { return }
+
+        guard let record = allRecordsMedia?[indexPath.row] else { return }
 
         switch record.uploadStatus {
         case 1:
