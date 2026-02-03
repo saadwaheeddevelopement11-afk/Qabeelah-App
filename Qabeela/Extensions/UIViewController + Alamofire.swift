@@ -11,7 +11,7 @@ import Alamofire
 extension UIViewController {
     
     func getHeaderContent() -> HTTPHeaders {
-        let token = UserDefaults.standard.value(forKey: Constants().kAccessToken) as? String ?? ""
+        let token = UserDefaults.standard.value(forKey: Constants().kAccessToken) as? String ?? ""  
         let headers: HTTPHeaders = [.authorization(bearerToken: token), .contentType("application/json"), .accept("application/json")]
         print(headers)
         return headers

@@ -62,6 +62,7 @@ extension CommunitiesInfoVC: UITableViewDelegate, UITableViewDataSource {
         cell.selectionStyle = .none
         cell.communityImage.sd_setImage(with: URL(string: "https://qabeelah.com/upload/photos/communities/Group129.png"))
         cell.communityLbl.text = communitiesJoinedByUser[indexPath.row].name
+        cell.communityImage.sd_setImage(with: URL(string: communitiesJoinedByUser[indexPath.row].icon_circle))
         cell.membersCountLbl.text = ""
         return cell
     }

@@ -39,8 +39,7 @@ class HomeViewController: QabeelaBaseViewController {
         setup()
         
         fetchContinueWatchingVideos()
-        
-        //load videos and reels
+
         self.loadData()
         
         // Check if user is logged in before calling profile API
