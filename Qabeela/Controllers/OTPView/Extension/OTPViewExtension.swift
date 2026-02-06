@@ -48,6 +48,11 @@ extension OTPViewController {
             let newUser = json?["new_user"] as? Int
             
             if status == true {
+                if let messageLower = message?.lowercased(),
+                   messageLower.contains("already") || messageLower.contains("exist") {
+                    self.showToast(message: message ?? "Email already exists with another account.", font: UIFont.systemFont(ofSize: 14))
+                    return
+                }
                 
                 // Handle delete account verification flow
                 guard self.comingFromDeleteAccount == false else {

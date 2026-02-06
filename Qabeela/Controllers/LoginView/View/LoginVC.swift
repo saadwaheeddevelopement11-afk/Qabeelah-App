@@ -270,6 +270,7 @@ class LoginVC: QabeelaBaseViewController {
                     vc.phn = ""
                     vc.email = self.userNameTextField.text ?? ""
                     vc.isLoggedInWithPhone = false
+                    vc.comingFromResetPassword = self.commingFromForgotPassword
                     self.navigationController?.pushViewController(vc, animated: true)
                 }
             }

@@ -8,7 +8,7 @@
 import Foundation
 
 /// Helper class to track viewed videos and reels to prevent duplicate view API calls
-class ViewTracker {
+class  ViewTracker {
     static let shared = ViewTracker()
     
     private let viewedVideosKey = "ViewedVideos"

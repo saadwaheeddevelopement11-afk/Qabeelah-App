@@ -154,7 +154,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         alert.addAction(UIAlertAction(title: "Update Now", style: .default, handler: { _ in
             // CORRECTED: Using the actual App Store ID from API response
-            if let url = URL(string: "https://apps.apple.com/app/id\(appStoreId)") {
+            //if let url = URL(string: "https://apps.apple.com/app/id\(appStoreId)") {
+            if let url = URL(string: "itms-apps://apps.apple.com/app/id\(appStoreId)") {
+                
                 UIApplication.shared.open(url, options: [:]) { success in
                     if !success {
                         print("Failed to open App Store")
