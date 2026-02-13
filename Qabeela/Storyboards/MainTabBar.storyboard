@@ -8440,6 +8440,7 @@
                         <outlet property="passwordTextField" destination="DSr-Xp-G8n" id="tbk-Vp-OWm"/>
                         <outlet property="showConfirmPasswordButton" destination="tS4-xk-8Bj" id="OfF-Re-LmJ"/>
                         <outlet property="showPasswordButton" destination="OjD-r0-V7q" id="5cw-Dd-euK"/>
+                        <outlet property="submitViewBottomConstraint" destination="iPK-7N-ceS" id="7pG-3N-9Jr"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="yB1-jQ-l3b" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>

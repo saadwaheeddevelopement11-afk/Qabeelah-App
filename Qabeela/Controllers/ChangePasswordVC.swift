@@ -7,6 +7,7 @@
 
 import UIKit
 import Alamofire
+import IQKeyboardManagerSwift
 
 class ChangePasswordVC: UIViewController {
     
@@ -18,10 +19,13 @@ class ChangePasswordVC: UIViewController {
     @IBOutlet weak var showConfirmPasswordButton: UIButton!
     @IBOutlet weak var passwordEyeImage: UIImageView!
     @IBOutlet weak var confirmPasswordEyeImage: UIImageView!
+    @IBOutlet weak var submitViewBottomConstraint: NSLayoutConstraint!
     
     // Track where this VC was pushed from
     var comingFromEditProfile = false
     var comingFromSignUp = false
+    
+    private var defaultSubmitBottomConstant: CGFloat = 12
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -40,8 +44,22 @@ class ChangePasswordVC: UIViewController {
         passwordTextField.isSecureTextEntry = true
         confirmPasswordTextField.isSecureTextEntry = true
         
+        defaultSubmitBottomConstant = submitViewBottomConstraint.constant
+        
         // Setup keyboard dismissal on tap
         setupKeyboardDismissal()
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        IQKeyboardManager.shared.enableAutoToolbar = false
+        addKeyboardObservers()
+    }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        removeKeyboardObservers()
+        IQKeyboardManager.shared.enableAutoToolbar = true
     }
     
     // MARK: - Actions
@@ -67,11 +85,13 @@ class ChangePasswordVC: UIViewController {
         }
         
         // API call
+        Loader.shared.showLoader(on: self.view)
         let param = [
             "new_password": newPassword
         ] as [String: Any]
         
         getAPIResponse(api: .resetPassword, querUrl: nil, parameter: param, urlEncoding: .default, jsonEncoding: nil, method: .post, header: getConstomHeaderContentwithFormURLEncoded()) { response in
+            Loader.shared.hideLoader()
             print("Response: \(response)")
             self.parseBasicPasswordResetResponse(responseData: response)
         }
@@ -182,5 +202,45 @@ extension ChangePasswordVC: UITextFieldDelegate {
         // Dismiss keyboard when user taps Done so the Confirm button is visible
         view.endEditing(true)
         return true
+    }
+}
+
+// MARK: - Keyboard Handling
+private extension ChangePasswordVC {
+    func addKeyboardObservers() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleKeyboardFrameChange(_:)),
+            name: UIResponder.keyboardWillChangeFrameNotification,
+            object: nil
+        )
+    }
+    
+    func removeKeyboardObservers() {
+        NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+    }
+    
+    @objc func handleKeyboardFrameChange(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let endFrame = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+              let duration = userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double,
+              let curve = userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt else {
+            return
+        }
+        
+        let endFrameInView = view.convert(endFrame, from: nil)
+        let keyboardHeight = max(0, view.bounds.height - endFrameInView.origin.y)
+        let bottomSafeInset = view.safeAreaInsets.bottom
+        
+        if keyboardHeight > 0 {
+            submitViewBottomConstraint.constant = keyboardHeight + 12 - bottomSafeInset
+        } else {
+            submitViewBottomConstraint.constant = defaultSubmitBottomConstant
+        }
+        
+        let options = UIView.AnimationOptions(rawValue: curve << 16)
+        UIView.animate(withDuration: duration, delay: 0, options: options, animations: {
+            self.view.layoutIfNeeded()
+        })
     }
 }
