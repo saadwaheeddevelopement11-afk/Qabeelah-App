@@ -80,5 +80,7 @@
     <array>
         <string>itms-apps</string>
     </array>
+    <key>FirebasePerformanceAutoCollectionEnabled</key>
+    <false/>
 </dict>
 </plist>

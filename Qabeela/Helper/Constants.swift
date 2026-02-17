@@ -16,7 +16,7 @@ struct Constants {
     var kIsLoggedIn = "isLoggedIn"
     let kBaseURL = "https://apis.qabeelah.com/api"
     let kBaseURL1 = "https://apis.qabeelah.com"
-    let kBaseURL2 = "http://124.109.61.121:150/qabeela/"
+//    let kBaseURL2 = "http://124.109.61.121:150/qabeela/"
     let kUserID = "userID"
     let kUserName = "userName"
     let kEmail = "email"

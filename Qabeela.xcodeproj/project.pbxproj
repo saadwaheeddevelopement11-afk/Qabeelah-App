@@ -477,11 +477,15 @@
 		};
 		5259B9002E5C3E1E007CC437 /* SearchViewController */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = SearchViewController;
 			sourceTree = "<group>";
 		};
 		5296049E2E39E89E00BAD155 /* CommunitiesColVCell */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = CommunitiesColVCell;
 			sourceTree = "<group>";
 		};
@@ -1752,8 +1756,6 @@
 				524D1E1B2F234C180019C770 /* OneSignalNotificationServiceExtension */,
 			);
 			name = OneSignalNotificationServiceExtension;
-			packageProductDependencies = (
-			);
 			productName = OneSignalNotificationServiceExtension;
 			productReference = 524D1E1A2F234C180019C770 /* OneSignalNotificationServiceExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -1920,13 +1922,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Qabeela/Pods-Qabeela-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;

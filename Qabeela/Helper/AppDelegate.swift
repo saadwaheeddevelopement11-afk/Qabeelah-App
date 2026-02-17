@@ -11,6 +11,7 @@ import Firebase
 import FirebaseMessaging
 import FirebaseCrashlytics
 import FirebaseAnalytics
+import FirebasePerformance
 import Alamofire
 import RealmSwift
 import GoogleSignIn
@@ -39,6 +40,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         FirebaseApp.configure()
         configureAnalytics()
         configureCrashlytics()
+        
+        //Enable Firebase Performance
+        Performance.sharedInstance().isDataCollectionEnabled = true
+        
+        // Check if it's enabled
+        if Performance.sharedInstance().isDataCollectionEnabled {
+            print("Performance monitoring is enabled")
+        }
         
         // Initialize OneSignal using OneSignalManager
         OneSignalManager.shared.initialize(launchOptions: launchOptions)
@@ -481,12 +490,15 @@ extension AppDelegate: MessagingDelegate {
             return
         }
         let urlString = Constants().kBaseURL + Constants().kFirebaseTokenApi + "?firebase_token=\(encodedToken)&device_id=\(encodedDeviceId)&platform=\(encodedPlatform)"
+        
+        let jsonEncoding: JSONEncoding = .default
+        
         getApiResponseWithString(
             api: urlString,
-            querUrl: nil,
-            parameter: nil,
-            urlEncoding: nil,
-            jsonEncoding: .default,
+            querUrl: nil as String?,
+            parameter: nil as [String: Any]?,
+            urlEncoding: nil as URLEncoding?,
+            jsonEncoding: jsonEncoding,
             method: .get,
             header: getHeaderContent(),
             showloading: false
@@ -502,7 +514,7 @@ extension AppDelegate: MessagingDelegate {
         return headers
     }
     
-    func getApiResponseWithString(api: String, querUrl: String?, parameter: Parameters?, urlEncoding: URLEncoding?, jsonEncoding: JSONEncoding?, method: HTTPMethod, header: HTTPHeaders?, showloading:Bool = true, completion:@escaping (((Data) -> Void))) {
+    func getApiResponseWithString(api: String, querUrl: String?, parameter: Parameters?, urlEncoding: URLEncoding?, jsonEncoding: JSONEncoding?, method: Alamofire.HTTPMethod, header: HTTPHeaders?, showloading:Bool = true, completion:@escaping (((Data) -> Void))) {
         
         if showloading {
             //IdeationProgress.shared.showProgress()

@@ -365,6 +365,13 @@ extension UIViewController {
 extension UIViewController {
     func handleSessionExpired() {
         DispatchQueue.main.async {
+            // Immediately clear all user data so session is invalidated even if app is killed.
+            if let topVC = UIApplication.shared.topViewController() as? QabeelaBaseViewController {
+                topVC.clearSessionData()
+            } else {
+                QabeelaBaseViewController().clearSessionData()
+            }
+            
             let alert = UIAlertController(
                 title: "Session Expired",
                 message: "Your session has expired. Please log in again.",

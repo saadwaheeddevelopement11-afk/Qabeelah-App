@@ -37,6 +37,7 @@ class ProfileViewController: QabeelaBaseViewController {
     @IBOutlet weak var backButton: UIButton!
     @IBOutlet weak var sideMenuButton: UIButton!
     @IBOutlet weak var threeDotsButton: UIButton!
+    @IBOutlet weak var gotoFollowersBtn: UIButton!
     
     var videos = [Video]()
     var reels = [Reel]()
@@ -91,11 +92,15 @@ class ProfileViewController: QabeelaBaseViewController {
             backButton.isHidden = false
             sideMenuButton.isHidden = true
             threeDotsButton.isHidden = false
+            gotoFollowersBtn.isEnabled = false
+            gotoFollowersBtn.alpha = 0.5
         } else {
             followProfileBtn.isHidden = true
             backButton.isHidden = true
             sideMenuButton.isHidden = false
             threeDotsButton.isHidden = true
+            gotoFollowersBtn.isEnabled = true
+            gotoFollowersBtn.alpha = 1.0
         }
         
         //Load all the data from all the APIs

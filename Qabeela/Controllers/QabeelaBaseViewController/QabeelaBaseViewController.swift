@@ -420,7 +420,7 @@ class QabeelaBaseViewController: UIViewController {
         }
     }
     
-    func performLogout() {
+    func clearSessionData() {
         // Clear view tracking data on logout
         ViewTracker.shared.clearAllViewTracking()
         
@@ -448,6 +448,10 @@ class QabeelaBaseViewController: UIViewController {
         UserDefaults.standard.synchronize()
         
         clearRealmDatabase()
+    }
+    
+    func performLogout() {
+        clearSessionData()
         
         // Load the Main storyboard
         let storyboard = UIStoryboard(name: "Main", bundle: nil)

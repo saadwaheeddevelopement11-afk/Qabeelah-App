@@ -5146,6 +5146,7 @@
                         <outlet property="firstNameLbl" destination="QsJ-pk-4Tr" id="yjn-gr-lS5"/>
                         <outlet property="followProfileBtn" destination="l1q-sQ-26o" id="9lu-dy-L5i"/>
                         <outlet property="followersLbl" destination="ja8-VY-7yt" id="m8I-0s-UNn"/>
+                        <outlet property="gotoFollowersBtn" destination="fzz-Ob-OKN" id="zvF-h0-2fW"/>
                         <outlet property="likesLbl" destination="0yE-Rz-cge" id="7qG-h2-ugN"/>
                         <outlet property="noVideosLbl" destination="l2n-3D-qTi" id="5z1-mV-Npr"/>
                         <outlet property="profileContyellowView" destination="zpr-Xt-fby" id="H8P-kG-QIf"/>

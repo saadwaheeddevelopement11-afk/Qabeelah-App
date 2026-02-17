@@ -13,6 +13,7 @@ target 'Qabeela' do
   pod 'Firebase/Auth'
   pod 'Firebase/Crashlytics'
   pod 'Firebase/Analytics'
+  pod 'Firebase/Performance'
   pod 'GoogleSignIn'
   pod 'SVPinView'
   pod 'SDWebImage'
