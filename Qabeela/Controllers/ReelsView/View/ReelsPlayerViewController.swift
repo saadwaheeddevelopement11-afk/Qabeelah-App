@@ -11,6 +11,7 @@ import AVKit
 class ReelsPlayerViewController: QabeelaBaseViewController {
     
     @IBOutlet weak var collectionView: UICollectionView!
+    @IBOutlet weak var backButton: UIButton!
     
     var videoURLs: [URL] = []
     var paginatedReels: PaginatedReels?
@@ -67,6 +68,14 @@ class ReelsPlayerViewController: QabeelaBaseViewController {
         //resumeVideoPlaybackIfNeeded()
         
         self.tabBarController?.tabBar.isHidden = false
+    }
+    
+    @IBAction func backButtonTapped(_ sender: UIButton) {
+        if let tabBarController = self.tabBarController {
+            tabBarController.selectedIndex = 0
+        } else {
+            self.navigationController?.popViewController(animated: true)
+        }
     }
     
     private func loadReelsFromAPI() {

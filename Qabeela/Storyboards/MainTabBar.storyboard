@@ -2160,13 +2160,27 @@
                                     <constraint firstAttribute="height" constant="1" id="B0u-xC-bfA"/>
                                 </constraints>
                             </view>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="KtF-QO-HHy">
+                                <rect key="frame" x="0.0" y="94" width="50" height="50"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="50" id="8LA-Lp-iSX"/>
+                                    <constraint firstAttribute="height" constant="50" id="owE-zE-Hb9"/>
+                                </constraints>
+                                <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                <state key="normal" image="backIcon"/>
+                                <connections>
+                                    <action selector="backButtonTapped:" destination="NtR-Sb-vNz" eventType="touchUpInside" id="4me-kM-KzK"/>
+                                </connections>
+                            </button>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="EAU-wV-929"/>
                         <color key="backgroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                         <constraints>
                             <constraint firstItem="EAU-wV-929" firstAttribute="trailing" secondItem="jbn-jk-BIz" secondAttribute="trailing" id="Jya-cL-NRQ"/>
                             <constraint firstItem="EAU-wV-929" firstAttribute="trailing" secondItem="BKv-wo-z2P" secondAttribute="trailing" id="OOu-Ll-tYj"/>
+                            <constraint firstItem="KtF-QO-HHy" firstAttribute="leading" secondItem="EAU-wV-929" secondAttribute="leading" id="Phn-UT-SiX"/>
                             <constraint firstItem="jbn-jk-BIz" firstAttribute="leading" secondItem="EAU-wV-929" secondAttribute="leading" id="bFF-KV-6U6"/>
+                            <constraint firstItem="KtF-QO-HHy" firstAttribute="top" secondItem="EAU-wV-929" secondAttribute="top" id="kCY-5j-ipq"/>
                             <constraint firstItem="BKv-wo-z2P" firstAttribute="top" secondItem="jbn-jk-BIz" secondAttribute="bottom" id="mZN-EK-ZTe"/>
                             <constraint firstItem="EAU-wV-929" firstAttribute="bottom" secondItem="BKv-wo-z2P" secondAttribute="bottom" id="nGI-K0-h2T"/>
                             <constraint firstItem="BKv-wo-z2P" firstAttribute="leading" secondItem="EAU-wV-929" secondAttribute="leading" id="nnd-Zb-SNT"/>
@@ -2175,6 +2189,7 @@
                     </view>
                     <navigationItem key="navigationItem" id="u8h-C4-xjE"/>
                     <connections>
+                        <outlet property="backButton" destination="KtF-QO-HHy" id="Kei-UG-erx"/>
                         <outlet property="collectionView" destination="jbn-jk-BIz" id="xKd-oY-nbj"/>
                     </connections>
                 </viewController>
@@ -10358,13 +10373,13 @@
             <color red="0.14901960784313725" green="0.14901960784313725" blue="0.14901960784313725" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
         <systemColor name="linkColor">
-            <color red="0.0" green="0.47843137250000001" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.0" green="0.47843137254901963" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
         <systemColor name="systemGreenColor">
-            <color red="0.20392156859999999" green="0.78039215689999997" blue="0.34901960780000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.20392156862745098" green="0.7803921568627451" blue="0.34901960784313724" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>

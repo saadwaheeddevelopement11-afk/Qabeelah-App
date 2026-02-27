@@ -31,7 +31,6 @@ class VideoFileManager {
     }
     
     // MARK: - Directory Management
-    
     private func createStorageDirectoryIfNeeded() {
         if !fileManager.fileExists(atPath: videoStorageDirectory.path) {
             do {
@@ -44,7 +43,6 @@ class VideoFileManager {
     }
     
     // MARK: - Save Video File
-    
     /// Saves a video file to persistent storage for retry purposes
     /// - Parameters:
     ///   - sourceURL: The original video file URL
@@ -103,7 +101,6 @@ class VideoFileManager {
     }
     
     // MARK: - Get Video File Path
-    
     /// Gets the persistent file path for a video record
     /// - Parameter recordId: The MediaRecord ID
     /// - Returns: The file path if it exists and is not expired, nil otherwise
