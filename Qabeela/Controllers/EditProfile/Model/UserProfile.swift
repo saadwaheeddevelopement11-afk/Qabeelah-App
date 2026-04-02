@@ -24,6 +24,7 @@ struct UserProfile: Codable {
     let gender: String?
     let dislikes: Int?
     let commentsCount: Int?
+    let joinedCommunitiesCount: Int?
     
     enum CodingKeys: String, CodingKey {
         case id
@@ -43,6 +44,7 @@ struct UserProfile: Codable {
         case gender
         case dislikes
         case commentsCount = "comments_count"
+        case joinedCommunitiesCount = "joined_communities_count"
     }
 }
 

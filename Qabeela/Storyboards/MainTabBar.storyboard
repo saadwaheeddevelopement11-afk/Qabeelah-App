@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24506" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="Wng-8R-M9W">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24765" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="Wng-8R-M9W">
     <device id="retina6_0" orientation="portrait" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24504"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24743"/>
         <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="System colors in document resources" minToolsVersion="11.0"/>
@@ -4518,6 +4518,12 @@
                                     <constraint firstItem="Tlz-ZI-ZRB" firstAttribute="centerY" secondItem="XEb-tb-obI" secondAttribute="centerY" id="nyt-cc-eJG"/>
                                 </constraints>
                             </view>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="No Communities joined yet" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="8Lq-JO-3OD">
+                                <rect key="frame" x="108.33333333333333" y="413.66666666666669" width="173.66666666666669" height="17"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <nil key="highlightedColor"/>
+                            </label>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="ltG-M8-Vmj">
                                 <rect key="frame" x="12" y="173.66666666666669" width="366" height="602.33333333333326"/>
                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -4526,8 +4532,10 @@
                         <viewLayoutGuide key="safeArea" id="d15-ZP-GcQ"/>
                         <color key="backgroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                         <constraints>
+                            <constraint firstItem="8Lq-JO-3OD" firstAttribute="centerX" secondItem="PDt-Ls-eSY" secondAttribute="centerX" id="Duc-nE-1rE"/>
                             <constraint firstItem="ltG-M8-Vmj" firstAttribute="top" secondItem="XEb-tb-obI" secondAttribute="bottom" constant="12" id="Jgd-pr-ba3"/>
                             <constraint firstItem="XEb-tb-obI" firstAttribute="top" secondItem="d15-ZP-GcQ" secondAttribute="top" id="Q8R-Sc-g4l"/>
+                            <constraint firstItem="8Lq-JO-3OD" firstAttribute="centerY" secondItem="PDt-Ls-eSY" secondAttribute="centerY" id="S69-dp-WyA"/>
                             <constraint firstItem="XEb-tb-obI" firstAttribute="leading" secondItem="d15-ZP-GcQ" secondAttribute="leading" id="Ui2-xH-64E"/>
                             <constraint firstItem="ltG-M8-Vmj" firstAttribute="leading" secondItem="d15-ZP-GcQ" secondAttribute="leading" constant="12" id="gLy-Jk-xEH"/>
                             <constraint firstItem="d15-ZP-GcQ" firstAttribute="trailing" secondItem="ltG-M8-Vmj" secondAttribute="trailing" constant="12" id="hJO-gc-gH4"/>
@@ -4538,6 +4546,8 @@
                     </view>
                     <connections>
                         <outlet property="communitiesTblView" destination="ltG-M8-Vmj" id="zYO-R9-HTW"/>
+                        <outlet property="noCommunitiesYetLbl" destination="8Lq-JO-3OD" id="ZJI-hy-SRb"/>
+                        <outlet property="toptitleLbl" destination="g1d-W6-A0f" id="wgU-6y-MbX"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iBu-ne-lE4" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
@@ -4811,10 +4821,10 @@
                                                                                 <rect key="frame" x="0.0" y="0.0" width="287.33333333333331" height="65"/>
                                                                                 <subviews>
                                                                                     <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" distribution="fillEqually" spacing="5" translatesAutoresizingMaskIntoConstraints="NO" id="c5p-eM-F6Q">
-                                                                                        <rect key="frame" x="0.0" y="0.0" width="287.33333333333331" height="40"/>
+                                                                                        <rect key="frame" x="0.0" y="0.0" width="287.33333333333331" height="30"/>
                                                                                         <subviews>
                                                                                             <view contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="QbA-OP-Inp">
-                                                                                                <rect key="frame" x="0.0" y="0.0" width="141" height="40"/>
+                                                                                                <rect key="frame" x="0.0" y="0.0" width="141" height="30"/>
                                                                                                 <subviews>
                                                                                                     <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="0eR-ia-Sdf">
                                                                                                         <rect key="frame" x="12" y="7" width="98" height="16"/>
@@ -4859,10 +4869,10 @@
                                                                                                 </constraints>
                                                                                             </view>
                                                                                             <view contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Syl-ob-xhv">
-                                                                                                <rect key="frame" x="146" y="0.0" width="141.33333333333337" height="40"/>
+                                                                                                <rect key="frame" x="146" y="0.0" width="141.33333333333337" height="30"/>
                                                                                                 <subviews>
                                                                                                     <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="SQs-oa-ba6">
-                                                                                                        <rect key="frame" x="12.000000000000028" y="6" width="77.333333333333329" height="17.666666666666671"/>
+                                                                                                        <rect key="frame" x="12.000000000000028" y="6" width="77.333333333333329" height="17.666666666666668"/>
                                                                                                         <subviews>
                                                                                                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="viewsIcon" translatesAutoresizingMaskIntoConstraints="NO" id="5be-0C-QUo">
                                                                                                                 <rect key="frame" x="0.0" y="0.0" width="17.666666666666668" height="17.666666666666668"/>
@@ -4889,10 +4899,10 @@
                                                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                                     </stackView>
                                                                                     <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" distribution="fillEqually" spacing="5" translatesAutoresizingMaskIntoConstraints="NO" id="rW2-aQ-hij">
-                                                                                        <rect key="frame" x="0.0" y="45" width="287.33333333333331" height="20"/>
+                                                                                        <rect key="frame" x="0.0" y="35" width="287.33333333333331" height="30"/>
                                                                                         <subviews>
                                                                                             <view contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="3Al-22-flv">
-                                                                                                <rect key="frame" x="0.0" y="0.0" width="141" height="20"/>
+                                                                                                <rect key="frame" x="0.0" y="0.0" width="141" height="30"/>
                                                                                                 <subviews>
                                                                                                     <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="b0j-3P-mlO">
                                                                                                         <rect key="frame" x="12" y="3.6666666666666856" width="69.666666666666671" height="17"/>
@@ -4922,7 +4932,7 @@
                                                                                                 </constraints>
                                                                                             </view>
                                                                                             <view contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="5hC-Ge-10S">
-                                                                                                <rect key="frame" x="146" y="0.0" width="141.33333333333337" height="20"/>
+                                                                                                <rect key="frame" x="146" y="0.0" width="141.33333333333337" height="30"/>
                                                                                                 <subviews>
                                                                                                     <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="uC5-hE-xwS">
                                                                                                         <rect key="frame" x="12.000000000000028" y="3.6666666666666856" width="122" height="17.666666666666668"/>

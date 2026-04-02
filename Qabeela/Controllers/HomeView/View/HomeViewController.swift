@@ -61,6 +61,29 @@ class HomeViewController: QabeelaBaseViewController {
         updateJoinedCommunitiesList()
     }
     
+    // MARK: - Home tab reselect handling
+    /// Called when user taps the Home tab while already on Home.
+    /// Scrolls to top and reloads first page.
+    func handleHomeReselected() {
+        guard isViewLoaded else { return }
+        
+        // Scroll to top first
+        let topOffsetY = -videosTblView.adjustedContentInset.top
+        videosTblView.setContentOffset(CGPoint(x: 0, y: max(0, topOffsetY)), animated: true)
+        
+        // Reset pagination state
+        currentPage = 1
+        isFetchingMore = false
+        isFetching = false
+        isLastPage = false
+        isLoadingVideos = true
+        
+        // Clear and reload with page=1
+        videos.removeAll()
+        videosTblView.reloadData()
+        loadVideos(page: currentPage)
+    }
+    
     override func onNetworkReconnect() {
         guard self.isTopMostViewController() else {
             print("⛔️ Not topmost VC. Skipping API calls.")

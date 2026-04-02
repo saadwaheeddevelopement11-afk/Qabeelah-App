@@ -10,27 +10,32 @@ import UIKit
 class CommunitiesInfoVC: UIViewController {
     
     @IBOutlet weak var communitiesTblView: UITableView!
-
+    @IBOutlet weak var toptitleLbl: UILabel!
+    @IBOutlet weak var noCommunitiesYetLbl: UILabel!
+    
     var communitiesJoinedByUser: [CommunitiesJoinedByUser] = []
+    var isOwnProfile = true
+    var userId: Int?
 
     override func viewDidLoad() {
         super.viewDidLoad()
         communitiesTblView.delegate = self
         communitiesTblView.dataSource = self
         communitiesTblView.register(UINib(nibName: "CommunitiesTblViewCell", bundle: .main), forCellReuseIdentifier: "CommunitiesTblViewCell")
-        
-        getJoinedComminituesBtUser()
+        noCommunitiesYetLbl.isHidden = true
+        if isOwnProfile {
+            getJoinedComminituesBtUser(userId: UserDefaults.standard.integer(forKey: Constants().kUserID))
+            self.toptitleLbl.text = "My Communities"
+        } else {
+            getJoinedComminituesBtUser(userId: userId ?? 0)
+            self.toptitleLbl.text = "Joined Communities"
+        }
     }
     
-    func getJoinedComminituesBtUser() {
+    func getJoinedComminituesBtUser(userId: Int) {
         Loader.shared.showLoader(on: self.view)
-        getAPIResponse(api: .communitiesJoinedByUsers,
-                       querUrl: nil,
-                       parameter: nil,
-                       urlEncoding: nil,
-                       jsonEncoding: .default,
-                       method: .get,
-                       header: getHeaderContent()) { response in
+                
+        getApiResponseWithString(api: Constants().kBaseURL + "/communities_joined_by_users?user_id=\(userId)", querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
             Loader.shared.hideLoader()
             print("Response: \(response)")
             
@@ -38,11 +43,33 @@ class CommunitiesInfoVC: UIViewController {
                 let result = try JSONDecoder().decode(CommunitiesJoinedByUSerResponse.self, from: response)
                 self.communitiesJoinedByUser = result.communities_list
                 DispatchQueue.main.async {
+                    self.updateEmptyState()
                     self.communitiesTblView.reloadData()
                 }
             } catch {
                 print("❌ Parsing error: \(error)")
+                DispatchQueue.main.async {
+                    self.updateEmptyState()
+                }
             }
+        }
+    }
+    
+    // Handle empty state
+    func updateEmptyState() {
+        if communitiesJoinedByUser.isEmpty {
+            communitiesTblView.isHidden = true
+            noCommunitiesYetLbl.isHidden = false
+            
+            // Update the label text based on profile type
+            if isOwnProfile {
+                noCommunitiesYetLbl.text = "You haven't joined any communities yet"
+            } else {
+                noCommunitiesYetLbl.text = "This user hasn't joined any communities yet"
+            }
+        } else {
+            communitiesTblView.isHidden = false
+            noCommunitiesYetLbl.isHidden = true
         }
     }
     

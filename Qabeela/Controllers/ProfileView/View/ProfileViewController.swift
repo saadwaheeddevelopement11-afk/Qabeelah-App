@@ -101,15 +101,16 @@ class ProfileViewController: QabeelaBaseViewController {
             threeDotsButton.isHidden = true
             gotoFollowersBtn.isEnabled = true
             gotoFollowersBtn.alpha = 1.0
+            //Load all the data from all the APIs
         }
         
-        //Load all the data from all the APIs
         if UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
             self.loadData()
-            let joinedCommunities = UserDefaults.standard.array(forKey: Constants().joinedCommunities) as? [Int] ?? []
-            communitiesCountLbl.text = "\(joinedCommunities.count) Communities"
+            if !isOtherProfile {
+                let joinedCommunities = UserDefaults.standard.array(forKey: Constants().joinedCommunities) as? [Int] ?? []
+                communitiesCountLbl.text = "\(joinedCommunities.count) Communities"
+            }
         }
-        
         // Setup swipe gestures for switching between videos and moods
         setupSwipeGestures()
         
@@ -117,9 +118,31 @@ class ProfileViewController: QabeelaBaseViewController {
         setupKeyboardDismissal()
     }
     
-//    @objc private func dismissKeyboards() {
-//        view.endEditing(true)
-//    }
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        
+        setupRefreshControl()
+        
+        // Check if the user is logged in
+        if !UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
+            
+            let storyboard = UIStoryboard(name: "Main", bundle: nil)
+            if let viewController = storyboard.instantiateViewController(withIdentifier: "LoginSignUpViewController") as? LoginSignUpViewController {
+                viewController.comingFrom = .profileVC
+                viewController.loginSignUpDelegate = self
+                self.navigationController?.pushViewController(viewController, animated: true)
+            } else {
+                print("Could not instantiate LoginSignUpViewController")
+            }
+            let joinedCommunities = UserDefaults.standard.array(forKey: Constants().joinedCommunities) as? [Int] ?? []
+            communitiesCountLbl.text = "\(joinedCommunities.count) Communities"
+        }
+        
+        // Enable the interactive pop gesture
+        self.navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+        self.navigationController?.interactivePopGestureRecognizer?.delegate = self
+        
+    }
     
     private func setupSwipeGestures() {
         // Swipe left to go to moods (segment 1)
@@ -177,32 +200,6 @@ class ProfileViewController: QabeelaBaseViewController {
         if UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
             self.loadData()
         }
-    }
-    
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-        
-        setupRefreshControl()
-        
-        // Check if the user is logged in
-        if !UserDefaults.standard.bool(forKey: Constants().kIsLoggedIn) {
-            
-            let storyboard = UIStoryboard(name: "Main", bundle: nil)
-            if let viewController = storyboard.instantiateViewController(withIdentifier: "LoginSignUpViewController") as? LoginSignUpViewController {
-                viewController.comingFrom = .profileVC
-                viewController.loginSignUpDelegate = self
-                self.navigationController?.pushViewController(viewController, animated: true)
-            } else {
-                print("Could not instantiate LoginSignUpViewController")
-            }
-        }
-        
-        // Enable the interactive pop gesture
-        self.navigationController?.interactivePopGestureRecognizer?.isEnabled = true
-        self.navigationController?.interactivePopGestureRecognizer?.delegate = self
-        
-        let joinedCommunities = UserDefaults.standard.array(forKey: Constants().joinedCommunities) as? [Int] ?? []
-        communitiesCountLbl.text = "\(joinedCommunities.count) Communities"
     }
     
     func loadData() {
@@ -305,6 +302,7 @@ class ProfileViewController: QabeelaBaseViewController {
                     self.accountNameLbl.text = "@\(self.userProfile.first?.channelName ?? "")"
                     self.profileImg.setSafeAvatar(from: URL(string: self.userProfile.first?.avatar ?? ""))
                     self.firstNameLbl.text = self.userProfile.first?.username ?? ""
+                    self.communitiesCountLbl.text = "\(self.formatNumbers(self.userProfile.first?.joinedCommunitiesCount ?? 0)) Communities"
                     let subscribedProfiles = self.getSubscriptionList()
                     let userID = self.userProfile.first?.id ?? 0
                     
@@ -346,6 +344,7 @@ class ProfileViewController: QabeelaBaseViewController {
                     self.accountNameLbl.text = "@\(self.userProfile.first?.channelName ?? "")"
                     self.profileImg.setSafeAvatar(from: URL(string: self.userProfile.first?.avatar ?? ""))
                     self.firstNameLbl.text = self.userProfile.first?.username ?? ""
+                    self.communitiesCountLbl.text = "\(self.formatNumbers(self.userProfile.first?.joinedCommunitiesCount ?? 0)) Communities"
                     completion()
                 }
             }
@@ -516,7 +515,7 @@ class ProfileViewController: QabeelaBaseViewController {
             
             // Update communities count
             let joinedCommunities = UserDefaults.standard.array(forKey: Constants().joinedCommunities) as? [Int] ?? []
-            self.communitiesCountLbl.text = "\(joinedCommunities.count) Communities"
+            self.communitiesCountLbl.text = "\(self.formatNumbers(joinedCommunities.count)) Communities"
         }
     }
     
@@ -597,6 +596,8 @@ class ProfileViewController: QabeelaBaseViewController {
     @IBAction func communtiesInfoBtn(_ sender: UIButton) {
         
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "CommunitiesInfoVC") as? CommunitiesInfoVC {
+            vc.isOwnProfile = isOtherProfile ? false : true
+            vc.userId = isOtherProfile ? userProfile.first?.id : nil
             self.navigationController?.pushViewController(vc, animated: true)
         }
     }

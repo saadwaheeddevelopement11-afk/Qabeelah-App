@@ -50,18 +50,20 @@ class EditingToolsViewController: QabeelaBaseViewController {
     var currentlyPlayingIndexPath: IndexPath?
     
     let stickers = ["sticker_1", "sticker_2", "sticker_3", "sticker_4", "sticker_5", "sticker_6", "sticker_7", "sticker_8", "sticker_9", "sticker_10", "sticker_11", "sticker_12", "sticker_13", "sticker_14"]
-
+    
     override func viewDidLoad() {
         super.viewDidLoad()
-
+        
         // Set background to clear for transparent popup
         view.backgroundColor = .clear
-
+        
         // Dismiss when tapping outside the content view
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleBackgroundTap(_:)))
         tapGesture.cancelsTouchesInView = false
+        tapGesture.delegate = self  // Add this line
         view.addGestureRecognizer(tapGesture)
-
+        
+        
         stickersColv.delegate = self
         stickersColv.dataSource = self
         
@@ -106,19 +108,28 @@ class EditingToolsViewController: QabeelaBaseViewController {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
         try? AVAudioSession.sharedInstance().setActive(true)
     }
-
+    
     /// Handles taps on the background to dismiss the tools sheet
     @objc private func handleBackgroundTap(_ gesture: UITapGestureRecognizer) {
         let location = gesture.location(in: view)
-
-        // If tap is inside any of the visible content containers, ignore
+        
+        // Create an array of all content containers
         let containers: [UIView] = [addTextCont, addStickerCont, addMusicCont, cropCont]
+        
+        // Check if tap is inside any visible content container
         for container in containers where !container.isHidden {
             if container.frame.contains(location) {
                 return
             }
         }
-
+        
+        // Also check if tap is on any button inside the containers
+        // This prevents dismissing when tapping on buttons
+        let hitView = view.hitTest(location, with: nil)
+        if hitView is UIButton || hitView?.superview is UIButton {
+            return
+        }
+        
         // Tap was outside content → dismiss the controller
         dismiss(animated: true, completion: nil)
     }
@@ -144,15 +155,6 @@ class EditingToolsViewController: QabeelaBaseViewController {
         }
         musicTblView.reloadData()
     }
-    
-//    func getSounds() {
-//        getAPIResponse(api: .getSound, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
-//            print("Response: \(response)")
-//            self.sounds = self.parseSoundResponse(jsonData: response) ?? []
-//            self.filteredSounds = self.sounds
-//            self.musicTblView.reloadData()
-//        }
-//    }
     
     func getSounds() {
         // First load any locally saved sounds from Realm
@@ -231,23 +233,6 @@ class EditingToolsViewController: QabeelaBaseViewController {
         }
         task.resume()
     }
-
-//    func getLocalFileURL(for id: Int) -> URL? {
-//        
-//        let realm = try! Realm()
-//        
-//        if let existingSound = realm.object(ofType: Sound.self, forPrimaryKey: id) {
-//            if let localURL = URL(string: existingSound.localPath ?? "") {
-//                return localURL
-//            }
-//        }
-//        
-//        //        let fileManager = FileManager.default
-//        //        let documentsURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
-//        //        let fileURL = documentsURL.appendingPathComponent("\(title).mp3")
-//        //        return fileURL
-//        return nil
-//    }
     
     func getLocalFileURL(for sound: SoundModel?) -> URL? {
         guard let id = sound?.id else {return nil}
@@ -255,20 +240,6 @@ class EditingToolsViewController: QabeelaBaseViewController {
         let fileName = "sound_\(id).mp3" // Unique filename based on sound ID
         return documentsURL.appendingPathComponent(fileName)
     }
-    
-//    func isSoundDownloaded(id: Int) -> Bool {
-//        let realm = try! Realm()
-//        
-//        if let realmSound = realm.object(ofType: Sound.self, forPrimaryKey: id),
-//           let localPath = realmSound.localPath,
-//           !localPath.isEmpty {
-//            
-//            let fileURL = URL(fileURLWithPath: localPath)
-//            return FileManager.default.fileExists(atPath: fileURL.path)
-//        }
-//        
-//        return false
-//    }
     
     func isSoundDownloaded(id: Int) -> Bool {
         let realm = try! Realm()
@@ -291,17 +262,6 @@ class EditingToolsViewController: QabeelaBaseViewController {
         self.dismiss(animated: true)
         textEditorDelegate?.didEnterText(addTextTextView.text)
     }
-    
-//    @IBAction func musicSelectionDone(_ sender: UIButton) {
-//        
-//        guard selectedIndex != nil else {return}
-//        self.dismiss(animated: true)
-//        let id = filteredSounds[selectedIndex!].id
-//        let realm = try! Realm()
-//        guard let realmSound = realm.object(ofType: Sound.self, forPrimaryKey: id), let localPath = realmSound.localPath else { return }
-//        guard let url = URL(string: localPath) else {return}
-//        textEditorDelegate?.didAddMusic(url)
-//    }
     
     @IBAction func musicSelectionDone(_ sender: UIButton) {
         guard let selectedIndex = selectedIndex else {
@@ -361,28 +321,6 @@ class EditingToolsViewController: QabeelaBaseViewController {
         currentlyPlayingSound = sound
         updatePlayIcon(for: sound, isPlaying: true)
     }
-    
-//    func playSoundFromLocalPath(_ sound: SoundModel) {
-//        let realm = try! Realm()
-//        guard let realmSound = realm.object(ofType: Sound.self, forPrimaryKey: sound.id),
-//              let localPath = realmSound.localPath else { return }
-//        
-//        let fileURL = URL(fileURLWithPath: localPath)
-//        if FileManager.default.fileExists(atPath: localPath) {
-//            do {
-//                audioPlayer = try AVAudioPlayer(contentsOf: fileURL)
-//                audioPlayer?.delegate = self
-//                audioPlayer?.play()
-//                
-//                currentlyPlayingSound = sound
-//                updatePlayIcon(for: sound, isPlaying: true)
-//            } catch {
-//                print("Error playing sound: \(error.localizedDescription)")
-//            }
-//        } else {
-//            print("File does not exist at path: \(localPath)")
-//        }
-//    }
     
     func playSoundFromLocalPath(_ sound: SoundModel) {
         stopCurrentAudio() // Stop any currently playing audio
@@ -444,6 +382,30 @@ class EditingToolsViewController: QabeelaBaseViewController {
     }
 }
 
+extension EditingToolsViewController: UIGestureRecognizerDelegate {
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        // Get the location of the touch
+        let location = touch.location(in: view)
+        
+        // Check if the touch is on any button or interactive element
+        let hitView = view.hitTest(location, with: nil)
+        
+        // Don't trigger gesture if touching:
+        // 1. Any UIButton
+        // 2. Any UITableViewCell
+        // 3. Any UICollectionViewCell
+        // 4. Any UITextView
+        if hitView is UIButton ||
+           hitView is UITableViewCell ||
+           hitView is UICollectionViewCell ||
+           hitView is UITextView {
+            return false
+        }
+        
+        return true
+    }
+}
+
 extension EditingToolsViewController: UICollectionViewDelegate, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -474,48 +436,48 @@ extension EditingToolsViewController: UITableViewDelegate, UITableViewDataSource
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-            guard let cell = tableView.dequeueReusableCell(withIdentifier: "MusicListTblViewCell") as? MusicListTblViewCell else { return UITableViewCell() }
-            
-            let sound = filteredSounds[indexPath.row]
-            cell.configure(with: sound)
-            
-            // Configure play button
-            cell.playBtn.tag = indexPath.row
+        guard let cell = tableView.dequeueReusableCell(withIdentifier: "MusicListTblViewCell") as? MusicListTblViewCell else { return UITableViewCell() }
+        
+        let sound = filteredSounds[indexPath.row]
+        cell.configure(with: sound)
+        
+        // Configure play button
+        cell.playBtn.tag = indexPath.row
         if isSoundDownloaded(id: sound.id) {
-                cell.playImg.image = (currentlyPlayingSound == sound && audioPlayer?.isPlaying == true) ? UIImage(systemName: "pause.fill") : UIImage(systemName: "play.fill")
-                cell.playBtn.removeTarget(self, action: #selector(playSoundFromURL(_:)), for: .touchUpInside)
-                cell.playBtn.addTarget(self, action: #selector(playSound(_:)), for: .touchUpInside)
-            } else {
-                cell.playImg.image = UIImage(systemName: "play.fill")
-                cell.playBtn.removeTarget(self, action: #selector(playSound(_:)), for: .touchUpInside)
-                cell.playBtn.addTarget(self, action: #selector(playSoundFromURL(_:)), for: .touchUpInside)
-            }
-            
-            // Configure select/download button
-            cell.selectOrDownloadBtn.tag = indexPath.row
-            if isSoundDownloaded(id: sound.id) {
-                cell.selectOrDownloadImg.image = sound.isSelected ? UIImage(named: "greenTick") : nil
-                cell.selectOrDownloadBtn.removeTarget(self, action: #selector(downloadAndSelectSound(_:)), for: .touchUpInside)
-                cell.selectOrDownloadBtn.addTarget(self, action: #selector(selectSound(_:)), for: .touchUpInside)
-            } else {
-                cell.selectOrDownloadImg.image = UIImage(named: "downloadIcon")
-                cell.selectOrDownloadBtn.removeTarget(self, action: #selector(selectSound(_:)), for: .touchUpInside)
-                cell.selectOrDownloadBtn.addTarget(self, action: #selector(downloadAndSelectSound(_:)), for: .touchUpInside)
-            }
-            
-            return cell
+            cell.playImg.image = (currentlyPlayingSound == sound && audioPlayer?.isPlaying == true) ? UIImage(systemName: "pause.fill") : UIImage(systemName: "play.fill")
+            cell.playBtn.removeTarget(self, action: #selector(playSoundFromURL(_:)), for: .touchUpInside)
+            cell.playBtn.addTarget(self, action: #selector(playSound(_:)), for: .touchUpInside)
+        } else {
+            cell.playImg.image = UIImage(systemName: "play.fill")
+            cell.playBtn.removeTarget(self, action: #selector(playSound(_:)), for: .touchUpInside)
+            cell.playBtn.addTarget(self, action: #selector(playSoundFromURL(_:)), for: .touchUpInside)
         }
+        
+        // Configure select/download button
+        cell.selectOrDownloadBtn.tag = indexPath.row
+        if isSoundDownloaded(id: sound.id) {
+            cell.selectOrDownloadImg.image = sound.isSelected ? UIImage(named: "greenTick") : nil
+            cell.selectOrDownloadBtn.removeTarget(self, action: #selector(downloadAndSelectSound(_:)), for: .touchUpInside)
+            cell.selectOrDownloadBtn.addTarget(self, action: #selector(selectSound(_:)), for: .touchUpInside)
+        } else {
+            cell.selectOrDownloadImg.image = UIImage(named: "downloadIcon")
+            cell.selectOrDownloadBtn.removeTarget(self, action: #selector(selectSound(_:)), for: .touchUpInside)
+            cell.selectOrDownloadBtn.addTarget(self, action: #selector(downloadAndSelectSound(_:)), for: .touchUpInside)
+        }
+        
+        return cell
+    }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let sound = filteredSounds[indexPath.row]
-
+        
         if isSoundDownloaded(id: sound.id) {
             // Deselect the previously selected sound (if any)
             if let selectedIndex = selectedIndex {
                 filteredSounds[selectedIndex].isSelected = false
                 musicTblView.reloadRows(at: [IndexPath(row: selectedIndex, section: 0)], with: .none)
             }
-
+            
             // Select the new sound
             filteredSounds[indexPath.row].isSelected = true
             selectedIndex = indexPath.row
@@ -532,7 +494,7 @@ extension EditingToolsViewController: UITableViewDelegate, UITableViewDataSource
                             self.filteredSounds[selectedIndex].isSelected = false
                             self.musicTblView.reloadRows(at: [IndexPath(row: selectedIndex, section: 0)], with: .none)
                         }
-
+                        
                         // Update the localPath and mark the sound as selected
                         self.filteredSounds[indexPath.row].localPath = localURL.path
                         self.filteredSounds[indexPath.row].isSelected = true
@@ -552,23 +514,23 @@ extension EditingToolsViewController: UITableViewDelegate, UITableViewDataSource
     
     @objc func selectSound(_ sender: UIButton) {
         let index = sender.tag
-
+        
         // Deselect the previously selected sound (if any)
         if let selectedIndex = selectedIndex {
             filteredSounds[selectedIndex].isSelected = false
             musicTblView.reloadRows(at: [IndexPath(row: selectedIndex, section: 0)], with: .none)
         }
-
+        
         // Select the new sound
         filteredSounds[index].isSelected = true
         selectedIndex = index
         musicTblView.reloadRows(at: [IndexPath(row: index, section: 0)], with: .none)
     }
-
+    
     @objc func downloadAndSelectSound(_ sender: UIButton) {
         let index = sender.tag
         let sound = filteredSounds[index]
-
+        
         guard let url = URL(string: sound.soundPath) else { return }
         downloadAndSaveFile(from: url, sound: sound, index: index) { success, localURL in
             if success, let localURL = localURL {
@@ -579,7 +541,7 @@ extension EditingToolsViewController: UITableViewDelegate, UITableViewDataSource
                         self.filteredSounds[selectedIndex].isSelected = false
                         self.musicTblView.reloadRows(at: [IndexPath(row: selectedIndex, section: 0)], with: .none)
                     }
-
+                    
                     // Update the localPath and mark the sound as selected
                     self.filteredSounds[index].localPath = localURL.path
                     self.filteredSounds[index].isSelected = true
@@ -607,71 +569,6 @@ extension EditingToolsViewController: UITableViewDelegate, UITableViewDataSource
             }
         }
     }
-    
-//    func downloadAndSaveFile(from url: URL, sound: SoundModel, index: Int, completion: @escaping (Bool, URL?) -> Void) {
-//        var updatedSound = filteredSounds[index]
-//        updatedSound.isDownloading = true
-//        filteredSounds[index] = updatedSound
-//        let indexPath = IndexPath(item: index, section: 0)
-//        musicTblView.reloadRows(at: [indexPath], with: .none)
-//
-//        let session = URLSession(configuration: .default)
-//        let downloadTask = session.downloadTask(with: url) { (tempLocalUrl, response, error) in
-//            if let error = error {
-//                print("Download error: \(error)")
-//                completion(false, nil)
-//                return
-//            }
-//
-//            guard let tempLocalUrl = tempLocalUrl else {
-//                print("Failed to retrieve temporary file URL")
-//                completion(false, nil)
-//                return
-//            }
-//
-//            // Save the downloaded file to the Documents directory
-//            let documentsDirectory = self.getDocumentsDirectory()
-//            let destinationURL = documentsDirectory.appendingPathComponent(sound.title)
-//
-//            // Check if the file already exists and delete it if needed
-//            if FileManager.default.fileExists(atPath: destinationURL.path) {
-//                do {
-//                    try FileManager.default.removeItem(at: destinationURL)
-//                } catch {
-//                    print("Error deleting existing file: \(error)")
-//                }
-//            }
-//
-//            // Move the downloaded file to the Documents directory
-//            do {
-//                try FileManager.default.moveItem(at: tempLocalUrl, to: destinationURL)
-//                print("File moved successfully to \(destinationURL.path)")
-//
-//                // Save the localPath to Realm
-//                self.saveLocalPathToRealm(sound: sound, localPath: destinationURL.path)
-//
-//                completion(true, destinationURL)
-//            } catch {
-//                print("Error saving file: \(error)")
-//                completion(false, nil)
-//            }
-//
-//            DispatchQueue.main.async {
-//                self.filteredSounds[index].isDownloading = false
-//                self.musicTblView.reloadRows(at: [indexPath], with: .none)
-//            }
-//        }
-//
-//        downloadTask.progressHandler { progress in
-//            DispatchQueue.main.async {
-//                print("Music download Progress: \(Float(progress))%")
-//                self.filteredSounds[index].progress = Float(progress)
-//                self.musicTblView.reloadRows(at: [indexPath], with: .none)
-//            }
-//        }
-//
-//        downloadTask.resume()
-//    }
     
     func downloadAndSaveFile(from url: URL, sound: SoundModel, index: Int, completion: @escaping (Bool, URL?) -> Void) {
         // Update UI to show downloading state
@@ -753,7 +650,7 @@ extension EditingToolsViewController: UITableViewDelegate, UITableViewDataSource
             DispatchQueue.main.async {
                 self.filteredSounds[index].progress = Float(progress)
                 if let cell = self.musicTblView.cellForRow(at: indexPath) as? MusicListTblViewCell {
-//                    cell.progressView.progress = Float(progress)
+                    //                    cell.progressView.progress = Float(progress)
                     cell.downloadPercentageLbl.text = "Downloading: \(Int(progress * 100))%" //"\(Int(progress))"
                     print("Progress: \(progress)")
                 }
@@ -762,15 +659,15 @@ extension EditingToolsViewController: UITableViewDelegate, UITableViewDataSource
         
         downloadTask.resume()
     }
-
+    
     func saveLocalPathToRealm(sound: SoundModel, localPath: String) {
         let realm = try! Realm()
-
+        
         if let existingSound = realm.object(ofType: Sound.self, forPrimaryKey: sound.id) {
             try! realm.write {
                 existingSound.localPath = localPath
             }
-
+            
             // Update the sounds array
             if let index = sounds.firstIndex(where: { $0.id == sound.id }) {
                 sounds[index].localPath = localPath
@@ -781,7 +678,7 @@ extension EditingToolsViewController: UITableViewDelegate, UITableViewDataSource
             try! realm.write {
                 realm.add(newSound)
             }
-
+            
             // Update the sounds array
             sounds.append(SoundModel(
                 id: newSound.id,
@@ -791,10 +688,10 @@ extension EditingToolsViewController: UITableViewDelegate, UITableViewDataSource
             ))
         }
     }
-
-//    func getDocumentsDirectory() -> URL {
-//        return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-//    }
+    
+    //    func getDocumentsDirectory() -> URL {
+    //        return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    //    }
     
     func getDocumentsDirectory() -> URL {
         return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -803,7 +700,7 @@ extension EditingToolsViewController: UITableViewDelegate, UITableViewDataSource
     func saveDownloadedFile(from location: URL, with fileName: String) -> URL {
         let documentsDirectory = getDocumentsDirectory()
         let destinationURL = documentsDirectory.appendingPathComponent(fileName)
-
+        
         // Check if file already exists and remove it before moving new one
         if FileManager.default.fileExists(atPath: destinationURL.path) {
             do {
@@ -812,7 +709,7 @@ extension EditingToolsViewController: UITableViewDelegate, UITableViewDataSource
                 print("Error deleting existing file: \(error)")
             }
         }
-
+        
         // Move the file to the destination
         do {
             try FileManager.default.moveItem(at: location, to: destinationURL)
@@ -868,7 +765,7 @@ extension EditingToolsViewController: AVAudioPlayerDelegate {
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         if flag {
             print("Sound finished playing successfully")
-
+            
             // Update the play icon back to play
             updatePlayIcon(for: currentlyPlayingSound ?? nil, isPlaying: false)
         } else {
