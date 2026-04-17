@@ -107,6 +107,9 @@ class VideoPlayerViewController: QabeelaBaseViewController {
     var isObservingPlayer = false
     private let maxPlaybackResolution = CGSize(width: 1920, height: 1080) // cap resolution for heavy videos
     
+    /// If PiP was requested on pop but never activates, we pause the player after a short delay (see `viewWillDisappear`).
+    var pipSilenceIfNotActivatedWorkItem: DispatchWorkItem?
+    
     var isFetchingRelatedVideos = false
     var currentVideoID: Int? // Track currently loaded video
     
@@ -186,11 +189,8 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         self.navigationController?.interactivePopGestureRecognizer?.isEnabled = true
         self.navigationController?.interactivePopGestureRecognizer?.delegate = self
         
-        if let storedVC = storedPlayerVC {
-            // Stop PiP before restoring
-            if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
-                pipController.stopPictureInPicture()
-            }
+        if storedPlayerVC != nil {
+            VideoPlayerViewController.silenceStoredPlaybackIfNeeded()
             storedPlayerVC = nil
         }
         
@@ -250,8 +250,21 @@ class VideoPlayerViewController: QabeelaBaseViewController {
             storedPlayerVC = self  // Store current instance
         }
         
+        pipSilenceIfNotActivatedWorkItem?.cancel()
+        pipSilenceIfNotActivatedWorkItem = nil
+        
         if isPlayerReady, let pipController = pipController, pipController.isPictureInPicturePossible {
             pipController.startPictureInPicture()
+            // PiP starts asynchronously; if it never becomes active, pause or audio continues in the background.
+            let work = DispatchWorkItem { [weak self] in
+                guard let self = self else { return }
+                guard self.pipController?.isPictureInPictureActive != true else { return }
+                self.player?.pause()
+                self.isPlaying = false
+                self.playPauseIcon.image = UIImage(named: "PlayIcon")
+            }
+            pipSilenceIfNotActivatedWorkItem = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: work)
         } else {
             // If PiP is not possible OR player is not ready, pause and reset the player
             print("Pausing player - either PiP not possible or player not ready.")
@@ -480,6 +493,9 @@ class VideoPlayerViewController: QabeelaBaseViewController {
     }
     
     func startStreaming() {
+        
+        pipSilenceIfNotActivatedWorkItem?.cancel()
+        pipSilenceIfNotActivatedWorkItem = nil
         
         isPlayerReady = false
         // Stop Picture-in-Picture if it's active
@@ -1051,10 +1067,17 @@ class VideoPlayerViewController: QabeelaBaseViewController {
     }
     
     deinit {
+        pipSilenceIfNotActivatedWorkItem?.cancel()
+        pipSilenceIfNotActivatedWorkItem = nil
+        
         hideControlsTimer?.invalidate()
         bufferingTimer?.invalidate()
         playbackTimer?.invalidate()
 
+        if let pip = pipController, pip.isPictureInPictureActive {
+            pip.stopPictureInPicture()
+        }
+        player?.pause()
         removeAVPlayerObservers()
         NotificationCenter.default.removeObserver(self)
     }

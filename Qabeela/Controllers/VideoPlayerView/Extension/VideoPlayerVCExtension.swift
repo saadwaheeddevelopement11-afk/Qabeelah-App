@@ -10,6 +10,24 @@ import AVKit
 
 extension VideoPlayerViewController {
     
+    /// Only allow automatic playback when this VC is still visible on screen.
+    private func canAutoplayNow() -> Bool {
+        return isViewLoaded && view.window != nil && isTopViewController()
+    }
+    
+    /// Pauses any off-screen player instance kept alive after pop (PiP handoff) and stops PiP if it is active.
+    /// Call before pushing a new `VideoPlayerViewController` so a previous session cannot keep playing audio.
+    static func silenceStoredPlaybackIfNeeded() {
+        guard let vc = storedPlayerVC else { return }
+        vc.pipSilenceIfNotActivatedWorkItem?.cancel()
+        vc.pipSilenceIfNotActivatedWorkItem = nil
+        vc.player?.pause()
+        vc.isPlaying = false
+        if let pip = vc.pipController, pip.isPictureInPictureActive {
+            pip.stopPictureInPicture()
+        }
+    }
+    
     func setupAVPlayerObservers() {
         guard let player = player else { return }
         
@@ -88,6 +106,15 @@ extension VideoPlayerViewController {
                 isPlayerReady = true // Set player ready when status is readyToPlay
                 player?.automaticallyWaitsToMinimizeStalling = false
                 setupSlider()
+                
+                guard canAutoplayNow() else {
+                    // User already left this screen (e.g. tapped Back before ready); never autoplay in background.
+                    player?.pause()
+                    isPlaying = false
+                    playPauseIcon.image = UIImage(named: "PlayIcon")
+                    return
+                }
+                
                 isPlaying = true
                 playPauseIcon.image = UIImage(named: "pauseIcon") // Update icon when ready
                 player?.play()
@@ -96,7 +123,7 @@ extension VideoPlayerViewController {
                     let seekTime = CMTime(seconds: watchedDuration, preferredTimescale: 1)
                     player?.seek(to: seekTime, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] finished in
                         if finished {
-                            if ((self?.isTopViewController()) != nil) {
+                            if self?.canAutoplayNow() == true {
                                 self?.player?.play()
                             } else {
                                 self?.player?.pause()

@@ -16,6 +16,17 @@ extension VideoPlayerViewController: AVPictureInPictureControllerDelegate {
     
     func pictureInPictureControllerDidStartPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
         print("PiP did start")
+        pipSilenceIfNotActivatedWorkItem?.cancel()
+        pipSilenceIfNotActivatedWorkItem = nil
+    }
+    
+    func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController, failedToStartPictureInPictureWithError error: Error) {
+        print("PiP failed to start: \(error.localizedDescription)")
+        pipSilenceIfNotActivatedWorkItem?.cancel()
+        pipSilenceIfNotActivatedWorkItem = nil
+        player?.pause()
+        isPlaying = false
+        playPauseIcon.image = UIImage(named: "PlayIcon")
     }
     
     func pictureInPictureControllerWillStopPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {

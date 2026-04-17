@@ -122,15 +122,8 @@ extension WatchLaterViewController: UITableViewDelegate, UITableViewDataSource {
             
             let selectedVideo = watchLater[indexPath.item]
             vc.selectedVideo = selectedVideo
+            VideoPlayerViewController.silenceStoredPlaybackIfNeeded()
             self.navigationController?.pushViewController(vc, animated: true)
-            guard let storedVC = storedPlayerVC else {
-                return
-            }
-
-            // Stop PiP before restoring
-            if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
-                pipController.stopPictureInPicture()
-            }
         }
     }
     

@@ -239,6 +239,7 @@ class DeepLinkHandler {
             // Navigate to Video Player
             if let videoPlayerVC = storyboard.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
                 videoPlayerVC.selectedVideo = video
+                VideoPlayerViewController.silenceStoredPlaybackIfNeeded()
                 
                 // Get navigation controller
                 if let navController = presentingVC.navigationController {

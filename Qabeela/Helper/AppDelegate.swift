@@ -407,6 +407,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             let storyboard = UIStoryboard(name: "MainTabBar", bundle: nil)
             if let videoVC = storyboard.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
                 videoVC.currentVideoID = Int(videoId)
+                VideoPlayerViewController.silenceStoredPlaybackIfNeeded()
                 navController.pushViewController(videoVC, animated: true)
             }
         }

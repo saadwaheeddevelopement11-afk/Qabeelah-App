@@ -52,6 +52,9 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
     private var isScrubbing = false
     private var isSeeking = false
     
+    // Add this property to store tap handler
+    private var urlTapHandler: ((URL) -> Void)?
+    
     // Track reel view
     private var currentReelId: Int?
     private var watchStartTime: Date?
@@ -114,7 +117,15 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
         videoProgressBar.progress = 0
         mediaPlayer?.delegate = self
         titleLbl.text = reel.title
-        descriptionLbl.text = reel.description
+        //descriptionLbl.text = reel.description
+        if let description = reel.description, !description.isEmpty {
+            configureDescriptionWithLinks(description) { [weak self] url in
+                self?.handleURLTap(url)
+            }
+        } else {
+            descriptionLbl.text = ""
+            descriptionLbl.isUserInteractionEnabled = false
+        }
         viewsLbl.text = Int(formatNumbers(reel.views ?? 0)) == 1 ? "\(formatNumbers(reel.views ?? 0)) View" : "\(formatNumbers(reel.views ?? 0)) Views"
         userNameLbl.text = reel.username
         likesCountLbl.text = "\(reel.likes)"
@@ -139,6 +150,23 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
             followLbl.text = "Follow" // Default fallback if userID is nil
             followLbl.textColor = .white
             followContView.backgroundColor = .clear
+        }
+    }
+    
+    // Handle URL tap
+    private func handleURLTap(_ url: URL) {
+        // Find parent view controller to present the web view
+        if let parentVC = findParentViewController() {
+            // Open in Safari or in-app web view
+            if UIApplication.shared.canOpenURL(url) {
+                // Option 1: Open in Safari
+                UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                
+                // Option 2: Or open in an in-app web view controller
+                // let webVC = WebViewController()
+                // webVC.url = url
+                // parentVC.present(webVC, animated: true)
+            }
         }
     }
     
@@ -254,7 +282,13 @@ extension ReelsPlayerCollectionViewCell: AGVideoPlayerViewDelegate {
         DispatchQueue.main.async {
             if !self.isScrubbing {
                 self.scrubberSlider.setValue(progress, animated: false) // No animation for smooth transition
-                self.videoProgressBar.setProgress(progress, animated: true)
+                if progress == 0.0 {
+                    print("Progress is 0.0")
+                    self.videoProgressBar.setProgress(progress, animated: false)
+                } else {
+                    self.videoProgressBar.setProgress(progress, animated: true)
+                    print("Progress is not 0.0")
+                }
                 
                 // Track watch time for view tracking
                 if let reelId = self.currentReelId, let startTime = self.watchStartTime, !self.hasTrackedView {
@@ -264,14 +298,13 @@ extension ReelsPlayerCollectionViewCell: AGVideoPlayerViewDelegate {
                     // If watched for at least 1 second, track the view
                     if watchTime >= 1.0 {
                         self.trackReelView(reelId: reelId)
-            }
-        }
+                    }
+                }
             }
         }
     }
     
     // MARK: - View Tracking
-    
     private func startViewTrackingTimer(for reelId: Int) {
         // Invalidate any existing timer
         viewTrackingTimer?.invalidate()
@@ -344,6 +377,81 @@ extension AVPlayer {
                 completion(true)
                 self?.play()
             }
+        }
+    }
+}
+
+// MARK: - URL Detection & Handling
+extension ReelsPlayerCollectionViewCell {
+    
+    func configureDescriptionWithLinks(_ text: String, tapHandler: @escaping (URL) -> Void) {
+        self.urlTapHandler = tapHandler
+        
+        // Enable user interaction on the label
+        descriptionLbl.isUserInteractionEnabled = true
+        
+        // Create attributed string
+        let attributedString = NSMutableAttributedString(string: text)
+        
+        // Detect URLs in the text
+        let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+        let matches = detector?.matches(in: text, options: [], range: NSRange(location: 0, length: text.utf16.count))
+        
+        // Apply link attributes to detected URLs
+        matches?.forEach { match in
+            guard let range = Range(match.range, in: text),
+                  let url = match.url else { return }
+            
+            // Add link attribute
+            attributedString.addAttribute(.link, value: url, range: match.range)
+            
+            // Optional: Add underline
+            attributedString.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: match.range)
+        }
+        
+        // Set text color and font
+        attributedString.addAttribute(.foregroundColor, value: UIColor.white, range: NSRange(location: 0, length: attributedString.length))
+        attributedString.addAttribute(.font, value: descriptionLbl.font ?? UIFont(name: "Lexend-Regular", size: 12)!, range: NSRange(location: 0, length: attributedString.length))
+        
+        descriptionLbl.attributedText = attributedString
+        
+        // Add tap gesture recognizer
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleLabelTap(_:)))
+        descriptionLbl.addGestureRecognizer(tapGesture)
+    }
+    
+    @objc private func handleLabelTap(_ gesture: UITapGestureRecognizer) {
+        guard let label = gesture.view as? UILabel else { return }
+        
+        // Get the location of the tap in the label
+        let layoutManager = NSLayoutManager()
+        let textContainer = NSTextContainer(size: label.bounds.size)
+        let textStorage = NSTextStorage(attributedString: label.attributedText ?? NSAttributedString())
+        
+        layoutManager.addTextContainer(textContainer)
+        textStorage.addLayoutManager(layoutManager)
+        
+        textContainer.lineFragmentPadding = 0
+        textContainer.lineBreakMode = label.lineBreakMode
+        textContainer.maximumNumberOfLines = label.numberOfLines
+        
+        let locationOfTouchInLabel = gesture.location(in: label)
+        let textBoundingBox = layoutManager.usedRect(for: textContainer)
+        let textContainerOffset = CGPoint(
+            x: (label.bounds.size.width - textBoundingBox.size.width) * 0.5 - textBoundingBox.origin.x,
+            y: (label.bounds.size.height - textBoundingBox.size.height) * 0.5 - textBoundingBox.origin.y
+        )
+        let locationOfTouchInTextContainer = CGPoint(
+            x: locationOfTouchInLabel.x - textContainerOffset.x,
+            y: locationOfTouchInLabel.y - textContainerOffset.y
+        )
+        
+        let characterIndex = layoutManager.characterIndex(for: locationOfTouchInTextContainer, in: textContainer, fractionOfDistanceBetweenInsertionPoints: nil)
+        
+        // Check if the tapped character is part of a link
+        if characterIndex < label.attributedText?.length ?? 0,
+           let url = label.attributedText?.attribute(.link, at: characterIndex, effectiveRange: nil) as? URL {
+            urlTapHandler?(url)
         }
     }
 }

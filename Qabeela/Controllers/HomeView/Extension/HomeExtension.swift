@@ -121,12 +121,8 @@ extension HomeViewController: ContinueWatchingTableViewCellDelegate {
         var videoToPlay = video
         videoToPlay.watchedDuration = duration
         vc.selectedVideo = videoToPlay
+        VideoPlayerViewController.silenceStoredPlaybackIfNeeded()
         navigationController?.pushViewController(vc, animated: true)
-        
-        guard let storedVC = storedPlayerVC else { return }
-        if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
-            pipController.stopPictureInPicture()
-        }
     }
     
     private func buildVideo(from item: ContinueWatchingItem) -> Video {

@@ -181,13 +181,7 @@ class NotificationNavigationHelper {
             videoPlayerVC.selectedVideo = video
             videoPlayerVC.currentVideoID = video.videoID
             
-            // Stop PiP if active
-            if let storedVC = storedPlayerVC,
-               let pipController = storedVC.pipController,
-               pipController.isPictureInPictureActive {
-                pipController.stopPictureInPicture()
-            }
-            
+            VideoPlayerViewController.silenceStoredPlaybackIfNeeded()
             nav.pushViewController(videoPlayerVC, animated: true)
         }
     }

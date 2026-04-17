@@ -9,6 +9,7 @@ import UIKit
 import SwiftyCam
 import Photos
 import AVFoundation
+import ImageIO
 
 protocol SwiftyRecordButtonDelegate: AnyObject {
     func setRecordingState(state: SwiftyRecordButton.RecordingState)
@@ -108,16 +109,19 @@ class CameraViewController: SwiftyCamViewController, UIImagePickerControllerDele
     override func didReceiveMemoryWarning() {
         super.didReceiveMemoryWarning()
         
-        // Cancel all active image generators on memory warning
+        // Cancel any ongoing thumbnail work to release buffers quickly
         for generator in activeImageGenerators {
             generator.cancelAllCGImageGeneration()
         }
         activeImageGenerators.removeAll()
         
-        // Clear thumbnail if not needed
-        if capturedMediaURL == nil {
-            thumbnailImg.image = nil
-        }
+        // Clear cached media references and UI to free memory
+        stopTimer()
+        capturedMediaURL = nil
+        thumbnailImg.image = nil
+        
+        // Drop cached responses to reduce memory footprint
+        URLCache.shared.removeAllCachedResponses()
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -146,17 +150,7 @@ class CameraViewController: SwiftyCamViewController, UIImagePickerControllerDele
         self.tabBarController?.tabBar.isHidden = true
         
         if let lastURL = capturedMediaURL {
-            // Load the image from the last URL
-            if let imageData = try? Data(contentsOf: lastURL) {
-                // Create a UIImage from the image data
-                if let image = UIImage(data: imageData) {
-                    // Resize the image to 100x100 resolution
-                    let thumbnailImage = image.resize(targetSize: CGSize(width: 100, height: 100))
-                    // Assign the thumbnail image to an image view or display it as needed
-                    // For example, if you have an imageView:
-                    self.thumbnailImg.image = thumbnailImage
-                }
-            }
+            loadThumbnail(for: lastURL, targetSize: CGSize(width: 100, height: 100))
         } else {
             self.thumbnailImg.image = .none
         }
@@ -606,6 +600,62 @@ extension CameraViewController: SwiftyCamViewControllerDelegate {
             } else {
                 print("Error generating thumbnail: \(error?.localizedDescription ?? "Unknown error")")
                 completion(nil)
+            }
+        }
+    }
+    
+    private func loadThumbnail(for url: URL, targetSize: CGSize) {
+        let lowercasedExt = url.pathExtension.lowercased()
+        let isVideo = ["mov", "mp4", "m4v"].contains(lowercasedExt)
+        
+        if isVideo {
+            let asset = AVAsset(url: url)
+            let generator = AVAssetImageGenerator(asset: asset)
+            generator.appliesPreferredTrackTransform = true
+            generator.maximumSize = targetSize
+            
+            // Track generator for cleanup on memory pressure
+            activeImageGenerators.append(generator)
+            
+            let time = CMTimeMake(value: 1, timescale: 1)
+            generator.generateCGImagesAsynchronously(forTimes: [NSValue(time: time)]) { [weak self] (_, image, _, _, _) in
+                guard let self = self else { return }
+                
+                if let index = self.activeImageGenerators.firstIndex(where: { $0 === generator }) {
+                    self.activeImageGenerators.remove(at: index)
+                }
+                
+                let uiImage = image.map { UIImage(cgImage: $0) }
+                DispatchQueue.main.async {
+                    self.thumbnailImg.image = uiImage
+                }
+            }
+        } else {
+            // Downsample still images to avoid loading full-resolution into memory
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                autoreleasepool {
+                    guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) else {
+                        return
+                    }
+                    
+                    let scale = UIScreen.main.scale
+                    let maxDimension = max(targetSize.width, targetSize.height) * scale
+                    let options: CFDictionary = [
+                        kCGImageSourceCreateThumbnailFromImageAlways: true,
+                        kCGImageSourceShouldCacheImmediately: true,
+                        kCGImageSourceShouldCache: false,
+                        kCGImageSourceThumbnailMaxPixelSize: maxDimension
+                    ] as CFDictionary
+                    
+                    guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options) else {
+                        return
+                    }
+                    
+                    let image = UIImage(cgImage: cgImage)
+                    DispatchQueue.main.async {
+                        self?.thumbnailImg.image = image
+                    }
+                }
             }
         }
     }

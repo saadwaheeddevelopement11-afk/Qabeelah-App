@@ -790,15 +790,8 @@ extension ProfileViewController: SelectOptionDelegate {
             if type == .video {
                 if let vc = self.storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
                     vc.selectedVideo = uploadedVideosByUser[index]
+                    VideoPlayerViewController.silenceStoredPlaybackIfNeeded()
                     self.navigationController?.pushViewController(vc, animated: true)
-                    guard let storedVC = storedPlayerVC else {
-                        return
-                    }
-
-                    // Stop PiP before restoring
-                    if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
-                        pipController.stopPictureInPicture()
-                    }
                 }
             } else {
                 if let vc = self.storyboard?.instantiateViewController(withIdentifier: "SelectedReelsPlayerViewController") as? SelectedReelsPlayerViewController {

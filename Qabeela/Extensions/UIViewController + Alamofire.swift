@@ -264,12 +264,21 @@ extension UIViewController {
         })
     }
     
-    func getApiResponseWithString(api: String, querUrl: String?, parameter: Parameters?, urlEncoding: URLEncoding?, jsonEncoding: JSONEncoding?, method: HTTPMethod, header: HTTPHeaders?, showloading:Bool = true, completion:@escaping (((Data) -> Void))) {
+    func getApiResponseWithString(api: String, querUrl: String?, parameter: Parameters?, urlEncoding: URLEncoding?, jsonEncoding: JSONEncoding?, method: HTTPMethod, header: HTTPHeaders?, showloading:Bool = true, invokeCompletionOnFailure: Bool = false, completion:@escaping (((Data) -> Void))) {
         
         if showloading {
             //IdeationProgress.shared.showProgress()
         }
+        
         AF.request(api, method: method, parameters: parameter, encoding: urlEncoding == nil ? jsonEncoding ?? JSONEncoding.default : urlEncoding ?? URLEncoding.default, headers: header).responseJSON(completionHandler: { response in
+            
+            let completeOnFailureIfNeeded: () -> Void = {
+                guard invokeCompletionOnFailure else { return }
+                DispatchQueue.main.async {
+                    completion(response.data ?? Data())
+                }
+            }
+            
             switch response.result {
             case .success(let JSON):
 
@@ -284,11 +293,13 @@ extension UIViewController {
                     if httpURLResponse.statusCode == 401 {
                         self.showToast(message: "Login session has expired.")
 //                        self.push(viewController: SignupViewController.self, storyboard: .Signup)
+                        completeOnFailureIfNeeded()
                         return
                     }
                     else if httpURLResponse.statusCode == 500 {
                         print("Error in server communication")
                         self.showToast(message: "Error in server communication")
+                        completeOnFailureIfNeeded()
                         return
                     }
                 }
@@ -299,6 +310,7 @@ extension UIViewController {
                 else {
                     print(msg)
                     self.showToast(message: msg)
+                    completeOnFailureIfNeeded()
                 }
             case .failure(let error):
                 Loader.shared.hideLoader()
@@ -357,6 +369,7 @@ extension UIViewController {
                     self.showToast(message: "Error: \(error.localizedDescription)")
                 }
                 print("Failure \(error)")
+                completeOnFailureIfNeeded()
             }
         })
     }

@@ -63,18 +63,11 @@ extension VideoPlayerViewController: UITableViewDelegate, UITableViewDataSource 
         countdownTimer = nil
         playNextVideoContV.isHidden = true
         
+        VideoPlayerViewController.silenceStoredPlaybackIfNeeded()
+        self.pipController?.stopPictureInPicture()
+        
         self.startStreaming()
         self.getRelatedVideos(videoId: selectedVideo?.videoID ?? 0)
-        
-        guard let storedVC = storedPlayerVC else {
-            self.pipController?.stopPictureInPicture()
-            return
-        }
-        
-        // Stop PiP before restoring
-        if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
-            pipController.stopPictureInPicture()
-        }
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {

@@ -113,15 +113,8 @@ extension HomeViewController: UITableViewDelegate, UITableViewDataSource {
         if let vc = self.storyboard?.instantiateViewController(withIdentifier: "VideoPlayerViewController") as? VideoPlayerViewController {
             let selectedVideo = videos[videoIndex]
             vc.selectedVideo = selectedVideo
+            VideoPlayerViewController.silenceStoredPlaybackIfNeeded()
             self.navigationController?.pushViewController(vc, animated: true)
-            
-            guard let storedVC = storedPlayerVC else {
-                return
-            }
-            
-            if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
-                pipController.stopPictureInPicture()
-            }
         }
     }
     

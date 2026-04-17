@@ -214,15 +214,8 @@ class WatchHistoryViewController: QabeelaBaseViewController {
                     } else {
                         videoPlayerVC.selectedVideo = self.videos.first
                     }
+                    VideoPlayerViewController.silenceStoredPlaybackIfNeeded()
                     self.navigationController?.pushViewController(videoPlayerVC, animated: true)
-                    guard let storedVC = storedPlayerVC else {
-                        return
-                    }
-
-                    // Stop PiP before restoring
-                    if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
-                        pipController.stopPictureInPicture()
-                    }
                 }
             }
         }

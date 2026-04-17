@@ -146,7 +146,6 @@ class NetworkMonitor {
     }
     
     // MARK: - Public Methods
-    
     func getCurrentStatus() -> NetworkStatus {
         return NetworkStatus(
             isConnected: isConnected,
@@ -236,7 +235,6 @@ class NetworkMonitor {
     }
     
     // MARK: - Debug Logging
-    
 #if DEBUG
     private func logNetworkStatus(_ path: NWPath, status: NetworkStatus) {
         print("=== Network Status Update ===")

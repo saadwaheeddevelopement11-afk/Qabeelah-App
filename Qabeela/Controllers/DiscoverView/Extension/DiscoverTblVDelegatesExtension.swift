@@ -262,12 +262,8 @@ extension DiscoverViewController: UITableViewDelegate, UITableViewDataSource {
                             privacy: video.privacy
                         )
                         vc.selectedVideo = convertedVideo
+                        VideoPlayerViewController.silenceStoredPlaybackIfNeeded()
                         self.navigationController?.pushViewController(vc, animated: true)
-                        
-                        guard let storedVC = storedPlayerVC else { return }
-                        if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
-                            pipController.stopPictureInPicture()
-                        }
                     }
                 }
             }
@@ -304,12 +300,8 @@ extension DiscoverViewController: UITableViewDelegate, UITableViewDataSource {
                         privacy: video.privacy
                     )
                     vc.selectedVideo = convertedVideo
+                    VideoPlayerViewController.silenceStoredPlaybackIfNeeded()
                     self.navigationController?.pushViewController(vc, animated: true)
-                    
-                    guard let storedVC = storedPlayerVC else { return }
-                    if let pipController = storedVC.pipController, pipController.isPictureInPictureActive {
-                        pipController.stopPictureInPicture()
-                    }
                 }
             }
         }

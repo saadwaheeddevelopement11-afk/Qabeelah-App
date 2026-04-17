@@ -11,41 +11,47 @@ extension HomeViewController {
     
     func loadData() {
         let dispatchGroup = DispatchGroup()
+        
         dispatchGroup.enter()
-        
-        guard let urlString = buildHomeVideosURL(page: currentPage, limit: 10) else {
-            dispatchGroup.leave()
-            return
-        }
-        
-        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
-            print(response)
-            self.isLoadingVideos = false
-            self.videos = self.parseJSON(data: response)
-            self.videos = self.videos.shuffled()
-            self.loadVideosWatchDurations(videos: self.videos) { [weak self] updatedVideos in
-                // Don't reload table view here
-                self?.videos = updatedVideos
+        if let urlString = buildHomeVideosURL(page: currentPage, limit: 10) {
+            getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent(), invokeCompletionOnFailure: true) { [weak self] response in
+                guard let self = self else {
+                    dispatchGroup.leave()
+                    return
+                }
+                DispatchQueue.main.async {
+                    self.isLoadingVideos = false
+                    self.videos = self.parseJSON(data: response).shuffled()
+                    self.loadVideosWatchDurations(videos: self.videos) { [weak self] updatedVideos in
+                        self?.videos = updatedVideos
+                    }
+                    dispatchGroup.leave()
+                }
             }
-            print(self.videos)
-            dispatchGroup.leave()
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.isLoadingVideos = false
+                dispatchGroup.leave()
+            }
         }
         
         dispatchGroup.enter()
-        
         let urlStringForReels = Constants().kBaseURL + "/shorts_mood?page=1&page_size=10"
-        getApiResponseWithString(api: urlStringForReels, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
-            self.isLoadingReels = false
-            self.paginatedReels = self.parseReelsJSON(data: response)
-            self.reels = self.paginatedReels?.data ?? []
-            self.reels = self.reels.shuffled() // This should now work
-            print("Final reels from paginated and shuffled response: \(self.reels)")
-            print(self.reels)
-            dispatchGroup.leave()
+        getApiResponseWithString(api: urlStringForReels, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent(), invokeCompletionOnFailure: true) { [weak self] response in
+            guard let self = self else {
+                dispatchGroup.leave()
+                return
+            }
+            DispatchQueue.main.async {
+                self.isLoadingReels = false
+                self.paginatedReels = self.parseReelsJSON(data: response)
+                self.reels = (self.paginatedReels?.data ?? []).shuffled()
+                dispatchGroup.leave()
+            }
         }
         
-        dispatchGroup.notify(queue: .main) {
-            // Reload the table view once both API calls are completed
+        dispatchGroup.notify(queue: .main) { [weak self] in
+            guard let self = self else { return }
             self.refreshControl.endRefreshing()
             self.videosTblView.reloadData()
         }
@@ -64,7 +70,7 @@ extension HomeViewController {
             return
         }
         
-        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent()) { response in
+        getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent(), invokeCompletionOnFailure: true) { response in
             DispatchQueue.main.async {
                 self.isFetchingMore = false
                 self.isLoadingVideos = false
