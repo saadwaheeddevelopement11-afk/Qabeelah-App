@@ -866,7 +866,7 @@
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                     <subviews>
                         <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="5" translatesAutoresizingMaskIntoConstraints="NO" id="rOM-Ot-3r5">
-                            <rect key="frame" x="0.0" y="0.0" width="390" height="192"/>
+                            <rect key="frame" x="0.0" y="0.0" width="390" height="213"/>
                             <subviews>
                                 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="e6t-nL-wVi" userLabel="secondView">
                                     <rect key="frame" x="0.0" y="0.0" width="390" height="50"/>
@@ -1297,25 +1297,25 @@
                                     </variation>
                                 </view>
                                 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="vcH-Ce-jBo" userLabel="fourthOne">
-                                    <rect key="frame" x="0.0" y="100" width="390" height="92"/>
+                                    <rect key="frame" x="0.0" y="100" width="390" height="113"/>
                                     <subviews>
                                         <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="OYO-X8-bVo">
-                                            <rect key="frame" x="8" y="0.0" width="374" height="84"/>
+                                            <rect key="frame" x="8" y="0.0" width="374" height="105"/>
                                             <subviews>
                                                 <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" distribution="fillProportionally" translatesAutoresizingMaskIntoConstraints="NO" id="Xvx-7L-5YW">
-                                                    <rect key="frame" x="0.0" y="5" width="374" height="79"/>
+                                                    <rect key="frame" x="0.0" y="5" width="374" height="100"/>
                                                     <subviews>
                                                         <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="5u4-NO-pPc" userLabel="top">
-                                                            <rect key="frame" x="0.0" y="0.0" width="374" height="39.666666666666664"/>
+                                                            <rect key="frame" x="0.0" y="0.0" width="374" height="50"/>
                                                             <subviews>
                                                                 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Comments" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="BYf-20-yVv">
-                                                                    <rect key="frame" x="12" y="0.0" width="73" height="39.666666666666664"/>
+                                                                    <rect key="frame" x="12" y="0.0" width="73" height="50"/>
                                                                     <fontDescription key="fontDescription" name="Lexend-Regular" family="Lexend" pointSize="14"/>
                                                                     <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                     <nil key="highlightedColor"/>
                                                                 </label>
                                                                 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="20" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="fzx-Df-7Ql">
-                                                                    <rect key="frame" x="91" y="12" width="14.666666666666671" height="15.333333333333336"/>
+                                                                    <rect key="frame" x="91" y="17.333333333333329" width="14.666666666666671" height="15.333333333333336"/>
                                                                     <fontDescription key="fontDescription" name="Mulish-Regular" family="Mulish" pointSize="12"/>
                                                                     <color key="textColor" white="0.66666666666666663" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                     <nil key="highlightedColor"/>
@@ -1332,7 +1332,7 @@
                                                             </constraints>
                                                         </view>
                                                         <view hidden="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Tl3-Li-UUP" userLabel="middle">
-                                                            <rect key="frame" x="0.0" y="39.666666666666657" width="374" height="25"/>
+                                                            <rect key="frame" x="0.0" y="50" width="374" height="25"/>
                                                             <subviews>
                                                                 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Comments are disabled by user" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="n0y-y5-4ck">
                                                                     <rect key="frame" x="87.666666666666686" y="0.0" width="199" height="25"/>
@@ -1350,10 +1350,10 @@
                                                             </constraints>
                                                         </view>
                                                         <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Dyj-Rb-Jza" userLabel="bottom">
-                                                            <rect key="frame" x="0.0" y="39.666666666666657" width="374" height="39.333333333333343"/>
+                                                            <rect key="frame" x="0.0" y="50" width="374" height="50"/>
                                                             <subviews>
                                                                 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="RFH-eq-qhK">
-                                                                    <rect key="frame" x="14" y="-0.33333333333331439" width="28" height="28"/>
+                                                                    <rect key="frame" x="14" y="3.6666666666666572" width="28" height="28"/>
                                                                     <subviews>
                                                                         <imageView userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="profilePlaceholder" translatesAutoresizingMaskIntoConstraints="NO" id="l2M-ai-X0B">
                                                                             <rect key="frame" x="0.0" y="0.0" width="28" height="28"/>
@@ -1370,10 +1370,10 @@
                                                                     </constraints>
                                                                 </view>
                                                                 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="6zO-GF-Z7X">
-                                                                    <rect key="frame" x="54" y="0.0" width="308" height="39.333333333333336"/>
+                                                                    <rect key="frame" x="54" y="0.0" width="308" height="50"/>
                                                                     <subviews>
                                                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Add a comment" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="3" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="co9-ZZ-1xK">
-                                                                            <rect key="frame" x="0.0" y="6.6666666666666856" width="308" height="14"/>
+                                                                            <rect key="frame" x="0.0" y="10.666666666666657" width="308" height="14"/>
                                                                             <fontDescription key="fontDescription" name="Mulish-Regular" family="Mulish" pointSize="11"/>
                                                                             <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                             <nil key="highlightedColor"/>
@@ -1391,7 +1391,7 @@
                                                                     </userDefinedRuntimeAttributes>
                                                                 </view>
                                                                 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="05i-jf-S4h">
-                                                                    <rect key="frame" x="0.0" y="0.0" width="374" height="39.333333333333336"/>
+                                                                    <rect key="frame" x="0.0" y="0.0" width="374" height="50"/>
                                                                     <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
                                                                     <connections>
                                                                         <action selector="commentsBtn:" destination="tfb-fF-Igr" eventType="touchUpInside" id="zPF-BC-BGd"/>

@@ -13,6 +13,7 @@ class AppTabBarController: UITabBarController, UITabBarControllerDelegate {
         super.viewDidLoad()
         // Do any additional setup after loading the view.
         self.delegate = self
+        configureMoodsTabIconIfNeeded()
     }
 
     func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
@@ -28,11 +29,18 @@ class AppTabBarController: UITabBarController, UITabBarControllerDelegate {
     }
 
     func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
-        // Existing behavior for Moods tab icon swap (if you still want it)
-        if tabBarController.selectedIndex == 2 {
-            let items = tabBarController.tabBar.items
-            items?[2].image = UIImage(named: "MoodsGrey")
-            items?[2].selectedImage = UIImage(named: "MoodsSelected")?.withRenderingMode(.alwaysOriginal)
-        }
+        // Re-apply icon config because iOS 26 can reset rendering on selection transitions.
+        configureMoodsTabIconIfNeeded()
+    }
+    
+    private func configureMoodsTabIconIfNeeded() {
+        guard let items = tabBar.items, items.count > 2 else { return }
+        
+        // Keep original rendering in both states to prevent disappearing icon on newer iOS versions.
+        let selected = UIImage(named: "MoodsSelected1")?.withRenderingMode(.alwaysOriginal)
+        let normal = UIImage(named: "MoodsSelected1")?.withRenderingMode(.alwaysOriginal)
+        
+        items[2].selectedImage = selected
+        items[2].image = normal
     }
 }

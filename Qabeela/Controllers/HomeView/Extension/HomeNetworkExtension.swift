@@ -12,6 +12,11 @@ extension HomeViewController {
     func loadData() {
         let dispatchGroup = DispatchGroup()
         
+        // Reset loading state at the beginning of a fresh home load.
+        isLoadingVideos = true
+        isLoadingReels = true
+        videosTblView.reloadData()
+        
         dispatchGroup.enter()
         if let urlString = buildHomeVideosURL(page: currentPage, limit: 10) {
             getApiResponseWithString(api: urlString, querUrl: nil, parameter: nil, urlEncoding: nil, jsonEncoding: .default, method: .get, header: getHeaderContent(), invokeCompletionOnFailure: true) { [weak self] response in
@@ -23,14 +28,20 @@ extension HomeViewController {
                     self.isLoadingVideos = false
                     self.videos = self.parseJSON(data: response).shuffled()
                     self.loadVideosWatchDurations(videos: self.videos) { [weak self] updatedVideos in
-                        self?.videos = updatedVideos
+                        DispatchQueue.main.async {
+                            self?.videos = updatedVideos
+                            self?.videosTblView.reloadData()
+                        }
                     }
+                    // Render videos immediately even if reels API is still pending.
+                    self.videosTblView.reloadData()
                     dispatchGroup.leave()
                 }
             }
         } else {
             DispatchQueue.main.async { [weak self] in
                 self?.isLoadingVideos = false
+                self?.videosTblView.reloadData()
                 dispatchGroup.leave()
             }
         }
@@ -46,6 +57,8 @@ extension HomeViewController {
                 self.isLoadingReels = false
                 self.paginatedReels = self.parseReelsJSON(data: response)
                 self.reels = (self.paginatedReels?.data ?? []).shuffled()
+                // Render reels immediately without waiting for videos refresh chain.
+                self.videosTblView.reloadData()
                 dispatchGroup.leave()
             }
         }

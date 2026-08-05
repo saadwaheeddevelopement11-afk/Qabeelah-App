@@ -50,16 +50,24 @@ extension VideoPlayerViewController {
     }
 
     func removeAVPlayerObservers() {
-        guard isObservingPlayer, let currentItem = player?.currentItem else { return }
-
+        if let token = periodicTimeObserverToken, let player = player {
+            player.removeTimeObserver(token)
+            periodicTimeObserverToken = nil
+        }
+        
+        guard isObservingPlayer, let currentItem = player?.currentItem else {
+            isObservingPlayer = false
+            return
+        }
+        
         currentItem.removeObserver(self, forKeyPath: "status")
         currentItem.removeObserver(self, forKeyPath: "playbackBufferEmpty")
         currentItem.removeObserver(self, forKeyPath: "playbackLikelyToKeepUp")
         currentItem.removeObserver(self, forKeyPath: "loadedTimeRanges")
-
+        
         NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: currentItem)
         NotificationCenter.default.removeObserver(self, name: .AVPlayerItemFailedToPlayToEndTime, object: currentItem)
-
+        
         isObservingPlayer = false
     }
     
@@ -241,10 +249,15 @@ extension VideoPlayerViewController {
     // Periodically Save Playback Progress
     func addPeriodicTimeObserver() {
         guard let player = player else { return }
+        
+        if let token = periodicTimeObserverToken {
+            player.removeTimeObserver(token)
+            periodicTimeObserverToken = nil
+        }
 
         // Observe every 1 second
         let time = CMTimeMakeWithSeconds(1.0, preferredTimescale: 600)
-        player.addPeriodicTimeObserver(forInterval: time, queue: .main) { [weak self] time in
+        periodicTimeObserverToken = player.addPeriodicTimeObserver(forInterval: time, queue: .main) { [weak self] time in
             guard let self = self, let playerItem = self.player?.currentItem else { return }
 
             let duration = CMTimeGetSeconds(playerItem.duration)

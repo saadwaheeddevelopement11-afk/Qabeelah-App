@@ -84,6 +84,7 @@ class VideoPlayerViewController: QabeelaBaseViewController {
     var pipController: AVPictureInPictureController?
     var playerItem: AVPlayerItem!
     var playerViewController: AVPlayerViewController!
+    var periodicTimeObserverToken: Any?
     
     var relatedVideos: [Video] = []
     var selectedVideo: Video?
@@ -246,32 +247,30 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         countdownTimer?.invalidate()
         countdownTimer = nil
         
-        if self.isMovingFromParent {
-            storedPlayerVC = self  // Store current instance
-        }
-        
         pipSilenceIfNotActivatedWorkItem?.cancel()
         pipSilenceIfNotActivatedWorkItem = nil
         
-        if isPlayerReady, let pipController = pipController, pipController.isPictureInPicturePossible {
+        let canAttemptPiPOnExit = isPlayerReady && (pipController?.isPictureInPicturePossible == true)
+        
+        if self.isMovingFromParent {
+            // Keep a stored instance only when PiP handoff is actually possible.
+            storedPlayerVC = canAttemptPiPOnExit ? self : nil
+        }
+        
+        if canAttemptPiPOnExit, let pipController = pipController {
             pipController.startPictureInPicture()
             // PiP starts asynchronously; if it never becomes active, pause or audio continues in the background.
             let work = DispatchWorkItem { [weak self] in
                 guard let self = self else { return }
                 guard self.pipController?.isPictureInPictureActive != true else { return }
-                self.player?.pause()
-                self.isPlaying = false
-                self.playPauseIcon.image = UIImage(named: "PlayIcon")
+                self.stopAndReleasePlayerForExit()
             }
             pipSilenceIfNotActivatedWorkItem = work
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: work)
         } else {
             // If PiP is not possible OR player is not ready, pause and reset the player
             print("Pausing player - either PiP not possible or player not ready.")
-            // Pause the video playback
-            player?.pause()
-            playPauseIcon.image = UIImage(named: "PlayIcon")
-            isPlaying = false
+            stopAndReleasePlayerForExit()
         }
     }
     
@@ -1077,7 +1076,7 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         if let pip = pipController, pip.isPictureInPictureActive {
             pip.stopPictureInPicture()
         }
-        player?.pause()
+        stopAndReleasePlayerForExit()
         removeAVPlayerObservers()
         NotificationCenter.default.removeObserver(self)
     }
@@ -1093,6 +1092,26 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         } else {
             self.navigationController?.popViewController(animated: false)
         }
+    }
+    
+    private func stopAndReleasePlayerForExit() {
+        hideControlsTimer?.invalidate()
+        bufferingTimer?.invalidate()
+        countdownTimer?.invalidate()
+        playbackTimer?.invalidate()
+        
+        removeAVPlayerObservers()
+        
+        player?.pause()
+        player?.replaceCurrentItem(with: nil)
+        player = nil
+        
+        playerLayer?.removeFromSuperlayer()
+        playerLayer = nil
+        
+        isPlayerReady = false
+        isPlaying = false
+        playPauseIcon.image = UIImage(named: "PlayIcon")
     }
     
     @IBAction func commentsBtn(_ sender: UIButton) {
