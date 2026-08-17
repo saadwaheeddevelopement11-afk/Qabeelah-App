@@ -219,6 +219,86 @@ class VideoHistoryService {
         }
     }
     
+    // MARK: - Filter Disabled / Deleted Videos
+
+    /// Response model for the disabled_videos endpoint.
+    private struct DisabledVideosResponse: Codable {
+        let status: Bool
+        let notFoundIds: [Int]
+
+        enum CodingKeys: String, CodingKey {
+            case status
+            case notFoundIds = "not_found_ids"
+        }
+    }
+
+    /// Calls `GET /api/disabled_videos?video_id=12&video_id=34` with all IDs from the
+    /// continue-watching list, then returns only the IDs that are blocked/deleted.
+    /// - Parameters:
+    ///   - videoIds: Array of video IDs to check.
+    ///   - completion: Called on the **main** thread with the set of IDs that should
+    ///                 be removed, or an empty set on any failure.
+    func fetchDisabledVideoIds(_ videoIds: [Int], completion: @escaping (Set<Int>) -> Void) {
+        guard !videoIds.isEmpty else {
+            completion([])
+            return
+        }
+
+        guard var components = URLComponents(string: "\(baseURL)/disabled_videos") else {
+            print("⚠️ Invalid URL for disabled_videos")
+            completion([])
+            return
+        }
+
+        // API expects `video_id` as a required array param, e.g. ?video_id=12&video_id=34
+        components.queryItems = videoIds.map { URLQueryItem(name: "video_id", value: String($0)) }
+
+        guard let url = components.url else {
+            print("⚠️ Failed to build disabled_videos URL")
+            completion([])
+            return
+        }
+
+        let token = UserDefaults.standard.value(forKey: Constants().kAccessToken) as? String ?? ""
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        DispatchQueue.global(qos: .utility).async {
+            URLSession.shared.dataTask(with: request) { data, response, error in
+                if let error = error {
+                    print("⚠️ disabled_videos request failed: \(error.localizedDescription)")
+                    DispatchQueue.main.async { completion([]) }
+                    return
+                }
+
+                if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode != 200 {
+                    let body = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                    print("⚠️ disabled_videos HTTP \(httpResponse.statusCode): \(body)")
+                    DispatchQueue.main.async { completion([]) }
+                    return
+                }
+
+                guard let data = data else {
+                    DispatchQueue.main.async { completion([]) }
+                    return
+                }
+
+                do {
+                    let decoded = try JSONDecoder().decode(DisabledVideosResponse.self, from: data)
+                    let blocked = Set(decoded.notFoundIds)
+                    print("🚫 Blocked/deleted video IDs: \(blocked)")
+                    DispatchQueue.main.async { completion(blocked) }
+                } catch {
+                    let body = String(data: data, encoding: .utf8) ?? ""
+                    print("⚠️ Failed to decode disabled_videos response: \(error.localizedDescription). Body: \(body)")
+                    DispatchQueue.main.async { completion([]) }
+                }
+            }.resume()
+        }
+    }
+
     // MARK: - Helper Methods
     
     /// Converts duration string (hh:mm:ss or mm:ss) to seconds

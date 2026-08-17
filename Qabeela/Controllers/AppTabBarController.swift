@@ -9,11 +9,19 @@ import UIKit
 
 class AppTabBarController: UITabBarController, UITabBarControllerDelegate {
 
+    private let moodsTabIndex = 2
+    private let moodsIconOverlay = UIImageView()
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        // Do any additional setup after loading the view.
-        self.delegate = self
-        configureMoodsTabIconIfNeeded()
+        delegate = self
+        lockOtherTabIconsToOriginal()
+        configureMoodsTabOverlay()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        layoutMoodsTabOverlay()
     }
 
     func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
@@ -29,18 +37,62 @@ class AppTabBarController: UITabBarController, UITabBarControllerDelegate {
     }
 
     func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
-        // Re-apply icon config because iOS 26 can reset rendering on selection transitions.
-        configureMoodsTabIconIfNeeded()
+        layoutMoodsTabOverlay()
     }
-    
-    private func configureMoodsTabIconIfNeeded() {
-        guard let items = tabBar.items, items.count > 2 else { return }
-        
-        // Keep original rendering in both states to prevent disappearing icon on newer iOS versions.
-        let selected = UIImage(named: "MoodsSelected1")?.withRenderingMode(.alwaysOriginal)
-        let normal = UIImage(named: "MoodsSelected1")?.withRenderingMode(.alwaysOriginal)
-        
-        items[2].selectedImage = selected
-        items[2].image = normal
+
+    private func lockOtherTabIconsToOriginal() {
+        guard let items = tabBar.items else { return }
+
+        for (index, item) in items.enumerated() where index != moodsTabIndex {
+            if let image = item.image {
+                item.image = image.withRenderingMode(.alwaysOriginal)
+            }
+            if let selectedImage = item.selectedImage {
+                item.selectedImage = selectedImage.withRenderingMode(.alwaysOriginal)
+            } else if let image = item.image {
+                item.selectedImage = image
+            }
+        }
+    }
+
+    private func configureMoodsTabOverlay() {
+        guard let items = tabBar.items, items.count > moodsTabIndex else { return }
+
+        let moodsImage = UIImage(named: "MoodsSelected1")?.withRenderingMode(.alwaysOriginal)
+        let placeholder = clearImage(matching: moodsImage)
+
+        // Keep the tap target, but draw this colorful icon ourselves.
+        items[moodsTabIndex].image = placeholder
+        items[moodsTabIndex].selectedImage = placeholder
+        items[moodsTabIndex].title = nil
+
+        moodsIconOverlay.image = moodsImage
+        moodsIconOverlay.contentMode = .scaleAspectFit
+        moodsIconOverlay.clipsToBounds = true
+        moodsIconOverlay.isUserInteractionEnabled = false
+        moodsIconOverlay.backgroundColor = .clear
+        tabBar.addSubview(moodsIconOverlay)
+    }
+
+    private func layoutMoodsTabOverlay() {
+        guard let items = tabBar.items, items.count > moodsTabIndex else { return }
+
+        let itemCount = CGFloat(items.count)
+        guard itemCount > 0, tabBar.bounds.width > 0 else { return }
+
+        let itemWidth = tabBar.bounds.width / itemCount
+        let iconSize: CGFloat = 34
+        let contentHeight = max(tabBar.bounds.height - tabBar.safeAreaInsets.bottom, 0)
+        let x = (itemWidth * CGFloat(moodsTabIndex)) + ((itemWidth - iconSize) / 2)
+        let y = max((contentHeight - iconSize) / 2, 0)
+
+        moodsIconOverlay.frame = CGRect(x: x, y: y, width: iconSize, height: iconSize)
+        tabBar.bringSubviewToFront(moodsIconOverlay)
+    }
+
+    private func clearImage(matching image: UIImage?) -> UIImage {
+        let size = image?.size ?? CGSize(width: 30, height: 30)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { _ in }.withRenderingMode(.alwaysOriginal)
     }
 }

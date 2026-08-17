@@ -39,7 +39,7 @@ class HomeViewController: QabeelaBaseViewController {
         setup()
         
         fetchContinueWatchingVideos()
-
+        
         self.loadData()
         
         // Check if user is logged in before calling profile API
@@ -166,40 +166,43 @@ class HomeViewController: QabeelaBaseViewController {
                 return
             }
             
-            // Convert VideoTimeItem to ContinueWatchingItem
-            self.continueWatchingItems = items.compactMap { item in
-                // Only include videos (is_short == 0) for continue watching
-                guard item.isShort == 0 else { return nil }
+            // Only keep regular videos (is_short == 0)
+            let videoItems = items.filter { $0.isShort == 0 }
+            let videoIds = videoItems.map { $0.videoId }
+            
+            // Filter out blocked / deleted videos before showing the list
+            VideoHistoryService.shared.fetchDisabledVideoIds(videoIds) { [weak self] blockedIds in
+                guard let self = self else { return }
                 
-                let playedSeconds = VideoHistoryService.durationStringToSeconds(item.durationPlayed)
-                let totalSeconds = VideoHistoryService.durationStringToSeconds(item.duration)
-                
-                let progress: Float
-                if totalSeconds > 0 {
-                    progress = Float(min(Double(playedSeconds) / Double(totalSeconds), 1.0))
-                } else {
-                    progress = 0
+                self.continueWatchingItems = videoItems.compactMap { item in
+                    guard !blockedIds.contains(item.videoId) else {
+                        print("🚫 Removed blocked/deleted video \(item.videoId) from continue watching")
+                        return nil
+                    }
+                    
+                    let playedSeconds = VideoHistoryService.durationStringToSeconds(item.durationPlayed)
+                    let totalSeconds  = VideoHistoryService.durationStringToSeconds(item.duration)
+                    
+                    let progress: Float = totalSeconds > 0
+                    ? Float(min(Double(playedSeconds) / Double(totalSeconds), 1.0))
+                    : 0
+                    
+                    return ContinueWatchingItem(
+                        videoID: item.videoId,
+                        userID: nil,
+                        title: item.title,
+                        thumbnailURL: item.thumbnail,
+                        videoLocation: nil,
+                        duration: item.duration,
+                        watchedDuration: Double(playedSeconds),
+                        username: nil,
+                        avatarURL: nil,
+                        resumeFromText: "Continue watching from \(item.durationPlayed)",
+                        progress: progress
+                    )
                 }
                 
-                let resumeText = "Continue watching from \(item.durationPlayed)"
-                
-                return ContinueWatchingItem(
-                    videoID: item.videoId,
-                    userID: nil, // Not available in API response
-                    title: item.title,
-                    thumbnailURL: item.thumbnail,
-                    videoLocation: nil, // Not available in API response - will need to fetch from video details if needed
-                    duration: item.duration,
-                    watchedDuration: Double(playedSeconds),
-                    username: nil, // Not available in API response
-                    avatarURL: nil, // Not available in API response
-                    resumeFromText: resumeText,
-                    progress: progress
-                )
-        }
-        
-        DispatchQueue.main.async {
-            self.videosTblView.reloadData()
+                self.videosTblView.reloadData()
             }
         }
     }
@@ -296,26 +299,26 @@ class HomeViewController: QabeelaBaseViewController {
     }
     
     //MARK: - Network Management
-//    override func onNetworkReconnect() {
-//        super.onNetworkReconnect()
-//        // Reload your data here
-//        loadVideos()
-//    }
+    //    override func onNetworkReconnect() {
+    //        super.onNetworkReconnect()
+    //        // Reload your data here
+    //        loadVideos()
+    //    }
     
     override func onNetworkDisconnected() {
         super.onNetworkDisconnected()
         // Pause operations
     }
     
-//    private func loadVideos() {
-//        guard canPerformNetworkOperation() else {
-//            return
-//        }
-//        
-//        // Use lower quality on cellular
-//        let quality = shouldLimitDataUsage() ? .low : .high
-//        // Your API call here
-//    }
+    //    private func loadVideos() {
+    //        guard canPerformNetworkOperation() else {
+    //            return
+    //        }
+    //
+    //        // Use lower quality on cellular
+    //        let quality = shouldLimitDataUsage() ? .low : .high
+    //        // Your API call here
+    //    }
     
     // MARK: - Update Joined Communities List
     /// Updates the joined communities list in UserDefaults by calling the API with community_id=0
