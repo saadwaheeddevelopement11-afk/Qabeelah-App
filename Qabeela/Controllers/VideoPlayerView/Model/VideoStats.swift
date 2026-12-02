@@ -7,10 +7,15 @@
 
 import Foundation
 
-struct VideoStats: Codable {
-    let video_id: Int?
-    let new_views: Int?
-//    let likes: Int?
-    let dislikes: Int?
-    let views: Int?
+struct VideoStats: Decodable {
+    let status: Bool
+    let viewCounted: Bool
+    let views: Int
+    let videoID: Int
+
+    enum CodingKeys: String, CodingKey {
+        case status, views
+        case viewCounted = "view_counted"
+        case videoID = "video_id"
+    }
 }

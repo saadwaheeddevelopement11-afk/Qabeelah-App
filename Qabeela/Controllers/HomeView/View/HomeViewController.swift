@@ -34,6 +34,8 @@ class HomeViewController: QabeelaBaseViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        NotificationCenter.default.addObserver(self, selector: #selector(updateViewCount(_:)),
+                                               name: ViewTracker.countDidUpdate, object: nil)
         
         //setup tableViews and gestures
         setup()

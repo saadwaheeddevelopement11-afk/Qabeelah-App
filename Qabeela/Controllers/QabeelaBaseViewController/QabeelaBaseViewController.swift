@@ -422,7 +422,7 @@ class QabeelaBaseViewController: UIViewController {
     
     func clearSessionData() {
         // Clear view tracking data on logout
-        ViewTracker.shared.clearAllViewTracking()
+        ViewTracker.clearLegacyViewTracking()
         
         // Clear user-related data from UserDefaults
         UserDefaults.standard.removeObject(forKey: Constants().kUserID)
@@ -1037,57 +1037,3 @@ class QabeelaBaseViewController: UIViewController {
 //}
 
 // MARK: - View Tracking Extension
-extension QabeelaBaseViewController {
-    
-    /// Optimized function to track reel views silently in the background
-    /// This runs on a background queue and doesn't block or disturb the UI
-    /// Only tracks view if the reel hasn't been viewed by this user before
-    func setViewForReel(reelId: Int) {
-        // Validate reel ID
-        guard reelId > 0 else {
-            print("⚠️ Invalid reel ID for view tracking: \(reelId)")
-            return
-        }
-        
-        // Check if reel has already been viewed by this user
-        if ViewTracker.shared.hasReelBeenViewed(reelId: reelId) {
-            print("ℹ️ Reel ID \(reelId) already viewed by this user. Skipping view tracking.")
-            return
-        }
-        
-        // Run on background queue with low priority to not disturb UI
-        DispatchQueue.global(qos: .utility).async { [weak self] in
-            guard let self = self else { return }
-            
-            // Construct URL using the base URL constant (same API endpoint for reels)
-            let urlString = Constants().kBaseURL1 + "/api/set_views?video_id=\(reelId)"
-            
-            // Get headers on background thread
-            let headers = self.getHeaderContent()
-            
-            // Make the API call silently - no UI updates, no error messages
-            self.getApiResponseWithString(
-                api: urlString,
-                querUrl: nil,
-                parameter: nil,
-                urlEncoding: nil,
-                jsonEncoding: .default,
-                method: .post,
-                header: headers
-            ) { response in
-                // Silently handle response - no UI updates needed
-                // Just log for debugging purposes
-                do {
-                    let videoStats = try JSONDecoder().decode(VideoStats.self, from: response)
-                    print("✅ View tracked successfully for reel ID: \(reelId), new views: \(videoStats.new_views ?? 0)")
-                    
-                    // Mark reel as viewed after successful API call
-                    ViewTracker.shared.markReelAsViewed(reelId: reelId)
-                } catch {
-                    // Silent error handling - don't disturb user with errors
-                    print("⚠️ Failed to decode view tracking response for reel ID: \(reelId) - \(error.localizedDescription)")
-                }
-            }
-        }
-    }
-}

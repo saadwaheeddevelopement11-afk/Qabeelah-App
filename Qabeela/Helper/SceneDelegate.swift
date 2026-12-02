@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import GoogleSignIn
 
 @available(iOS 13.0, *)
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
@@ -17,13 +18,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // If using a storyboard, the `window` property will automatically be set and attached to the scene.
         // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
         guard let _ = (scene as? UIWindowScene) else { return }
+
+        // Login and logout still use the app delegate to access the scene's window.
+        (UIApplication.shared.delegate as? AppDelegate)?.window = window
         
         // Handle deep link if app was opened via URL (custom URL scheme)
         if let urlContext = connectionOptions.urlContexts.first {
             print("🔗 App opened via URL scheme: \(urlContext.url.absoluteString)")
             // Use longer delay when app is launching
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                self.handleDeepLink(url: urlContext.url)
+                self.handleOpenedURL(urlContext.url)
             }
         }
         
@@ -44,7 +48,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// Handles URL when scene opens with URL
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         guard let url = URLContexts.first?.url else { return }
-        handleDeepLink(url: url)
+        handleOpenedURL(url)
+    }
+
+    private func handleOpenedURL(_ url: URL) {
+        if !GIDSignIn.sharedInstance.handle(url) {
+            handleDeepLink(url: url)
+        }
     }
     
     /// Handles Universal Links continuation
@@ -94,8 +104,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
-        // Called when the scene has moved from an inactive state to an active state.
-        // Use this method to restart any tasks that were paused (or not yet started) when the scene was inactive.
+        let systemBadge = UIApplication.shared.applicationIconBadgeNumber
+        UserDefaults.standard.set(systemBadge, forKey: "unreadNotificationsCount")
+        OneSignalManager.shared.clearBadge()
     }
 
     func sceneWillResignActive(_ scene: UIScene) {

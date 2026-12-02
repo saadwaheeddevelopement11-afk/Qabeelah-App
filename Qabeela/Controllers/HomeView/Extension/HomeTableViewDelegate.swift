@@ -132,6 +132,30 @@ extension HomeViewController: UITableViewDelegate, UITableViewDataSource {
         return cellHeight
     }
     
+    @objc func updateViewCount(_ notification: Notification) {
+        guard let stats = notification.object as? VideoStats else { return }
+
+        for index in reels.indices where reels[index].videoID == stats.videoID {
+            reels[index].views = ViewTracker.latestViews(for: stats.videoID, stored: reels[index].views)
+        }
+        for index in videos.indices where videos[index].videoID == stats.videoID {
+            videos[index].views = ViewTracker.latestViews(for: stats.videoID, stored: videos[index].views)
+        }
+        guard !isLoadingVideos else { return }
+        for cell in videosTblView.visibleCells {
+            guard let cell = cell as? HomeVideosCell,
+                  let row = videosTblView.indexPath(for: cell)?.row,
+                  let index = videoIndex(for: row), videos.indices.contains(index),
+                  videos[index].videoID == stats.videoID else { continue }
+            updateVideoInfo(cell, video: videos[index])
+        }
+    }
+
+    private func updateVideoInfo(_ cell: HomeVideosCell, video: Video) {
+        let views = ViewTracker.latestViews(for: video.videoID, stored: video.views) ?? 0
+        cell.videoInfoLbl.text = "  •  \(views) views  •  \(timeAgo(from: video.time ?? 0))"
+    }
+
     private func configure(videoCell cell: HomeVideosCell, with video: Video, at index: Int) {
         cell.videoNameLbl.stopSkeletonAnimation()
         cell.videoNameLbl.hideSkeleton()
@@ -145,7 +169,7 @@ extension HomeViewController: UITableViewDelegate, UITableViewDataSource {
         cell.videoThumbnail.hideSkeleton()
         
         cell.videoNameLbl.text = video.title
-        cell.videoInfoLbl.text = "  •  \(video.views ?? 0) views  •  \(timeAgo(from: video.time ?? 0))"
+        updateVideoInfo(cell, video: video)
         cell.videoDuration.text = formatDuration(video.duration ?? "")
         cell.nameLbl.text = video.username
         

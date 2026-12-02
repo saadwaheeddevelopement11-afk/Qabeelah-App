@@ -252,6 +252,8 @@ class AGVideoPlayerView: UIView {
     private weak var observedContentOverlayView: UIView?
     private weak var observedPlayer: AVPlayer?
     private weak var observedPlayerItem: AVPlayerItem?
+    private var reelPlaybackObservation: NSKeyValueObservation?
+    private var hasReportedVisiblePlay = false
     
     //MARK: Life cycle
     deinit {
@@ -276,6 +278,7 @@ class AGVideoPlayerView: UIView {
         if newWindow == nil {
             // View is being removed from window - clean up observers before deallocation
             pause()
+            hasReportedVisiblePlay = false
             removeTimer()
             removePlayerObservers()
             removeBufferingObserver()
@@ -361,6 +364,7 @@ extension AGVideoPlayerView {
             play()
         } else {
             pause()
+            hasReportedVisiblePlay = false
         }
     }
 }
@@ -386,6 +390,9 @@ extension AGVideoPlayerView {
         // Remove existing observers before creating new player
         removePlayerObservers()
         removeBufferingObserver()
+        reelPlaybackObservation?.invalidate()
+        reelPlaybackObservation = nil
+        hasReportedVisiblePlay = false
         
         guard let url = videoUrl else {
             videoAsset = nil
@@ -396,6 +403,13 @@ extension AGVideoPlayerView {
         let item = AVPlayerItem(asset: videoAsset!)
         let player = AVPlayer(playerItem: item)
         playerController.player = player
+        reelPlaybackObservation = ViewTracker.observePlaybackStart(of: player) { [weak self] player in
+            guard let self = self, self.playerController.player === player,
+                  self.isVisible(), !self.hasReportedVisiblePlay, let videoID = self.reel?.videoID else { return }
+            // Pausing, seeking and automatic looping keep the same visible play.
+            self.hasReportedVisiblePlay = true
+            ViewTracker.reportView(videoId: videoID)
+        }
         addPlayerObservers()
 //        player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.1, preferredTimescale: 600), queue: .main) { [weak self] _ in
 //            //            self?.updateProgress()

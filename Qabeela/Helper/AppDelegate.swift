@@ -16,11 +16,12 @@ import Alamofire
 import RealmSwift
 import GoogleSignIn
 import SDWebImage
+//import FBSDKCoreKit
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
     
-    var window: UIWindow?
+    weak var window: UIWindow?
     let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
     
     // Default to portrait orientation
@@ -28,13 +29,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         
-        //        for family in UIFont.familyNames {
-        //            print("Family: \(family)")
-        //            for fontName in UIFont.fontNames(forFamilyName: family) {
-        //                print("   Font: \(fontName)")
-        //            }
-        //        }
-        //
+        // Initialize Meta SDK
+//        ApplicationDelegate.shared.application(
+//            application,
+//            didFinishLaunchingWithOptions: launchOptions
+//        )
         
         configureRealmMigration()
         FirebaseApp.configure()
@@ -417,14 +416,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         //     tabBarController.selectedIndex = 0 // Your video tab index
         //     // Then navigate to video
         // }
-    }
-    
-    func applicationDidBecomeActive(_ application: UIApplication) {
-        let systemBadge = UIApplication.shared.applicationIconBadgeNumber
-        UserDefaults.standard.set(systemBadge, forKey: "unreadNotificationsCount")
-        
-        // Clear badge when app becomes active
-        OneSignalManager.shared.clearBadge()
     }
     
     @objc private func handleUploadCompleted(_ notification: Notification) {

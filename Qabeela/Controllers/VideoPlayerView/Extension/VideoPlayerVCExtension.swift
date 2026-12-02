@@ -46,10 +46,21 @@ extension VideoPlayerViewController {
         // Periodically check playback time to save progress
         addPeriodicTimeObserver()
 
+        playbackStartObservation = ViewTracker.observePlaybackStart(of: player) { [weak self] player in
+            guard let self = self, self.player === player,
+                  let videoID = self.pendingViewVideoID else { return }
+            // Report once per play, including replays. Pausing or buffering does not reset it.
+            self.pendingViewVideoID = nil
+            ViewTracker.reportView(videoId: videoID)
+        }
+
         isObservingPlayer = true
     }
 
     func removeAVPlayerObservers() {
+        playbackStartObservation?.invalidate()
+        playbackStartObservation = nil
+
         if let token = periodicTimeObserverToken, let player = player {
             player.removeTimeObserver(token)
             periodicTimeObserverToken = nil
@@ -257,7 +268,7 @@ extension VideoPlayerViewController {
 
         // Observe every 1 second
         let time = CMTimeMakeWithSeconds(1.0, preferredTimescale: 600)
-        periodicTimeObserverToken = player.addPeriodicTimeObserver(forInterval: time, queue: .main) { [weak self] time in
+        periodicTimeObserverToken = player.addPeriodicTimeObserver(forInterval: time, queue: .main) { [weak self] _ in
             guard let self = self, let playerItem = self.player?.currentItem else { return }
 
             let duration = CMTimeGetSeconds(playerItem.duration)
@@ -274,7 +285,6 @@ extension VideoPlayerViewController {
             self.progressBar.setProgress(progress, animated: true) // playback progress
             self.videoSlider.maximumValue = Float(duration)
             self.videoSlider.value = Float(currentTime)
-            //print("Progress Time: \(Float(time.seconds))")
             self.isPlaying = true
         }
     }

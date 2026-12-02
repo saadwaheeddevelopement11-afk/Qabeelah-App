@@ -78,6 +78,8 @@ class VideoPlayerViewController: QabeelaBaseViewController {
     @IBOutlet weak var seekFarwardBtn: UIButton!
     @IBOutlet weak var seekBackwardBtn: UIButton!
     
+    var pendingViewVideoID: Int?
+    var playbackStartObservation: NSKeyValueObservation?
     var player: AVPlayer?
     var playerLayer: AVPlayerLayer!
     var bufferProgressBar: UIProgressView? // shows buffered range behind playback bar
@@ -116,6 +118,8 @@ class VideoPlayerViewController: QabeelaBaseViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        NotificationCenter.default.addObserver(self, selector: #selector(viewCountDidUpdate(_:)),
+                                               name: ViewTracker.countDidUpdate, object: nil)
         
         videoInfo.textColor = .lightGray
         
@@ -491,12 +495,26 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         }
     }
     
+    @objc private func viewCountDidUpdate(_ notification: Notification) {
+        guard let stats = notification.object as? VideoStats, selectedVideo?.videoID == stats.videoID else { return }
+        updateViewsLabel()
+    }
+
+    private func updateViewsLabel() {
+        if var video = selectedVideo {
+            video.views = ViewTracker.latestViews(for: video.videoID, stored: video.views)
+            selectedVideo = video
+        }
+        videoInfo.text = "\(selectedVideo?.formattedViews ?? "0") • \(timeAgo(from: selectedVideo?.time ?? 0))"
+    }
+
     func startStreaming() {
         
         pipSilenceIfNotActivatedWorkItem?.cancel()
         pipSilenceIfNotActivatedWorkItem = nil
         
         isPlayerReady = false
+        pendingViewVideoID = nil
         // Stop Picture-in-Picture if it's active
         if let pipController = pipController, pipController.isPictureInPictureActive {
             pipController.stopPictureInPicture()
@@ -548,6 +566,7 @@ class VideoPlayerViewController: QabeelaBaseViewController {
 
         player?.automaticallyWaitsToMinimizeStalling = true
         
+        pendingViewVideoID = selectedVideo?.videoID
         setupAVPlayerObservers()
         
         // Setup AVPlayerLayer to display video
@@ -593,7 +612,7 @@ class VideoPlayerViewController: QabeelaBaseViewController {
         commentsSectionLbl.text = formatNumbers(selectedVideo?.commentsCount ?? 0)
         videoTitle.text = selectedVideo?.title
         subscriberCount.text = "\(formatNumbers(selectedVideo?.subscribersCount ?? 0)) Followers"
-        videoInfo.text = "\(selectedVideo?.formattedViews ?? "0") • \(self.timeAgo(from: selectedVideo?.time ?? 0))"
+        updateViewsLabel()
         if let userId = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int, userId == selectedVideo?.userID {
             followContView.isHidden = true
         } else {
@@ -621,33 +640,6 @@ class VideoPlayerViewController: QabeelaBaseViewController {
             tagsLbl.text = ""
         }
         
-        // Track video view after a short delay to ensure user is actually watching
-        // This runs silently in the background without disturbing the UI
-        if let videoID = selectedVideo?.videoID {
-            // Delay view tracking by 3 seconds to ensure user is actually watching
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
-                // Only track if video is still playing and user hasn't navigated away
-                guard let self = self,
-                      self.selectedVideo?.videoID == videoID else { return }
-                
-                // Check if player is ready (either isPlayerReady flag or player status)
-                let playerIsReady = self.isPlayerReady || 
-                                   (self.player?.currentItem?.status == .readyToPlay)
-                
-                if playerIsReady {
-                    self.setView(videoId: videoID)
-                } else {
-                    // If player not ready yet, wait a bit more and try again
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
-                        guard let self = self,
-                              self.selectedVideo?.videoID == videoID else { return }
-                        // Try one more time - track view even if player status is uncertain
-                        // This ensures views are tracked even if isPlayerReady flag has issues
-                        self.setView(videoId: videoID)
-                    }
-                }
-            }
-        }
         self.updatefollowStatus()
     }
     
@@ -921,8 +913,14 @@ class VideoPlayerViewController: QabeelaBaseViewController {
             let currentTime = player.currentTime()
             if CMTimeCompare(currentTime, duration) >= 0 {
                 // If video has ended, restart from beginning
-                player.seek(to: .zero) { [weak self] _ in
-                    self?.player?.play()
+                let videoID = selectedVideo?.videoID
+                player.seek(to: .zero) { [weak self, weak player] finished in
+                    guard finished else { return }
+                    DispatchQueue.main.async { [weak self, weak player] in
+                        guard let self = self, let player = player, self.player === player else { return }
+                        self.pendingViewVideoID = videoID
+                        player.play()
+                    }
                 }
             } else {
                 // Resume from where it was paused

@@ -47,7 +47,6 @@
 		525DFDFD2C4FB0B900B40DFD /* CategoriesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFDFC2C4FB0B900B40DFD /* CategoriesModel.swift */; };
 		525DFDFF2C4FB0EE00B40DFD /* Extension+UILabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFDFE2C4FB0ED00B40DFD /* Extension+UILabel.swift */; };
 		525DFE012C4FB12400B40DFD /* DiscoverColvDelegateExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525DFE002C4FB12400B40DFD /* DiscoverColvDelegateExtension.swift */; };
-		526D0FA72F233D0E00E0151A /* OneSignalExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 526D0FA62F233D0E00E0151A /* OneSignalExtension */; };
 		526D0FA92F233D0E00E0151A /* OneSignalFramework in Frameworks */ = {isa = PBXBuildFile; productRef = 526D0FA82F233D0E00E0151A /* OneSignalFramework */; };
 		526D0FAB2F233D0E00E0151A /* OneSignalInAppMessages in Frameworks */ = {isa = PBXBuildFile; productRef = 526D0FAA2F233D0E00E0151A /* OneSignalInAppMessages */; };
 		527393A82EF28DFE00357C91 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527393A72EF28DFE00357C91 /* SceneDelegate.swift */; };
@@ -126,6 +125,7 @@
 		52A08B2E2D8003C800D95B1A /* HomeExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52A08B2D2D8003BC00D95B1A /* HomeExtension.swift */; };
 		52A08B302D8935E700D95B1A /* ProfileOptionsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52A08B2F2D8935E700D95B1A /* ProfileOptionsVC.swift */; };
 		52A08B332D8942CF00D95B1A /* ProfileOptionsTblVCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52A08B322D8942CF00D95B1A /* ProfileOptionsTblVCell.swift */; };
+		52A1B0022F234C180019C770 /* OneSignalExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 52A1B0012F234C180019C770 /* OneSignalExtension */; };
 		52A1B2C3D4E5F6A7B8C9D0E1 /* UploadService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52A1B2C3D4E5F6A7B8C9D0E2 /* UploadService.swift */; };
 		52B0647C2CF704E900C1878E /* VideoPlayerTableViewExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52B0647B2CF704CB00C1878E /* VideoPlayerTableViewExtension.swift */; };
 		52B0647E2CF70E5100C1878E /* VideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52B0647D2CF70E4800C1878E /* VideoPlayerView.swift */; };
@@ -492,6 +492,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				52A1B0022F234C180019C770 /* OneSignalExtension in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -503,7 +504,6 @@
 				522DF2412EC6EF9C00D62EFF /* StoreKit.framework in Frameworks */,
 				528116082EE1AAC800FB0DD9 /* UserNotifications.framework in Frameworks */,
 				2F1680F92C7FC7A37445BCD7 /* Pods_Qabeela.framework in Frameworks */,
-				526D0FA72F233D0E00E0151A /* OneSignalExtension in Frameworks */,
 				526D0FA92F233D0E00E0151A /* OneSignalFramework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1752,6 +1752,9 @@
 				524D1E1B2F234C180019C770 /* OneSignalNotificationServiceExtension */,
 			);
 			name = OneSignalNotificationServiceExtension;
+			packageProductDependencies = (
+				52A1B0012F234C180019C770 /* OneSignalExtension */,
+			);
 			productName = OneSignalNotificationServiceExtension;
 			productReference = 524D1E1A2F234C180019C770 /* OneSignalNotificationServiceExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -1778,6 +1781,10 @@
 				5296049E2E39E89E00BAD155 /* CommunitiesColVCell */,
 			);
 			name = Qabeela;
+			packageProductDependencies = (
+				526D0FA82F233D0E00E0151A /* OneSignalFramework */,
+				526D0FAA2F233D0E00E0151A /* OneSignalInAppMessages */,
+			);
 			productName = Qabeela;
 			productReference = 52B365ED2C10790100789B05 /* Qabeela.app */;
 			productType = "com.apple.product-type.application";
@@ -2171,7 +2178,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.digiCarriage.qabeela.OneSignalNotificationServiceExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -2203,7 +2210,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.digiCarriage.qabeela.OneSignalNotificationServiceExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -2396,13 +2403,13 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Qabeela/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Qabeelah;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Qabeelah requires access to your camera to capture profile photos and record videos for uploading on your profile.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Qabeelah needs microphone access to record audio while capturing videos, allowing you to upload videos with sound to your profile.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "This app requires access to the microphone for video editing.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Need access to Photo Library to save videos to gallery";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = MainTabBar.storyboard;
-				INFOPLIST_KEY_UIMainStoryboardFile = MainTabBar;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
@@ -2588,13 +2595,13 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Qabeela/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Qabeelah;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Qabeelah requires access to your camera to capture profile photos and record videos for uploading on your profile.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Qabeelah needs microphone access to record audio while capturing videos, allowing you to upload videos with sound to your profile.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "This app requires access to the microphone for video editing.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Need access to Photo Library to save videos to gallery";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = MainTabBar.storyboard;
-				INFOPLIST_KEY_UIMainStoryboardFile = MainTabBar;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
@@ -2761,11 +2768,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		526D0FA62F233D0E00E0151A /* OneSignalExtension */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 526D0FA52F233D0E00E0151A /* XCRemoteSwiftPackageReference "OneSignal-iOS-SDK" */;
-			productName = OneSignalExtension;
-		};
 		526D0FA82F233D0E00E0151A /* OneSignalFramework */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 526D0FA52F233D0E00E0151A /* XCRemoteSwiftPackageReference "OneSignal-iOS-SDK" */;
@@ -2775,6 +2777,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 526D0FA52F233D0E00E0151A /* XCRemoteSwiftPackageReference "OneSignal-iOS-SDK" */;
 			productName = OneSignalInAppMessages;
+		};
+		52A1B0012F234C180019C770 /* OneSignalExtension */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 526D0FA52F233D0E00E0151A /* XCRemoteSwiftPackageReference "OneSignal-iOS-SDK" */;
+			productName = OneSignalExtension;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

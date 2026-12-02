@@ -30,6 +30,8 @@ class CustomTableViewCellForReels: UITableViewCell {
     
     override func awakeFromNib() {
         super.awakeFromNib()
+        NotificationCenter.default.addObserver(self, selector: #selector(updateViewCount(_:)),
+                                               name: ViewTracker.countDidUpdate, object: nil)
         // Initialization code
         reelsColv.delegate = self
         reelsColv.dataSource = self
@@ -39,6 +41,16 @@ class CustomTableViewCellForReels: UITableViewCell {
     func configure(with reels: [Reel]) {
         self.reels = reels
         self.reelsColv.reloadData()
+    }
+
+    @objc private func updateViewCount(_ notification: Notification) {
+        guard let stats = notification.object as? VideoStats else { return }
+        for index in reels.indices where reels[index].videoID == stats.videoID {
+            reels[index].views = ViewTracker.latestViews(for: stats.videoID, stored: reels[index].views)
+            if !isLoadingReels, let cell = reelsColv.cellForItem(at: IndexPath(item: index, section: 0)) as? ReelsCell {
+                cell.reelsViewsLbl.text = reels[index].formattedViews
+            }
+        }
     }
     
     override func setSelected(_ selected: Bool, animated: Bool) {
@@ -120,7 +132,9 @@ extension CustomTableViewCellForReels: UICollectionViewDelegate, UICollectionVie
             cell.reelInfoView.startSkeletonAnimation()
             cell.reelInfoView.showSkeleton()
         } else {
-            let reel = reels[indexPath.item]
+            var reel = reels[indexPath.item]
+            reel.views = ViewTracker.latestViews(for: reel.videoID, stored: reel.views)
+            reels[indexPath.item].views = reel.views
             cell.reelsViewsLbl.text = reel.formattedViews
             cell.reelsTitleLbl.text = reel.title
             let urlString = "\(reel.thumbnail ?? "")"

@@ -55,14 +55,10 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
     // Add this property to store tap handler
     private var urlTapHandler: ((URL) -> Void)?
     
-    // Track reel view
-    private var currentReelId: Int?
-    private var watchStartTime: Date?
-    private var viewTrackingTimer: Timer?
-    private var hasTrackedView = false
-    
     override func awakeFromNib() {
         super.awakeFromNib()
+        NotificationCenter.default.addObserver(self, selector: #selector(viewCountDidUpdate(_:)),
+                                               name: ViewTracker.countDidUpdate, object: nil)
         
         userNameLbl.font = UIFont(name: "Lexend-Bold", size: 13)
         titleLbl.font = UIFont(name: "Lexend-Regular", size: 12)
@@ -85,24 +81,10 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
         scrubberSlider.tintColor = .clear
         isScrubbing = false
         isSeeking = false
-        
-        // Reset view tracking
-        viewTrackingTimer?.invalidate()
-        viewTrackingTimer = nil
-        currentReelId = nil
-        watchStartTime = nil
-        hasTrackedView = false
     }
     
     // Prepare the player with the provided video URL
     func configureCell(with reel: Reel) {
-        
-        // Reset view tracking for new reel
-        viewTrackingTimer?.invalidate()
-        viewTrackingTimer = nil
-        currentReelId = reel.videoID
-        watchStartTime = nil
-        hasTrackedView = false
         
         if let userId = UserDefaults.standard.value(forKey: Constants().kUserID) as? Int, userId == reel.userID {
             followContView.isHidden = true
@@ -126,7 +108,7 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
             descriptionLbl.text = ""
             descriptionLbl.isUserInteractionEnabled = false
         }
-        viewsLbl.text = Int(formatNumbers(reel.views ?? 0)) == 1 ? "\(formatNumbers(reel.views ?? 0)) View" : "\(formatNumbers(reel.views ?? 0)) Views"
+        updateViewsLabel(for: reel)
         userNameLbl.text = reel.username
         likesCountLbl.text = "\(reel.likes)"
         disLikesCountLbl.text = "\(reel.dislikes)"
@@ -153,6 +135,20 @@ class ReelsPlayerCollectionViewCell: UICollectionViewCell {
         }
     }
     
+    @objc private func viewCountDidUpdate(_ notification: Notification) {
+        guard let stats = notification.object as? VideoStats,
+              let reel = mediaPlayer?.reel, reel.videoID == stats.videoID else { return }
+        updateViewsLabel(for: reel)
+    }
+
+    private func updateViewsLabel(for reel: Reel) {
+        var reel = reel
+        let views = ViewTracker.latestViews(for: reel.videoID, stored: reel.views) ?? 0
+        reel.views = views
+        mediaPlayer?.reel = reel
+        viewsLbl.text = "\(formatNumbers(views)) \(views == 1 ? "View" : "Views")"
+    }
+
     // Handle URL tap
     private func handleURLTap(_ url: URL) {
         // Find parent view controller to present the web view
@@ -267,12 +263,6 @@ extension ReelsPlayerCollectionViewCell: AGVideoPlayerViewDelegate {
         playPauseIcon.isHidden = true
         if let reel = reel {
             self.saveReelWatchHistoryDuration(reel: reel, duration: 0.0)
-            
-            // Start tracking watch time for view tracking
-            if let reelId = reel.videoID, reelId == currentReelId, !hasTrackedView {
-                watchStartTime = Date()
-                startViewTrackingTimer(for: reelId)
-            }
         }
     }
     
@@ -289,52 +279,10 @@ extension ReelsPlayerCollectionViewCell: AGVideoPlayerViewDelegate {
                     self.videoProgressBar.setProgress(progress, animated: true)
                     print("Progress is not 0.0")
                 }
-                
-                // Track watch time for view tracking
-                if let reelId = self.currentReelId, let startTime = self.watchStartTime, !self.hasTrackedView {
-                    let watchTime = Date().timeIntervalSince(startTime)
-                    ViewTracker.shared.recordReelWatchTime(reelId: reelId, watchTime: watchTime)
-                    
-                    // If watched for at least 1 second, track the view
-                    if watchTime >= 1.0 {
-                        self.trackReelView(reelId: reelId)
-                    }
-                }
             }
         }
     }
-    
-    // MARK: - View Tracking
-    private func startViewTrackingTimer(for reelId: Int) {
-        // Invalidate any existing timer
-        viewTrackingTimer?.invalidate()
-        
-        // Set a timer to check after 1 second
-        viewTrackingTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: false) { [weak self] _ in
-            guard let self = self, let startTime = self.watchStartTime else { return }
-            let watchTime = Date().timeIntervalSince(startTime)
-            if watchTime >= 1.0 && !self.hasTrackedView {
-                self.trackReelView(reelId: reelId)
-            }
-        }
-    }
-    
-    private func trackReelView(reelId: Int) {
-        guard !hasTrackedView, reelId > 0 else { return }
-        
-        // Check if already viewed
-        if ViewTracker.shared.hasReelBeenViewed(reelId: reelId) {
-            hasTrackedView = true
-            return
-        }
-        
-        // Find parent view controller and call setViewForReel
-        if let parentVC = self.findParentViewController() as? QabeelaBaseViewController {
-            hasTrackedView = true
-            parentVC.setViewForReel(reelId: reelId)
-        }
-    }
-    
+
     private func findParentViewController() -> UIViewController? {
         var responder: UIResponder? = self
         while responder != nil {

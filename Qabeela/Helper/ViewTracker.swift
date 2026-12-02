@@ -1,151 +1,72 @@
-//
-//  ViewTracker.swift
-//  Qabeela
-//
-//  Created on 20/02/2025.
-//
-
 import Foundation
+import AVFoundation
 
-/// Helper class to track viewed videos and reels to prevent duplicate view API calls
-class  ViewTracker {
-    static let shared = ViewTracker()
-    
-    private let viewedVideosKey = "ViewedVideos"
-    private let viewedReelsKey = "ViewedReels"
-    private let reelWatchTimesKey = "ReelWatchTimes" // Track watch time for reels
-    
-    private init() {}
-    
-    // MARK: - Video Tracking
-    
-    /// Checks if a video has already been viewed by the current user
-    /// - Parameter videoId: The video ID to check
-    /// - Returns: `true` if the video has been viewed, `false` otherwise
-    func hasVideoBeenViewed(videoId: Int) -> Bool {
-        guard videoId > 0 else { return false }
-        let viewedVideos = getViewedVideos()
-        return viewedVideos.contains(videoId)
+enum ViewTracker {
+    static let countDidUpdate = Notification.Name("ViewTracker.countDidUpdate")
+    private static let recentCounts: NSCache<NSNumber, NSNumber> = {
+        let cache = NSCache<NSNumber, NSNumber>()
+        cache.countLimit = 500
+        return cache
+    }()
+
+    static func latestViews(for videoID: Int?, stored: Int?) -> Int? {
+        guard let videoID = videoID,
+              let confirmed = recentCounts.object(forKey: NSNumber(value: videoID))?.intValue else { return stored }
+        return max(stored ?? 0, confirmed)
     }
-    
-    /// Marks a video as viewed
-    /// - Parameter videoId: The video ID to mark as viewed
-    func markVideoAsViewed(videoId: Int) {
-        guard videoId > 0 else { return }
-        var viewedVideos = getViewedVideos()
-        if !viewedVideos.contains(videoId) {
-            viewedVideos.append(videoId)
-            UserDefaults.standard.set(viewedVideos, forKey: viewedVideosKey)
-            UserDefaults.standard.synchronize()
-        }
-    }
-    
-    /// Gets the list of viewed video IDs
-    private func getViewedVideos() -> [Int] {
-        return UserDefaults.standard.array(forKey: viewedVideosKey) as? [Int] ?? []
-    }
-    
-    // MARK: - Reel Tracking
-    
-    /// Checks if a reel has already been viewed by the current user
-    /// - Parameter reelId: The reel ID to check
-    /// - Returns: `true` if the reel has been viewed, `false` otherwise
-    func hasReelBeenViewed(reelId: Int) -> Bool {
-        guard reelId > 0 else { return false }
-        let viewedReels = getViewedReels()
-        return viewedReels.contains(reelId)
-    }
-    
-    /// Marks a reel as viewed
-    /// - Parameter reelId: The reel ID to mark as viewed
-    func markReelAsViewed(reelId: Int) {
-        guard reelId > 0 else { return }
-        var viewedReels = getViewedReels()
-        if !viewedReels.contains(reelId) {
-            viewedReels.append(reelId)
-            UserDefaults.standard.set(viewedReels, forKey: viewedReelsKey)
-            UserDefaults.standard.synchronize()
-        }
-    }
-    
-    /// Gets the list of viewed reel IDs
-    private func getViewedReels() -> [Int] {
-        return UserDefaults.standard.array(forKey: viewedReelsKey) as? [Int] ?? []
-    }
-    
-    // MARK: - Reel Watch Time Tracking
-    
-    /// Records watch time for a reel (used to ensure 1 second minimum before tracking view)
-    /// - Parameters:
-    ///   - reelId: The reel ID
-    ///   - watchTime: The current watch time in seconds
-    func recordReelWatchTime(reelId: Int, watchTime: Double) {
-        guard reelId > 0, watchTime >= 0 else { return }
-        var watchTimes = getReelWatchTimes()
-        watchTimes[reelId] = watchTime
-        // Convert Int keys to String keys for UserDefaults
-        var stringKeyDict: [String: Double] = [:]
-        for (key, value) in watchTimes {
-            stringKeyDict[String(key)] = value
-        }
-        UserDefaults.standard.set(stringKeyDict, forKey: reelWatchTimesKey)
-        UserDefaults.standard.synchronize()
-    }
-    
-    /// Gets the recorded watch time for a reel
-    /// - Parameter reelId: The reel ID
-    /// - Returns: The watch time in seconds, or 0 if not recorded
-    func getReelWatchTime(reelId: Int) -> Double {
-        guard reelId > 0 else { return 0 }
-        let watchTimes = getReelWatchTimes()
-        return watchTimes[reelId] ?? 0
-    }
-    
-    /// Checks if a reel has been watched for at least 1 second
-    /// - Parameter reelId: The reel ID
-    /// - Returns: `true` if watched for at least 1 second, `false` otherwise
-    func hasReelBeenWatchedForMinimumTime(reelId: Int) -> Bool {
-        return getReelWatchTime(reelId: reelId) >= 1.0
-    }
-    
-    /// Gets the dictionary of reel watch times
-    private func getReelWatchTimes() -> [Int: Double] {
-        guard let dictionary = UserDefaults.standard.dictionary(forKey: reelWatchTimesKey) as? [String: Double] else {
-            return [:]
-        }
-        // Convert String keys to Int keys
-        var result: [Int: Double] = [:]
-        for (key, value) in dictionary {
-            if let intKey = Int(key) {
-                result[intKey] = value
+
+    static func observePlaybackStart(of player: AVPlayer, onPlaying: @escaping (AVPlayer) -> Void) -> NSKeyValueObservation {
+        player.observe(\.timeControlStatus) { player, _ in
+            // The KVO change may omit the Swift enum value even when playback starts.
+            guard player.timeControlStatus == .playing else { return }
+            DispatchQueue.main.async { [weak player] in
+                guard let player = player else { return }
+                onPlaying(player)
             }
         }
-        return result
     }
-    
-    /// Clears watch time for a reel (called after view is tracked)
-    /// - Parameter reelId: The reel ID
-    func clearReelWatchTime(reelId: Int) {
-        guard reelId > 0 else { return }
-        var watchTimes = getReelWatchTimes()
-        watchTimes.removeValue(forKey: reelId)
-        // Convert Int keys to String keys for UserDefaults
-        var stringKeyDict: [String: Double] = [:]
-        for (key, value) in watchTimes {
-            stringKeyDict[String(key)] = value
+
+    static func reportView(videoId: Int) {
+        guard videoId > 0 else { return }
+
+        DispatchQueue.global(qos: .utility).async {
+            guard let url = URL(string: Constants().kBaseURL1 + "/api/set_views?video_id=\(videoId)") else { return }
+
+            let token = UserDefaults.standard.string(forKey: Constants().kAccessToken) ?? ""
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+            URLSession.shared.dataTask(with: request) { data, response, error in
+                if let error = error {
+                    print("View tracking failed for video \(videoId): \(error.localizedDescription)")
+                    return
+                }
+                guard let response = response as? HTTPURLResponse else { return }
+                guard (200..<300).contains(response.statusCode) else {
+                    print("View tracking failed for video \(videoId): HTTP \(response.statusCode)")
+                    return
+                }
+                guard let data = data,
+                      let stats = try? JSONDecoder().decode(VideoStats.self, from: data),
+                      stats.status, stats.videoID == videoId, stats.views >= 0 else { return }
+
+                // The server total is useful even if this particular play was not counted.
+                DispatchQueue.main.async {
+                    let key = NSNumber(value: stats.videoID)
+                    if let known = recentCounts.object(forKey: key), known.intValue >= stats.views { return }
+                    recentCounts.setObject(NSNumber(value: stats.views), forKey: key)
+                    NotificationCenter.default.post(name: countDidUpdate, object: stats)
+                }
+            }.resume()
         }
-        UserDefaults.standard.set(stringKeyDict, forKey: reelWatchTimesKey)
-        UserDefaults.standard.synchronize()
     }
-    
-    // MARK: - Cleanup (Optional - can be called on logout)
-    
-    /// Clears all view tracking data (useful when user logs out)
-    func clearAllViewTracking() {
-        UserDefaults.standard.removeObject(forKey: viewedVideosKey)
-        UserDefaults.standard.removeObject(forKey: viewedReelsKey)
-        UserDefaults.standard.removeObject(forKey: reelWatchTimesKey)
-        UserDefaults.standard.synchronize()
+
+    static func clearLegacyViewTracking() {
+        UserDefaults.standard.removeObject(forKey: "ViewedVideos")
+        UserDefaults.standard.removeObject(forKey: "ViewedReels")
+        UserDefaults.standard.removeObject(forKey: "ReelWatchTimes")
     }
 }
-
